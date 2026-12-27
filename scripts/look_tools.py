@@ -61,43 +61,6 @@ def outline(ob, thickness, color=(.015,.01,.025,1)):
     return mod
 
 
-def eye_sequence(name, first, frames=1, *, start=1, cyclic=False):
-    """Straight-alpha eye drawing for a UV-mapped face patch. No existing materials changed."""
-    from pathlib import Path
-    path = Path(first).resolve()
-    if type(frames) is not int or frames < 1 or type(start) is not int or not path.is_file():
-        raise ValueError("请指定 eyes-0001.png、起始帧和帧数")
-    if frames > 1 and (path.name != "eyes-0001.png" or
-            any(not (path.parent/f"eyes-{i:04}.png").is_file() for i in range(1,frames+1))):
-        raise ValueError("眼睛序列缺帧")
-    image = bpy.data.images.load(str(path),check_existing=False)
-    image.alpha_mode = "STRAIGHT"
-    image.colorspace_settings.name = "sRGB"
-    if frames > 1:
-        image.source = "SEQUENCE"
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    mat.surface_render_method = "DITHERED"
-    nodes, link = mat.node_tree.nodes,mat.node_tree.links.new
-    nodes.clear()
-    tex = nodes.new("ShaderNodeTexImage")
-    tex.image, tex.extension = image, "CLIP"
-    tex.image_user.frame_start, tex.image_user.frame_duration = start, frames
-    tex.image_user.use_auto_refresh, tex.image_user.use_cyclic = True, cyclic
-    light = nodes.new("ShaderNodeEmission")
-    clear = nodes.new("ShaderNodeBsdfTransparent")
-    mix = nodes.new("ShaderNodeMixShader")
-    output = nodes.new("ShaderNodeOutputMaterial")
-    for node, x, y in [(tex,-600,0),(clear,-250,0),(light,-250,-180),(mix,0,0),(output,240,0)]:
-        node.location = (x,y)
-    link(tex.outputs["Color"],light.inputs["Color"])
-    link(tex.outputs["Alpha"],mix.inputs[0])
-    link(clear.outputs[0],mix.inputs[1])
-    link(light.outputs[0],mix.inputs[2])
-    link(mix.outputs[0],output.inputs["Surface"])
-    return mat
-
-
 def hair_atlas(name, *, seed, tiles=4, size=(1024,1024), strands=48, color=(.24,.12,.18)):
     """Analytic strand masks. V=0 is the root, the transparent side gutters stay empty."""
     w,h = size

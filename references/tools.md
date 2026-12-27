@@ -4,7 +4,7 @@
 
 ## 先检查，再补缺
 
-[Form3D](../form3d/AUTHORING.md) 提供 Python、JSON 与常驻会话。运行 `scripts/run.py capabilities` 查询[版型、服装图案、带骨架导出、动作和检查](../form3d/PILOT.md)，以及[单独眼睛、步态和 Blender 动作](anime-pilot.md)。预览用 ModernGL，建模和步态用 Node 与 Three.js，上身与腿部硬件用 manifold-3d。只有读写 .blend 需要 Blender。只准备本次所需依赖。
+用 `python -X utf8 -B scripts/run.py capabilities` 查看可用命令、参数和输出。只准备本次任务需要的依赖。
 
 从任意目录用宿主 Python 启动。示例使用安装后的 Skill 入口。`$art` 代表存放原画与书稿的示例目录。若直接使用源目录，把 `$run` 换成该目录下 `scripts\run.py` 的绝对路径。示例里的项目名、版本、帧、物体名和素材路径要替换。
 
@@ -274,7 +274,7 @@ $before = & $p -X utf8 -B $run inspect mio --blend $src | ConvertFrom-Json
 
 用 `capabilities` 查询参数、互斥组、输出字段及退出码。成功时标准输出为一份 JSON，失败从标准错误读 `kind` 和 `error`，用退出码决定是否停止。构建失败、保护检查失败或结果未生成时，不得把旧版渲染冒充本轮结果。诊断出现超时先确认原进程和输出，避免重复提交。同版未受影响的结果可以复用。
 
-夜希出镜先按[夜希版本检查](presenter.md#夜希用-form3d-演播室)确认母版和播放版，直接调用 [Form3D 演播室](../form3d/studio/README.md)。其它角色或明确指定的旧镜头流程可使用 [`presenter`](presenter.md#用已有预设快速出镜)。输入已确认的干声和口型时间，或已有逐帧姿势。在一次会话内可用多次 `--window` 只渲染需要的区间。返回透明序列和每段对应的原始时码。`--reuse` 只读已有镜头。
+角色出镜先[核对最新模型](presenter.md#先核对最新模型)。已有匹配预设时可用 [`presenter`](presenter.md#用已有预设快速出镜)，输入已确认的干声和口型时间，或已有逐帧姿势。可多次指定 `--window`，只渲染需要的区间。返回透明序列和每段对应的原始时码。`--reuse` 只读已有镜头。
 
 ## 视频与交付
 

@@ -106,7 +106,7 @@ npx skills add CheshireMew/character-3d
 
 ## 詳しい手順（中国語）
 
-[Form3D でのパラメトリックモデリングと Blender への書き戻し](form3d/AUTHORING.md) · [アニメ調の目と陰影、歩行・走行と服の揺れ](references/anime-pilot.md) · [型紙、毛束の境界、重ね着の衝突判定と多方向チェック](form3d/PILOT.md)
+[頭部と体のモデリング](references/modeling.md) · [髪のブロック分けと調整](references/hair.md) · [AI 生成モデルの仕上げ](references/generated-models.md)
 
 [ツールの設定](references/tools.md) · [素体の入手と調整](references/bases.md) · [原画との比較](references/alignment.md) · [モデリングガイドの作成](references/model-guide.md) · [表情とアニメーション](references/motion.md) · [公開チュートリアル](references/tutorials.md)
 
@@ -121,7 +121,5 @@ npx skills add CheshireMew/character-3d
 </picture>
 
 ## ライセンスと素材
-
-Anime Pilot から取り入れたコードには[元の MIT ライセンス表示](LICENSE-anime-pilot.txt)を残しています。[出典一覧](form3d/SOURCES.md)も参照してください。
 
 スキル、スクリプト、付属文書には [MPL-2.0](LICENSE) を適用します。夜希のキャラクターデザイン、原画、レンダリング画像、サンプルのガイドは作例として掲載しており、このライセンスの対象外です。キャラクターのプロジェクト、元のモデル、テクスチャは同梱していません。[素体の一覧](references/bases.json)には入手先と読み込み設定を記載しています。第三者の素材を使う際は、それぞれの利用条件を確認してください。

@@ -106,7 +106,7 @@ The [Nyxie AI Modeling Guide](./examples/nyxie/nyxie-ai-modeling-guide.pdf) is a
 
 ## Detailed guides
 
-[Parametric modeling and Blender writeback](form3d/AUTHORING.md) · [Anime eyes, cel shading, gaits and cloth](references/anime-pilot.md) · [Character patterns, shared hair boundaries, layered collisions and camera checks](form3d/PILOT.md) (in Chinese)
+[Head and body modeling](references/modeling.md) · [Hair sections and refinement](references/hair.md) · [Refining AI-generated models](references/generated-models.md) (in Chinese)
 
 [Tool setup](references/tools.md) · [Base meshes and fitting](references/bases.md) · [Compare the model with the artwork](references/alignment.md) · [Modeling guides](references/model-guide.md) · [Expressions and animation](references/motion.md) · [Public tutorials](references/tutorials.md) (in Chinese)
 
@@ -121,7 +121,5 @@ The [Nyxie AI Modeling Guide](./examples/nyxie/nyxie-ai-modeling-guide.pdf) is a
 </picture>
 
 ## License and assets
-
-Portions adapted from Anime Pilot retain the [original MIT notice](LICENSE-anime-pilot.txt). See [sources](form3d/SOURCES.md).
 
 The skill, scripts and documentation are licensed under [MPL-2.0](LICENSE). Nyxie’s design, artwork, renders and sample guide are provided for demonstration and are excluded from that license. The repository does not include the character project, source meshes or textures. The [base mesh manifest](references/bases.json) lists sources and import settings. Check the terms for each third-party asset before use.

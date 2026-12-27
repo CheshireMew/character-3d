@@ -8,15 +8,6 @@ scene = dict(blend=S, blender=S, sha256=S, meshes=I, bones=I, actions=I)
 changes = dict(base=S, base_sha256=S, diff={"added":[S], "removed":[S],
                                            "changed":O, "violations":[S]})
 COMMANDS = {
-    "anime-template": ("取出头脸截面、发束共边、褶皱和亮斑原始参数表", "create",dict(out=S,tables=A)),
-    "anime-sheets": ("生成大衣与裤装的褶皱、缝线和印花纹理", "create",dict(out=S,coat=S,legs=S)),
-    "anime-build": ("从版型、发束边界、服装与绑定配方创建 Form3D 工程", "create", dict(out=S,head=I,parts=I,vertices=I,triangles=I)),
-    "anime-check": ("按原画比例检查转面、特写和四姿势四机位", "create", dict(out=S,shots=O,frames=A,checks=O)),
-    "anime-physics": ("求解多层衣摆、发链和人体接触并向新 GLB 追加动作", "create",dict(out=S,clip=S,frames=I,joints=I,duration=N)),
-    "anime-export": ("从 Form3D 指定版本导出带骨架、绘制参数和权重的 GLB", "create",dict(out=S,parts=I,bound=A)),
-    "anime-eyes": ("根据眼型和逐帧视线输出透明眼睛序列", "create", dict(first=S,frames=I,size=A)),
-    "anime-gait": ("按速度和着地参数生成六种步态之一", "create", dict(out=S,pace=S,frames=I,duration=N)),
-    "anime-motion": ("把步态与衣摆骨链烘焙到新 Blender 工程", "create", dict(blend=S,rig=S,tracks=A)),
     "hair": ("参数化头发设计、求解、预检、版本管理和 Blender 输出", "project",
              dict(action=S, design=S, revision=I, result=O)),
     "tools": ("定位配置与可执行文件", "read", dict(root=S, config=S, python=S, tools=O, available=O, setup=S)),

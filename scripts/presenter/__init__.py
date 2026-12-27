@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 def arguments(parser):
     parser.add_argument("--take", type=leaf, required=True, help="项目内镜头名。变更内容用新名")
     parser.add_argument("--profile", help="assets/presenter 中的预设名或自定义 JSON 文件")
-    parser.add_argument("--engine", choices=["webgl", "eevee", "cycles"], help="按预设选择，默认用已配置的演播室")
+    parser.add_argument("--engine", choices=["webgl", "eevee", "cycles"], help="按已配置的角色预设选择渲染方式")
     parser.add_argument("--blend", help="替代预设的 Blender 工程，不能和实时 GLB 混用")
     parser.add_argument("--fps", type=int, help="每秒人物姿势数")
     parser.add_argument("--size", nargs=2, metavar=("WIDTH", "HEIGHT"), type=int)
@@ -186,8 +186,8 @@ def render(folder, args, cli):
         if args.reuse:
             raise FileNotFoundError(f"原镜头缺 {len(missing)} 帧，首个缺帧 {missing[0]}")
         if spec["engine"] == "webgl":
-            cfg["headless"] = (cfg.get("headless") or os.environ.get("FORM3D_WEBGL")
-                               or os.environ.get("NYXIE_WEBGL") or os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"))
+            cfg["headless"] = (cfg.get("headless") or os.environ.get("NYXIE_WEBGL")
+                               or os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"))
             if not cfg["headless"]:
                 tools = Path(sys.executable).resolve().parents[1]
                 found = sorted((tools / "playwright").glob("chromium_headless_shell-*/**/chrome-headless-shell.exe"))

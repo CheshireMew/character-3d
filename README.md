@@ -106,7 +106,7 @@ npx skills add CheshireMew/character-3d
 
 ## 详细文档
 
-[Form3D 参数建模与 Blender 回写](form3d/AUTHORING.md) · [二次元造型与动作](references/anime-pilot.md) · [原版型、逐束描摹、分层碰撞和多角度检查](form3d/PILOT.md)
+[头脸与身体构形](references/modeling.md) · [头发分区与精修](references/hair.md) · [AI 生成模型精修](references/generated-models.md)
 
 [工具安装与配置](references/tools.md) · [底模下载与适配](references/bases.md) · [原画与模型对比](references/alignment.md) · [制作建模指导手册](references/model-guide.md) · [表情与动作](references/motion.md) · [公开建模教程](references/tutorials.md)
 
@@ -121,7 +121,5 @@ npx skills add CheshireMew/character-3d
 </picture>
 
 ## 许可与素材
-
-来自 Anime Pilot 的建模、绑定、绘制、动作和检查代码保留[原 MIT 许可声明](LICENSE-anime-pilot.txt)。来源见[复用清单](form3d/SOURCES.md)。
 
 本仓库的 Skill、脚本和配套文档采用 [MPL-2.0](LICENSE)。夜希的角色设计、原画、渲染图和示例手册仅用于项目展示，不在该许可范围内。仓库不含角色工程、源模型或贴图。第三方素材的来源见[底模清单](references/bases.json)，使用前请核对各自的授权。

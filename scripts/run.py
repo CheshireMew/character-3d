@@ -39,13 +39,21 @@ def need(cfg, *names):
 
 def budget():
     counts = {}
+    excluded = {LIBRARY, WORK}
+    # Honor literal root paths kept local when running from a checkout.
+    ignore = ROOT / ".gitignore"
+    if ignore.is_file():
+        for rule in ignore.read_text(encoding="utf-8").splitlines():
+            if rule.startswith("/") and not any(c in rule for c in "*?["):
+                excluded.add(ROOT / rule.strip("/"))
     for base, folders, files in os.walk(ROOT):
-        folders[:] = [d for d in folders if d not in {".git", "artifacts", "__pycache__"}
-                      and Path(base, d) != LIBRARY]
+        folders[:] = [d for d in folders if d not in {".git", "__pycache__"}
+                      and Path(base, d) not in excluded]
         for f in files:
             if f.lower().endswith(".md"):
                 path = Path(base, f)
-                counts[str(path.relative_to(ROOT))] = (path.stat().st_size + 3) // 4
+                if path not in excluded:
+                    counts[str(path.relative_to(ROOT))] = (path.stat().st_size + 3) // 4
     if any(v > 9000 for v in counts.values()):
         raise ValueError(f"单篇 Markdown 超过 9000 tokens：{counts}")
     return counts
@@ -152,25 +160,6 @@ def configuration():
     actions = p.add_subparsers(dest="command", required=True)
     for key, (summary, _, _) in COMMANDS.items():
         s = actions.add_parser(key, help=summary, description=summary)
-        if key=="anime-template":
-            s.add_argument("--out",required=True,type=Path,help="新的可编辑 JSON 文件")
-            continue
-        if key=="anime-sheets":
-            s.add_argument("--out",required=True,type=Path,help="新建纹理目录")
-            s.add_argument("--emblem",type=Path,help="可选的透明徽标")
-            continue
-        if key in ("anime-build","anime-check","anime-physics","anime-export"):
-            s.add_argument("--file",type=Path,required=key=="anime-build",help="UTF-8 JSON 选项")
-            s.add_argument("--out",required=True,type=Path,help="新工程、新检查目录或新 GLB")
-            if key!="anime-build":
-                s.add_argument("--source",type=Path,required=True,help="源 .f3d 或 .glb")
-            if key in ("anime-build","anime-check"):
-                s.add_argument("--sheets",type=Path,help="外部衣料绘制图目录")
-            continue
-        if key in ("anime-eyes", "anime-gait", "anime-motion"):
-            s.add_argument("--file", required=True, type=Path, help="参数文件 JSON 路径")
-            s.add_argument("--out", required=True, type=Path, help="序列目录、新动作 JSON 或新 .blend")
-            continue
         if key == "guide-index":
             s.add_argument("--source", required=True, help="PDF 或 book.json 的绝对路径")
             s.add_argument("--out", required=True, help="项目内 *.index.json 的绝对路径")
@@ -288,76 +277,6 @@ def main():
         return describe(actions.choices)
     if kind == "budget":
         return budget()
-    if kind=="anime-template":
-        sys.path.insert(0,str(ROOT))
-        from form3d.session import Session
-        with Session() as s:
-            return s.execute(dict(op="anime_template",out=str(args.out)))
-    if kind=="anime-sheets":
-        from anime import coat_prints,legs_prints
-        out=args.out.resolve()
-        if args.emblem and not args.emblem.is_file():
-            raise FileNotFoundError(args.emblem)
-        out.mkdir(parents=True,exist_ok=False)
-        coat_prints.generate(out/"coat.png",args.emblem)
-        legs_prints.generate(out/"legs.png",args.emblem)
-        return dict(out=str(out),coat=str(out/"coat.png"),legs=str(out/"legs.png"))
-    if kind in ("anime-build","anime-check","anime-physics","anime-export"):
-        sys.path.insert(0,str(ROOT))
-        from form3d.session import Session
-        out=args.out.resolve()
-        if out.exists():
-            raise FileExistsError(str(out))
-        options=json.loads(args.file.read_text(encoding="utf-8-sig")) if args.file else {}
-        if kind=="anime-build":
-            if out.suffix.lower()!=".f3d":
-                raise ValueError("请指定新的 .f3d 文件")
-            for row in options["sources"]:
-                for k in ("sheets","path","head_from"):
-                    if k in row:
-                        row[k]=str((args.file.parent/row[k]).resolve())
-                if args.sheets and row["kind"]=="pilot_pattern":
-                    row["sheets"]=str(args.sheets.resolve())
-            with Session(out) as s:
-                return dict(out=str(out),**s.execute(dict(options,op="create")))
-        src=args.source.resolve()
-        if not src.is_file() or src.suffix.lower() not in (".glb",".f3d"):
-            raise ValueError("需要已有的 .glb 或 .f3d 工程")
-        if kind=="anime-export" and src.suffix.lower()!=".f3d":
-            raise ValueError("导出需要已有的 .f3d 工程")
-        if "source" in options:
-            raise ValueError("输入路径用 --source 指定")
-        if "sheets" in options:
-            options["sheets"]=str((args.file.parent/options["sheets"]).resolve())
-        if getattr(args,"sheets",None):
-            options["sheets"]=str(args.sheets.resolve())
-        op="rig_export" if kind=="anime-export" else kind.replace("-","_")
-        if src.suffix.lower()==".glb":
-            options["source"]=str(src)
-        with Session(":memory:" if "source" in options else src) as s:
-            return s.execute(dict(options,op=op,out=str(out)))
-    if kind in ("anime-eyes", "anime-gait", "anime-motion"):
-        source, out = args.file.resolve(), args.out.resolve()
-        if kind == "anime-eyes":
-            from anime.eyes import sequence
-            return sequence(json.loads(source.read_text(encoding="utf-8-sig")), out)
-        cfg = settings()
-        if out.exists():
-            raise FileExistsError(str(out))
-        if kind == "anime-gait":
-            need(cfg, "node")
-            if out.suffix.lower() != ".json":
-                raise ValueError("动作输出应为 .json")
-            return json.loads(execute([cfg["node"], ROOT/"scripts/anime/gait.mts", source, out], ROOT))
-        need(cfg, "blender")
-        spec = json.loads(source.read_text(encoding="utf-8-sig"))
-        blend = (source.parent/spec["source"]).resolve()
-        if not blend.is_file() or blend.suffix.lower() != ".blend" or out.suffix.lower() != ".blend":
-            raise ValueError("需要源 .blend 和新 .blend 路径")
-        log = execute([cfg["blender"], "-b", "--factory-startup", "--disable-autoexec", blend,
-                       "--python-exit-code", "1", "--python", ROOT/"scripts/anime/bake.py",
-                       "--", source, out], ROOT)
-        return json.loads(next(line[7:] for line in log.splitlines() if line.startswith("MOTION ")))
     if kind in {"guide-index", "guide-find"}:
         sys.path.insert(0, str(ROOT / "assets" / "guide"))
         import guide_index

@@ -5,9 +5,3 @@ v. 2.0. If a copy of the MPL was not distributed with this file, You can
 obtain one at https://mozilla.org/MPL/2.0/.
 
 Copyright (c) 2026 CheshireMew
-
-Character patterns, surface and skinning code, print generators, shaders,
-gaits, secondary motion and studio checks include code copied or adapted
-from Anime Pilot, Copyright (c) 2026 Andrew DiZenzo. See
-LICENSE-anime-pilot.txt for the MIT license and form3d/SOURCES.md
-for source attribution. The upstream reference artwork is not included.
