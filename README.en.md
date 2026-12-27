@@ -39,7 +39,7 @@
 | Check the likeness | Overlay the drawing’s outline on a render from the same angle to pinpoint differences in shape, placement and proportion |
 | Revise an existing model | Adjust the face, hair, outfit or colors, save a separate version and show both versions from the same angles |
 | Animate the character | Adjust the rig, create blinks and speech shapes, and check for distortion and clipping during movement |
-| Prepare a modeling guide | Turn artwork, turnaround sheets or video into an illustrated PDF with assembly notes and an index you can search by part or figure number |
+| Prepare a modeling guide | Annotate a few reference images, add part diagrams and assembly notes where helpful, or make an indexed PDF |
 
 ### Example · Nyxie
 
@@ -47,14 +47,9 @@
 
 The original illustration is on the left. The front, side and back renders on the right come from the same Blender model.
 
-[Download the Nyxie AI Modeling Guide](https://github.com/CheshireMew/character-3d/raw/refs/heads/main/examples/nyxie/nyxie-ai-modeling-guide.pdf) (expanded expression and costume edition, Chinese PDF, 129 pages, about 35 MB)<br>
-[PDF in this repository](./examples/nyxie/nyxie-ai-modeling-guide.pdf) · [Figure index](./examples/nyxie/nyxie-ai-modeling-guide.index.json) · [Body proportions and clothing fit](./references/body.md) · [Face and gaze revisions](./references/face-revision.md) · [Motion and presentation](./references/performance.md)
-
-Pages 30–38 cover overlapping locks, the crescent clip and split tips. Pages 67–74 use Body05 mesh sections and pose measurements to explain torso depth, underarm shape, hidden seams and wardrobe checks. Page 101 covers a full hairstyle rebuild. Pages 102–106 use the original portrait and a high-resolution redraw to show how to correct head tilt, measure eye corners and pupil placement, read lash strokes and iris reflections, and compare several rounds of revisions. Pages 107–116 cover foot contact, clothing layers, transitions, adapting a performance to a new script and integrating an approved model. A wardrobe study explains the limits of sampling. Pages 117–126 compare the front view of V199 with the reference and show how to check hair sheen, the waistband, layered ruffles, skirt overlaps, sheer sleeves, gold fittings and the assembled outfit.
-
 ## Getting started
 
-Your AI assistant needs to support Agent Skills, read images, work with local files and run commands. Install Python 3 and Blender for modeling. For a guide alone, you can skip Blender and install the [PDF dependencies](references/tools.md).
+Your AI assistant needs to support Agent Skills, read images, work with local files and run commands. Install Python 3 and Blender for modeling. You can organize references without Blender. Install the [PDF dependencies](references/tools.md) only if you want a PDF.
 
 ### 1. Install the skill
 
@@ -64,29 +59,58 @@ With Node.js installed, run this command in a terminal and select your assistant
 npx skills add CheshireMew/character-3d
 ```
 
-### 2. Ask in chat
+### 2. Prepare reference views from one illustration
 
-**Create a model from artwork**
+Send the assistant your drawing and any side or back views you have. Pick one front view to guide the other angles. Flag any details hidden in the original as estimates.
 
-Attach your illustration. Include any side or back views so the assistant can see how the character looks from those angles.
+> Use $character-3d to fill in the missing front, side and back views of this character. Use the same front view to draw the head from several angles. Keep the expression, hairstyle and outfit from the illustration. Show me the references first.
 
-> Use $character-3d to make a 3D character from this drawing. Start with the head and show me front and side views. Wait for my approval before building the full character. Send me the Blender project and renders when you're done.
+### 3. Choose how to build the model
 
-**Revise an existing model**
+#### A. Build from scratch
 
-Share the path to your `.blend` file and specify what to change and what to keep.
+We recommend [making an AI modeling guide for your character](#how-to-make-an-ai-modeling-guide-for-your-character). You can also start with the images alone. The assistant establishes the proportions in Blender, then models the face, hair and outfit and sets up materials. If you want to reuse a body or head, ask it to check the [base mesh library](references/bases.md).
 
-> Use $character-3d to revise this .blend file. Narrow the cheeks slightly and keep the chin and eyes as they are. Save a new version and show me a before-and-after comparison.
+> Use $character-3d to build this character from scratch using my character guide and reference images. Show me the untextured body and front and side views of the head first. Deliver an editable Blender project and renders.
 
-**Prepare a modeling guide**
+#### B. Generate a model with AI and have the assistant refine it
 
-> Use $character-3d to turn these references into a PDF modeling guide. Organize it by part, with proportions, materials and assembly notes. Flag any details the drawings leave unclear.
+One option is [Tencent Hunyuan 3D](https://3d.hunyuan.tencent.com/). Its web app currently offers [5 free generations per day](https://developer.cloud.tencent.com/techpedia/2779). Check the site for your available quota. You can also use another AI 3D generator.
+
+1. **Generate a model.** Upload the illustration or multiple views. Pick the result that best matches the original proportions and silhouette.
+2. **Separate the parts and export.** Split the hair, body, clothing and accessories into individually editable parts. Export the model as a GLB or FBX, for example, and keep any accompanying textures.
+3. **Hand it to the assistant.** Share the paths to the model, textures and original artwork. Include [your character’s guide](#how-to-make-an-ai-modeling-guide-for-your-character) if you have one. The assistant skips base mesh selection and uses your references to refine the shape and materials of the model you supplied.
+
+> Use $character-3d to refine this model with separate parts. Match the gaze and bangs to the artwork. Keep the body proportions and outfit. Save a new version and show the artwork next to a render from the same angle.
+
+Already have a model? Send it straight to the assistant and specify what to change and what to keep. The [guide to refining AI-generated models](references/generated-models.md) (in Chinese) covers whole models and separate parts, including how to clean blotchy hair without changing its shape and smooth jagged hems while preserving folds and trim.
+
+## How to make an AI modeling guide for your character
+
+Start with **your character’s own artwork and reference views**. Add a sentence or two to each image about what makes the character recognizable and what a modeler might get wrong. The guide is optional for both routes, and you can use the annotated images directly without making a PDF.
+
+| Subject | Images to use | What to point out |
+| --- | --- | --- |
+| Overall design | Original artwork and full-body front, side and back views | Which front view to follow, head-to-body ratio, silhouette and main colors |
+| Face and expression | Front and three-quarter close-ups | Features to preserve, such as slightly upturned eyes or how much of the iris the upper lid covers |
+| Hair and distinctive features | Views that show the bangs, back of the hair, ears or other defining features | Where the hair parts, how far the ends reach and what overlaps |
+| Clothing and accessories | Close-ups and a layer diagram if needed | Which parts stay separate, what covers what, where pieces attach, colors and materials |
+
+Pick what matters for your character. For a mech, replace the hair section with helmet views showing how the faceplate opens. For an asymmetric cape, add front and back views with a note like “Fastens at the character’s left shoulder and covers the belt at the back.” Mark any guesses in AI-generated views. If you already have a model, add a screenshot from the same angle and circle the area to change.
+
+You can also ask the assistant to put the guide together.
+
+> Use $character-3d to make a short AI modeling guide from my illustration and turnaround sheet. Pick the views that best show my character’s distinctive features. Mark proportions and expressions to preserve, explain tricky overlaps and attachments, and flag any details you had to infer.
+
+The [Nyxie AI Modeling Guide](./examples/nyxie/nyxie-ai-modeling-guide.pdf) is a case study. It includes revisions and motion tests specific to Nyxie. Your guide can skip those chapters and be much shorter. [Download the PDF (Chinese, 129 pages, about 35 MB)](https://github.com/CheshireMew/character-3d/raw/refs/heads/main/examples/nyxie/nyxie-ai-modeling-guide.pdf) · [Figure index](./examples/nyxie/nyxie-ai-modeling-guide.index.json)
 
 ## Detailed guides
 
 [Parametric modeling and Blender writeback](form3d/AUTHORING.md) · [Anime eyes, cel shading, gaits and cloth](references/anime-pilot.md) · [Character patterns, shared hair boundaries, layered collisions and camera checks](form3d/PILOT.md) (in Chinese)
 
 [Tool setup](references/tools.md) · [Base meshes and fitting](references/bases.md) · [Compare the model with the artwork](references/alignment.md) · [Modeling guides](references/model-guide.md) · [Expressions and animation](references/motion.md) · [Public tutorials](references/tutorials.md) (in Chinese)
+
+[Body proportions and clothing fit](references/body.md) · [Face and gaze revisions](references/face-revision.md) · [Motion and presentation](references/performance.md) (in Chinese)
 
 ## Star History
 

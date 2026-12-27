@@ -4,6 +4,7 @@
 
 | 想处理的问题 | 直接入口 | 怎样判断 |
 | --- | --- | --- |
+| AI 生成的模型有脏斑、粘连、毛边 | [分层排查和局部精修](generated-models.md) · [clean_pigment、repair_outline](../scripts/generated_cleanup.py) | 无光照底色查串色，灰模和真实轮廓查锯齿。先确认选区，再独立开关补色和修边，保留分叉、图案和接触间隙 |
 | 侧发换个角度就认不出、指不清要动哪一段 | [原线稿分色与网格对照](hair-revision.md)、[probe 定位与回读](tools.md#从另一机位找回同一个表面点) | 先追同一主束的各个尖，再看同一层的实际表面。一个点不能代表整束的归属 |
 | 想用多面轮廓试做发束，担心夹子下凹、共根处分离 | [silhouette_volume](hair-revision.md#在项目脚本里裁出局部体积)、[surface_point](hair-revision.md#发饰附近出现凹痕)、[check-mesh --connected](topology.md#检查是否真的连在一起) | 保留遮挡未知区，先修发面再贴底座，在分叉前查共边 |
 | 单束顺了，整头却没了原画的层次 | [preview --baseline](tools.md#固定重建前的预览)、[整头分层](hair.md#从单束扩到整头) | 用动工前的实物和当前候选对同一套线稿，分清改变的是交叠顺序、发尾留白还是材质 |
