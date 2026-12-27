@@ -1,0 +1,20 @@
+[
+  {"op":"create","sources":[
+    {"kind":"profile","id":"study","source":"Illustrative test head, mm. Z zero at eye level.",
+     "sections":[[-85,3,6,6,-54,2],[-81,13,15,16,-47,2.2],[-69,31,32,36,-36,2.6],
+       [-51,49,51,59,-23,3.1],[-32,60,71,76,-8,4],[-12,65,83,85,0,5],
+       [0,67,84,86,0,5.6],[24,70,87,90,0,4.25],[54,68,84,90,1,3.1],
+       [90,55,68,71,3,2.2],[112,33,42,44,5,2],[121,4,5,5,6,2]],
+     "ridge":[[-72,0,8],[-57,3,12],[-51,2,11],[-40,1,9],[-28,13,9],[-17,6,9],[4,0,10]],
+     "steps":6,"sides":128,"color":"#ffe5d8",
+     "style":{"face":[0,-42,0,32,1],"eyes":{"hue":"#436ebe","correction":1},"cheek_mm":8}}
+  ]},
+  {"op":"variants","base":0,"mode":"anime","camera":{"center_mm":[0,-64,2],"size":[406,232],"width_mm":157},
+   "views":["front",40],"choices":[
+      {"label":"眼尾上扬 6°","edits":[{"op":"style","part":"study","set":{"eyes":{"tilt":6}}}]},
+      {"label":"上眼睑抬高 3 mm","edits":[{"op":"style","part":"study","set":{"eyes":{"lids":[3,0]}}}]},
+      {"label":"半闭眼","edits":[{"op":"style","part":"study","set":{"eyes":{"closed":0.50}}}]},
+      {"label":"闭眼","edits":[{"op":"style","part":"study","set":{"eyes":{"closed":1}}}]},
+      {"label":"琥珀色 · 侧望","edits":[{"op":"style","part":"study","set":{"eyes":{"hue":"#c35221","gaze":[4,-1],"pupil":1.4,"highlights":0.85}}}]}
+   ],"out":"eye-design.png"}
+]

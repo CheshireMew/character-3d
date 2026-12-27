@@ -47,8 +47,10 @@
 
 左端が原画です。右の3枚は同じ Blender モデルを正面、側面、背面からレンダリングしたものです。
 
-[『夜希 Nyxie AI モデリングガイド』をダウンロード](https://github.com/CheshireMew/character-3d/raw/refs/heads/main/examples/nyxie/nyxie-ai-modeling-guide.pdf)（中国語版 PDF、全79ページ、約23 MB）<br>
-リポジトリ内のパス [`examples/nyxie/nyxie-ai-modeling-guide.pdf`](./examples/nyxie/nyxie-ai-modeling-guide.pdf)
+[『夜希 Nyxie AI モデリングガイド』をダウンロード](https://github.com/CheshireMew/character-3d/raw/refs/heads/main/examples/nyxie/nyxie-ai-modeling-guide.pdf)（表情と衣装の増補版・中国語 PDF、全129ページ、約35 MB）<br>
+[リポジトリ内の PDF](./examples/nyxie/nyxie-ai-modeling-guide.pdf) · [図版索引](./examples/nyxie/nyxie-ai-modeling-guide.index.json) · [体型の調整と衣装の確認](./references/body.md) · [輪郭とまなざしの修正](./references/face-revision.md) · [動きと映像出演](./references/performance.md)
+
+30〜38ページでは後ろ髪の重なり、三日月の髪飾りの取り付け方、毛先の分岐を解説します。67〜74ページでは Body05 の断面と動作時の実測値を使い、胴体の厚み、脇の形、衣装の内側の縫い目、着せ替え時の確認方法を紹介します。101ページでは髪型全体を作り直す前のモデルと比較します。102〜106ページでは原画と高解像度で描き直した絵を使い、頭の傾きの補正、目尻の角度と瞳孔の位置、まつ毛の筆づかい、虹彩の反射、複数回の修正を通した比較を解説します。107〜116ページでは、足の接地、衣装の重なり、動作のつなぎ、台本に合わせた演技、確定モデルの反映を解説し、衣装の検証例から抜き取り確認の限界を示します。117〜126ページでは原画と V199 の正面を並べ、目元と口元を見比べます。髪の光沢と厚み、ウエストの絞り、二段フリル、スカートの重なり、透ける袖、金具の形を確認し、最後に全身で見直します。
 
 ## 使い方
 
@@ -82,6 +84,8 @@ npx skills add CheshireMew/character-3d
 
 ## 詳しい手順（中国語）
 
+[Form3D でのパラメトリックモデリングと Blender への書き戻し](form3d/AUTHORING.md) · [アニメ調の目と陰影、歩行・走行と服の揺れ](references/anime-pilot.md) · [型紙、毛束の境界、重ね着の衝突判定と多方向チェック](form3d/PILOT.md)
+
 [ツールの設定](references/tools.md) · [素体の入手と調整](references/bases.md) · [原画との比較](references/alignment.md) · [モデリングガイドの作成](references/model-guide.md) · [表情とアニメーション](references/motion.md) · [公開チュートリアル](references/tutorials.md)
 
 ## Star History
@@ -93,5 +97,7 @@ npx skills add CheshireMew/character-3d
 </picture>
 
 ## ライセンスと素材
+
+Anime Pilot から取り入れたコードには[元の MIT ライセンス表示](LICENSE-anime-pilot.txt)を残しています。[出典一覧](form3d/SOURCES.md)も参照してください。
 
 スキル、スクリプト、付属文書には [MPL-2.0](LICENSE) を適用します。夜希のキャラクターデザイン、原画、レンダリング画像、サンプルのガイドは作例として掲載しており、このライセンスの対象外です。キャラクターのプロジェクト、元のモデル、テクスチャは同梱していません。[素体の一覧](references/bases.json)には入手先と読み込み設定を記載しています。第三者の素材を使う際は、それぞれの利用条件を確認してください。

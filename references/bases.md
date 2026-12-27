@@ -42,13 +42,13 @@ $r = (Resolve-Path references/recipes).Path
 & $p -X utf8 -B $run deform-check my-character --from-version face1 --baseline "$lib\sick-head.blend" --recipe "$r\sick-test.json" --sheet face1.png
 & $p -X utf8 -B $run base-fit my-character --blend "$lib\sick.blend" --version medium --recipe "$r\body-keys.json" --protect Face
 & $p -X utf8 -B $run base-fit my-character --blend "$lib\sick.blend" --version body1 --recipe "$r\body-sick.json" --protect Socks
-& $p -X utf8 -B $run garment-fit my-character --from-version body1 --version socks1 --reference "$lib\sick.blend" --body SiroinoSotai_PC --garment Socks --max-gap 0.06 --weights --protect Face Skirt SiroinoSotai_PC
+& $p -X utf8 -B $run garment-fit my-character --from-version body1 --version socks1 --reference "$lib\sick.blend" --body SiroinoSotai_PC --garment Socks --max-gap 0.06 --weights --protect Face Skirt
 & $p -X utf8 -B $run deform-check my-character --from-version socks1 --baseline "$lib\sick.blend" --recipe "$r\socks-test.json"
 ```
 
 - [脸型参数](recipes/sick-face.json) 的 eye、mouth、nose 是正 X 一侧眼睛、嘴和鼻尖的世界坐标，面朝负 Y，Z 向上。换模型要重新量。face_width、jaw_width、chin_length、eye_distance、eye_width、eye_height、mouth_width 以 1 为原值。eye_tilt 是眼角斜率变化，eye_level、mouth_level、nose_depth 为相对头高的位移。对原始网格、每个形态键、also 中的部件和眼骨施加相同的空间变形。完整发型要另外检查穿插。
 - 原配衣服优先用[同名键](recipes/body-keys.json)，follow_keys 只同步存在的键。需要改比例时用[身体样例](recipes/siroino-fit.json)。height 表示脚底到所选身体和可选 head 网格最高点的跨度，世界单位。肩宽、胯宽和腿长为局部变形系数，只在 Hips、Neck 静置骨架上使用。比例变化可能影响原服装兼容性。
-- [分开适配](recipes/body-sick.json) 时 exclude 里的衣物保持原始位置。garment-fit 需要变形前后连接关系相同的身体，使用最近三角形的重心权重传递表面位移。max-gap 限制初始距离。只有明确需要重建蒙皮时才用 --weights，它会替换已有骨骼权重。裙摆和袖口有独立骨骼时优先保留原权重。紧邻两条腿、手指、松垂衣物时必须看实际匹配。
+- [分开适配](recipes/body-sick.json) 时 exclude 里的衣物保持原始位置。`garment-fit` 把变形前后同拓扑身体的表面位移传给衣物，自动保护当前工程的 `--body` 对象。其余不可改的部件用 `--protect` 指定。按[换装检查](garments.md#换装时保护素体)核对卸装效果。max-gap 限制初始距离。只有明确需要重建蒙皮时才用 --weights，它会替换已有骨骼权重。裙摆和袖口有独立骨骼时优先保留原权重。紧邻两条腿、手指、松垂衣物时必须看实际匹配。
 - `shape-transfer my-character --from-version face1 --version face2 --object Face --donor "$lib\sick-head.blend" --keys mouthSmileLeft mouthSmileRight --replace` 将供体相对键的世界空间位移叠到目标基准。只适用于尺度、朝向和顶点对应关系一致的版本。已有键默认拒绝覆盖，确需重置才用 --replace。脸型调整已经同步了原有表情，无需再自动覆盖。
 - [关节](recipes/joints.json)、[Victoria](recipes/victoria-test.json)、[Iris](recipes/iris-test.json) 分别有测试参数。关节角度按骨骼局部 XYZ 轴给出，单位为度。表情拼图各列按 tests 顺序排列。测量在后台临时会话完成，不保存姿势。
 

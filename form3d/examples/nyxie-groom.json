@@ -1,0 +1,32 @@
+[
+  {
+    "op": "hair_relations", "rev": 2, "only": ["hair.V2.13", "hair.V2.14"]
+  },
+  {
+    "op": "hair_groom", "base": 2, "gap_mm": 0.38, "limit_mm": 22,
+    "label": "整头整理，保护分叉、贴合邻层、分离交叉发束"
+  },
+  {
+    "op": "compare", "base": 2, "rev": 3, "mode": "studio",
+    "camera": {"view": "back", "size": [740,730], "center_mm": [0,-12,1585], "width_mm": 446},
+    "out": "artifacts/.temp/form3d/hair-test/groom-back.png"
+  },
+  {
+    "op": "hair_section", "base": 2, "rev": 3, "only": ["hair.C.L2","hair.C.R2"],
+    "center_mm": [-1.9,-75.4,1670.4], "width_mm": 21, "size": [660,290],
+    "out": "artifacts/.temp/form3d/hair-test/groom-root.png"
+  },
+  {
+    "op": "hair_section", "base": 2, "rev": 3, "only": ["hair.V2.13","hair.V2.14"],
+    "center_mm": [-8,94,1629.8], "width_mm": 68, "size": [660,290],
+    "out": "artifacts/.temp/form3d/hair-test/groom-veil.png"
+  },
+  {
+    "op": "hair_section", "base": 2, "rev": 3, "only": ["hair.N09","hair.U1.13"],
+    "center_mm": [0,100,1566.9], "width_mm": 54, "size": [660,290],
+    "out": "artifacts/.temp/form3d/hair-test/groom-nape.png"
+  },
+  {
+    "op": "hair_export", "rev": 3, "out": "artifacts/.temp/form3d/hair-test/groomed.json"
+  }
+]

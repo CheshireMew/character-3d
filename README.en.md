@@ -47,8 +47,10 @@
 
 The original illustration is on the left. The front, side and back renders on the right come from the same Blender model.
 
-[Download the Nyxie AI Modeling Guide](https://github.com/CheshireMew/character-3d/raw/refs/heads/main/examples/nyxie/nyxie-ai-modeling-guide.pdf) (PDF in Chinese, 79 pages, 23 MB)<br>
-Repository path [`examples/nyxie/nyxie-ai-modeling-guide.pdf`](./examples/nyxie/nyxie-ai-modeling-guide.pdf)
+[Download the Nyxie AI Modeling Guide](https://github.com/CheshireMew/character-3d/raw/refs/heads/main/examples/nyxie/nyxie-ai-modeling-guide.pdf) (expanded expression and costume edition, Chinese PDF, 129 pages, about 35 MB)<br>
+[PDF in this repository](./examples/nyxie/nyxie-ai-modeling-guide.pdf) · [Figure index](./examples/nyxie/nyxie-ai-modeling-guide.index.json) · [Body proportions and clothing fit](./references/body.md) · [Face and gaze revisions](./references/face-revision.md) · [Motion and presentation](./references/performance.md)
+
+Pages 30–38 cover overlapping locks, the crescent clip and split tips. Pages 67–74 use Body05 mesh sections and pose measurements to explain torso depth, underarm shape, hidden seams and wardrobe checks. Page 101 covers a full hairstyle rebuild. Pages 102–106 use the original portrait and a high-resolution redraw to show how to correct head tilt, measure eye corners and pupil placement, read lash strokes and iris reflections, and compare several rounds of revisions. Pages 107–116 cover foot contact, clothing layers, transitions, adapting a performance to a new script and integrating an approved model. A wardrobe study explains the limits of sampling. Pages 117–126 compare the front view of V199 with the reference and show how to check hair sheen, the waistband, layered ruffles, skirt overlaps, sheer sleeves, gold fittings and the assembled outfit.
 
 ## Getting started
 
@@ -82,6 +84,8 @@ Share the path to your `.blend` file and specify what to change and what to keep
 
 ## Detailed guides
 
+[Parametric modeling and Blender writeback](form3d/AUTHORING.md) · [Anime eyes, cel shading, gaits and cloth](references/anime-pilot.md) · [Character patterns, shared hair boundaries, layered collisions and camera checks](form3d/PILOT.md) (in Chinese)
+
 [Tool setup](references/tools.md) · [Base meshes and fitting](references/bases.md) · [Compare the model with the artwork](references/alignment.md) · [Modeling guides](references/model-guide.md) · [Expressions and animation](references/motion.md) · [Public tutorials](references/tutorials.md) (in Chinese)
 
 ## Star History
@@ -93,5 +97,7 @@ Share the path to your `.blend` file and specify what to change and what to keep
 </picture>
 
 ## License and assets
+
+Portions adapted from Anime Pilot retain the [original MIT notice](LICENSE-anime-pilot.txt). See [sources](form3d/SOURCES.md).
 
 The skill, scripts and documentation are licensed under [MPL-2.0](LICENSE). Nyxie’s design, artwork, renders and sample guide are provided for demonstration and are excluded from that license. The repository does not include the character project, source meshes or textures. The [base mesh manifest](references/bases.json) lists sources and import settings. Check the terms for each third-party asset before use.

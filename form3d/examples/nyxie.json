@@ -1,0 +1,16 @@
+{
+  "anchor": "参考 · 80 · Visage",
+  "parts": {
+    "face": {"object": "参考 · 80 · Visage", "material": 0, "color": "#f7cfba", "locked": true},
+    "brow.R": {"object": "参考 · 80 · Arch", "color": "#432942"},
+    "brow.L": {"object": "参考 · 80 · Arch.001", "color": "#432942"},
+    "lid.R": {"object": "参考 · 80 · Lid fold", "color": "#b47167", "locked": true},
+    "lid.L": {"object": "参考 · 80 · Lid fold.001", "color": "#b47167", "locked": true},
+    "lash.R": {"object": "参考 · 80 · Lashes", "color": "#322036", "locked": true},
+    "lash.L": {"object": "参考 · 80 · Lashes.001", "color": "#322036", "locked": true},
+    "sclera.R": {"object": "参考 · 80 · Sclera", "color": "#fff6f1", "locked": true},
+    "sclera.L": {"object": "参考 · 80 · Sclera.001", "color": "#fff6f1", "locked": true},
+    "iris.R": {"object": "参考 · 80 · Iris", "color": "#784854", "locked": true},
+    "iris.L": {"object": "参考 · 80 · Iris.001", "color": "#784854", "locked": true}
+  }
+}

@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜希 · 三阶段发线 | Form3D</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px/1.5 'Segoe UI','Microsoft YaHei UI',sans-serif;color:#29253c;background:#f8f8fa;--rule:#e2e1e9;--focus:#403454;--muted:#766e83;--pale:#eeecf3}
+body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto minmax(330px,1fr) auto}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:18px clamp(14px,2.7vw,44px);background:#fff}
+header{border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule)}
+strong{letter-spacing:.12em;font-size:13px}
+h1{font-size:19px;font-weight:600;letter-spacing:.04em;margin:0}
+small,#status{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.icon{width:28px;height:28px;padding:3px;border-radius:8px;background:var(--focus);color:white}
+.brand{gap:9px}
+.brand strong{margin-right:8px}
+button,select{font:inherit;border:0;border-radius:7px;padding:7px 12px;white-space:nowrap;cursor:pointer;color:inherit;background:none;transition:background .16s}
+button:hover,select:hover{background:var(--pale)}
+button:focus-visible,select:focus-visible{outline:2px solid #885aa2}
+select{background:#f5f4f8;padding-right:5px}
+nav{background:#f2f1f6;border-radius:10px;gap:2px;padding:3px}
+nav button{padding:6px 13px}
+nav .active{color:white;background:var(--focus)}
+main{position:relative;min-height:0;background:linear-gradient(to bottom,#fcfbfc,#f7f7fb 68%,#f1f1f6)}
+#titles{pointer-events:none;position:absolute;inset:0;display:flex}
+#titles section{text-align:center;flex:1;margin:18px 0 44px}
+#titles section+section{border-left:1px solid var(--rule)}
+#titles button{font-size:18px;font-weight:600;pointer-events:auto;letter-spacing:.08em}
+#titles span{font:500 12px/1.5 'Segoe UI',sans-serif;letter-spacing:.1em;color:#89809d;margin-right:9px}
+#titles button:hover{background:#edeaf2}
+#stage{position:absolute;inset:49px 0 36px}
+#stage.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);overflow:hidden;background:linear-gradient(to right,#fff 50%,transparent 50%)}
+#stage img{display:none}
+#stage.compare img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;transform:translateY(var(--shift,0px))}
+#stage.compare canvas{min-width:0;min-height:0}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+#foot{position:absolute;bottom:13px;left:0;right:0;display:flex;justify-content:center;gap:22px;color:var(--muted);font-size:12px}
+#groups{gap:1px}
+#groups button{display:flex;align-items:center;gap:8px}
+i{width:9px;height:9px;background:var(--dot);border-radius:50%}
+#groups button.off{color:#96909e;text-decoration:line-through}
+#groups button.off i{background:#cecbd4}
+#reset{color:#655584}
+#warning{position:absolute;top:55%;text-align:center;width:100%;pointer-events:none}
+@media(max-width:1020px){header,footer{padding:12px 16px;gap:8px}#version{display:none}button,nav button,select{padding:6px 8px} .row{gap:6px}#groups{gap:0}}
+@media(max-width:790px){header,footer{justify-content:center}h1{font-size:16px}.brand{width:100%;justify-content:center}.icon{width:24px;height:24px}body{font-size:13px}#titles button{font-size:15px;padding:5px}#titles span{display:none}#foot{font-size:11px;gap:8px}#groups button{gap:5px}}
+</style>
+<header>
+  <div class="row brand">
+    <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M3 19Q5 4 20 3M7 20Q8 9 20 3M12 21Q11 12 20 3"/></svg>
+    <strong>FORM3D</strong><h1>夜希 · 发线</h1><small id="version"></small>
+  </div>
+  <nav id="modes"><button data-mode="-1">三阶段</button><button data-mode="0">自然垂落</button><button data-mode="1">梳理</button><button data-mode="2">卷曲</button></nav>
+  <div class="row">
+    <select id="head" aria-label="头模"><option value="1">夜希头模</option><option value="0">拟合头球</option><option value="2">隐藏头部</option></select>
+    <select id="density" aria-label="发线密度"><option value="0">全部发线</option><option value="1">稀疏发线</option><option value="2">主导线</option></select>
+  </div>
+</header>
+<main>
+  <div id="stage"><canvas id="canvas" aria-label="整头三维发线，拖动三个阶段中的任意一个即可同步旋转"></canvas></div>
+  <div id="titles"></div>
+  <div id="foot"><span id="status"></span><span>拖动旋转 · 滚轮缩放 · 双击复位</span></div>
+  <div id="warning"></div>
+</main>
+<footer>
+  <nav id="views"><button data-angle="0">正面</button><button data-angle="32">斜前</button><button data-angle="90">侧面</button><button data-angle="180">背面</button><button data-angle="360">俯视</button></nav>
+  <div class="row">
+    <select id="ink" aria-label="线色"><option value="0">单色</option><option value="1">分区色</option></select>
+    <div class="row" id="groups"></div>
+  </div>
+  <button id="reset">全部复位</button>
+</footer>
+<script>
+'use strict';
+const model=/*MODEL*/;
+const lockMode=Boolean(model.sections);
+const $=id=>document.getElementById(id);
+const names=['自然垂落','梳理','卷曲'], groups=['fringe','front','side','back'], regionNames=['刘海','前发','侧发','后发'];
+const inks=['#aa4d37','#694498','#047577','#354f8c'];
+const N=model.samples, L=model.lanes, mid=(L-1)/2, R=model.radii;
+const regions=model.groups.map(g=>g==='nape'?3:groups.indexOf(g));
+const canvas=$('canvas'), gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true});
+if(!gl){$('warning').textContent='需要启用 WebGL 2 才能查看三维发线。';throw Error('WebGL2 unavailable')}
+canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();ready=false;
+  $('warning').textContent='图形设备中断，正在恢复预览…';
+});
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
+const initial=()=>({mode:model.rear.length?2:-1,yaw:model.yaw,tilt:0,zoom:1,head:1,density:0,ink:0,visible:[1,1,1,1]});
+if(model.rear.length){
+  $('ink').add(new Option('原画分层','3'));
+  $('ink').add(new Option('后发分束','2'));
+}
+if(lockMode){
+  document.querySelector('h1').textContent='夜希 · 发束';
+  document.title='夜希 · 发束与线稿 | Form3D';
+  $('density').setAttribute('aria-label','显示方式');
+  $('ink').setAttribute('aria-label','发色');
+  $('density').options[0].textContent='上色发束';
+  $('density').options[1].textContent='黑白线稿';
+  $('ink').options[0].textContent='夜希发色';
+  if(model.sheets){
+    const ref=document.createElement('img');
+    ref.id='sheet';ref.alt='夜希原画线稿';
+    $('stage').prepend(ref);
+    const b=document.createElement('button');
+    b.dataset.mode='3';b.textContent='原稿对照';$('modes').append(b);
+  }
+}
+const owners=regions.flatMap((_,i)=>Array(L).fill(i)).concat(model.extra);
+const lanes=owners.map((_,i)=>i<regions.length*L?i%L-mid:1);
+let state=initial(),ready=false,frame=0;
+function decode(value,Type=Float32Array){
+  const raw=atob(value), b=new Uint8Array(raw.length);
+  for(let i=0;i<b.length;i++)b[i]=raw.charCodeAt(i);
+  return new Type(b.buffer);
+}
+function program(vs,fs){
+  const p=gl.createProgram();
+  for(const [src,kind] of [[vs,gl.VERTEX_SHADER],[fs,gl.FRAGMENT_SHADER]]){
+    const s=gl.createShader(kind);
+    gl.shaderSource(s,'#version 300 es\nprecision highp float;\nprecision highp int;\n'+src);
+    gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p,s);
+  }
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  const u={};
+  for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+    const name=gl.getActiveUniform(p,i).name;u[name]=gl.getUniformLocation(p,name);
+  }
+  return {p,...u};
+}
+function mesh(data,indices,layout){
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  const size=layout.reduce((a,b)=>a+b,0);
+  let base=0;
+  layout.forEach((width,i)=>{
+    gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,width,gl.FLOAT,false,4*size,4*base);base+=width;
+  });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return {vao,count:indices.length};
+}
+function sphere(){
+  const vertices=[],indices=[],a=120,b=80;
+  for(let i=0;i<=a;i++)for(let j=0;j<=b;j++){
+    const h=i*2*Math.PI/a,v=j*Math.PI/b,x=Math.sin(h)*Math.sin(v),y=Math.cos(h)*Math.sin(v),z=Math.cos(v);
+    vertices.push(R[0]*x,R[1]*y,R[2]*z,x/R[0],y/R[1],z/R[2],0,0);
+    if(i<a&&j<b){const k=i*(b+1)+j;indices.push(k,k+1,k+b+1,k+b+1,k+1,k+b+2)}
+  }
+  return mesh(new Float32Array(vertices),new Uint32Array(indices),[3,3,2]);
+}
+const ball=sphere(),face=model.head.map(m=>mesh(decode(m.data),decode(m.faces,Uint32Array),[3,3,2]));
+// Antialiased screen-space strokes. No surface is created between different hairs.
+function strokes(p){
+  const count=p.length/(3*N);
+  const vertices=new Float32Array(p.length/3*20),indices=new Uint32Array(count*(N-1)*6);
+  let v=0,t=0;
+  for(let line=0;line<count;line++)for(let j=0;j<N;j++){
+    const i=owners[line], k=line*N+j, c=3*k, a=j?c-3:c, b=j<N-1?c+3:c;
+    const key=model.rear[i]?Number(model.rear[i].slice(1)):0;
+    const swatch=['','lilac','peach','blue'].indexOf(model.palette[i]||'');
+    for(const sign of [-1,1]){
+      vertices[v++]=p[c];vertices[v++]=p[c+1];vertices[v++]=p[c+2];
+      vertices[v++]=p[b]-p[a];vertices[v++]=p[b+1]-p[a+1];vertices[v++]=p[b+2]-p[a+2];
+      vertices[v++]=sign;vertices[v++]=j/(N-1);vertices[v++]=regions[i]+(swatch*64+key)/1024;vertices[v++]=lanes[line];
+    }
+    if(j<N-1){const q=k*2;indices.set([q,q+1,q+2,q+2,q+1,q+3],t);t+=6}
+  }
+  return mesh(vertices,indices,[3,3,4]);
+}
+const stages=model.stages.map(values=>strokes(decode(values)));
+
+const common=`
+uniform mat3 cam;
+uniform vec3 scale;
+uniform float drop;
+vec3 view(vec3 p){return cam*(p+vec3(0.,0.,drop));}
+`;
+const skin=program(common+`
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 uv;
+out vec3 n;out vec2 tex;
+void main(){n=cam*normal;tex=uv;gl_Position=vec4(view(pos)*scale,1.);}
+`,`
+uniform int proxy;
+uniform sampler2D atlas;
+in vec3 n;in vec2 tex;out vec4 color;
+void main(){
+  vec3 N=normalize(n);
+  float f=smoothstep(-.54,.93,dot(N,normalize(vec3(-.44,.54,.78))));
+  float rim=pow(1.-abs(N.z),3.);
+  if(proxy==1){
+    color=vec4(mix(vec3(.78,.78,.83),vec3(1.,.985,.965),f)-.044*rim,1.);
+  }else{
+    vec3 base=texture(atlas,tex).rgb;
+    vec3 tint=mix(vec3(.78,.69,.78),vec3(1.06,1.045,1.054),f);
+    color=vec4(base*tint+rim*vec3(.035,.017,.032),1.);
+  }
+}`);
+const lines=program(common+`
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 tangent;
+layout(location=2) in vec4 options;
+uniform vec4 shown;
+uniform int density;
+uniform float px;
+out vec4 stroke;
+flat out int group;
+flat out int lockId;
+flat out int swatch;
+out float depth;
+void main(){
+  float lane=abs(options.w);
+  group=int(options.z+.5);
+  int tag=int(fract(options.z)*1024.+.5);
+  lockId=tag%64;swatch=tag/64;
+  if(shown[group]<.5||(density==1&&mod(lane,3.)>0.)||(density==2&&lane>.5)){
+    gl_Position=vec4(2.,2.,2.,1.);return;
+  }
+  vec3 at=view(pos);
+  vec2 d=(cam*tangent).xy;
+  d/=max(length(d),.001);
+  float s=options.y;
+  float core=1.-step(.5,lane);
+  float width=density==2?1.22:(density==1?.84:.71)+core*.21;
+  width*=1.-.72*smoothstep(.81,1.,s);
+  float radius=.5*width/px;
+  float outer=radius+.60;
+  at.xy+=options.x*vec2(-d.y,d.x)*outer*px;
+  stroke=vec4(options.x*outer,radius,core,s);
+  depth=at.z;
+  gl_Position=vec4(at*scale,1.);
+}`,`
+in vec4 stroke;
+in float depth;
+flat in int group;
+flat in int lockId;
+flat in int swatch;
+uniform int ink;
+uniform int density;
+uniform vec3 c0,c1,c2,c3;
+out vec4 color;
+void main(){
+  float a=abs(stroke.x);
+  float coverage=clamp(stroke.y+.5-a,0.,1.)-clamp(.5-stroke.y-a,0.,1.);
+  if(coverage<.08)discard;
+  float near=smoothstep(-160.,145.,depth);
+  vec3 base=group==0?c0:group==1?c1:group==2?c2:c3;
+  if(ink==0)base=mix(vec3(.14,.10,.225),vec3(.17,.19,.38),smoothstep(.72,1.,stroke.w));
+  if(ink==0&&lockId>0){
+    float level=swatch==1?.06:swatch==2?.145:.0;
+    base+=vec3(.84,.8,1.)*(level+.037*cos(float(lockId)*3.83));
+    if(swatch==3)base+=vec3(-.035,.023,.086);
+  }
+  if(ink==2){
+    base=lockId==0?vec3(.47,.47,.56):vec3(.32,.31,.45)+vec3(.23,.17,.22)*cos(3.83*float(lockId)+vec3(0.,2.1,4.2));
+  }
+  if(ink==3){
+    base=swatch==1?vec3(.43,.26,.64):swatch==2?vec3(.79,.37,.18):swatch==3?vec3(.16,.38,.74):vec3(.56,.54,.61);
+    base+=.08*cos(float(lockId)*3.83);
+  }
+  base=mix(vec3(.9,.9,.94),base,.79+.21*near);
+  float alpha=(density==2?.97:.79+.12*near+.07*stroke.z);
+  color=vec4(base,coverage*alpha);
+}`);
+/*LOCK_SHADER*/
+const atlas=gl.createTexture(),texture=new Image();
+gl.bindTexture(gl.TEXTURE_2D,atlas);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+texture.onload=()=>{
+  gl.bindTexture(gl.TEXTURE_2D,atlas);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,texture);
+  gl.generateMipmap(gl.TEXTURE_2D);ready=true;draw();
+};
+texture.onerror=()=>{$('warning').textContent='头部贴图未载入'};
+texture.src=model.texture;
+function part(piece){
+  gl.bindVertexArray(piece.vao);gl.drawElements(gl.TRIANGLES,piece.count,gl.UNSIGNED_INT,0);
+}
+function render(s,w,h){
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  const list=s.mode<0?[0,1,2]:[s.mode===3?2:s.mode];
+  const a=s.yaw*Math.PI/180,e=s.tilt*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e);
+  const camera=[ca,-sa*se,sa*ce,sa,ca*se,-ca*ce,0,ce,se];
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.SCISSOR_TEST);
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  for(let j=0;j<list.length;j++){
+    const left=Math.round(w*j/list.length),width=Math.round(w*(j+1)/list.length)-left;
+    const solo=lockMode && s.framed;
+    const viewportHeight=solo?333:lockMode?365:376,viewportWidth=solo?346:lockMode?365:380;
+    const pixel=Math.max((Math.abs(se)*30+viewportHeight)/h,viewportWidth/width)/s.zoom;
+    const center=s.mode===3?-12:solo?9:32;
+    function activate(p){
+      gl.useProgram(p.p);gl.uniformMatrix3fv(p.cam,false,camera);
+      gl.uniform3f(p.scale,2/(width*pixel),2/(h*pixel),-1/700);
+      gl.uniform1f(p.drop,center*ce);
+    }
+    gl.viewport(left,0,width,h);gl.scissor(left,0,width,h);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    if(s.head!==2){
+      activate(skin);gl.uniform1i(skin.proxy,s.head===0?1:0);gl.uniform1i(skin.atlas,0);
+      if(s.head===0)part(ball);
+      else for(const shape of face){
+        if(shape===face[0])gl.enable(gl.CULL_FACE);
+        part(shape);gl.disable(gl.CULL_FACE);
+      }
+    }
+    if(lockMode && s.density!==2){
+      drawLocks(s,list[j],pixel,activate);
+      continue;
+    }
+    activate(lines);
+    gl.uniform4fv(lines.shown,s.visible);
+    gl.uniform1i(lines.density,s.density);gl.uniform1i(lines.ink,s.ink);
+    gl.uniform1f(lines.px,pixel);
+    for(let i=0;i<4;i++)gl.uniform3fv(lines['c'+i],inks[i].slice(1).match(/../g).map(x=>parseInt(x,16)/255));
+    gl.enable(gl.BLEND);gl.depthMask(model.rear.length>0 && s.head!==2);
+    part(stages[list[j]]);
+    gl.depthMask(true);gl.disable(gl.BLEND);
+  }
+  gl.disable(gl.SCISSOR_TEST);
+}
+
+function draw(){
+  frame=0;
+  if(!ready)return;
+  const ratio=Math.max(1.5,Math.min(2.25,devicePixelRatio*1.6));
+  if(state.mode===3)$('sheet').style.setProperty('--shift',-.054*Math.min(canvas.clientWidth,canvas.clientHeight)+'px');
+  render(state,Math.max(1,Math.round(canvas.clientWidth*ratio)),Math.max(1,Math.round(canvas.clientHeight*ratio)));
+}
+function requestDraw(){if(!frame)frame=requestAnimationFrame(draw)}
+function selectView(){
+  const active=state.tilt===90?360:state.tilt===0?(state.yaw%360+360)%360:null;
+  for(const b of $('views').children)b.classList.toggle('active',Number(b.dataset.angle)===active);
+  if(model.sheets && state.mode===3){
+    const index=Number(Math.cos(state.yaw*Math.PI/180)<0);
+    if($('sheet').dataset.index!==String(index)){
+      $('sheet').dataset.index=index;$('sheet').src=model.sheets[index];
+    }
+  }
+}
+function update(){
+  for(const key of ['head','density','ink'])$(key).value=state[key];
+  for(const b of $('modes').children)b.classList.toggle('active',Number(b.dataset.mode)===state.mode);
+  for(const [i,b] of [...$('groups').children].entries()){
+    b.classList.toggle('off',!state.visible[i]);b.setAttribute('aria-pressed',Boolean(state.visible[i]));
+    b.firstChild.style.background=state.visible[i]?(state.ink?inks[i]:'#534868'):'';
+  }
+  $('titles').replaceChildren();
+  $('stage').classList.toggle('compare',state.mode===3);
+  for(const i of state.mode<0?[0,1,2]:state.mode===3?[3,2]:[state.mode]){
+    const s=document.createElement('section'),b=document.createElement('button');
+    b.innerHTML=i===3?'原画线稿':'<span>0'+(i+1)+'</span>'+names[i];
+    b.title=i===3?'切换正背面':state.mode<0||state.mode===3?'单独查看':'返回三阶段';
+    b.onclick=()=>{
+      if(i===3){state.yaw=$('sheet').dataset.index==='0'?180:0;state.tilt=0}
+      else state.mode=state.mode<0||state.mode===3?i:-1;
+      update()
+    };
+    s.append(b);$('titles').append(s);
+  }
+  const n=regions.filter(g=>state.visible[g]).length;
+  const count=n*[L,1+2*Math.floor(mid/3),1][state.density]+(state.density===0?model.extra.filter(i=>state.visible[regions[i]]).length:0);
+  $('status').textContent=count.toLocaleString('zh-CN')+(state.density===2?' 条主导线':' 根发线');
+  if(lockMode){
+    $('ink').disabled=state.density===1;
+    if(state.density!==2)$('status').textContent=regions.filter((r,i)=>state.visible[r]&&model.drawLocks[i]).length+' 束';
+  }
+  selectView();requestDraw();
+}
+$('version').textContent=model.version;
+for(const [i,name] of regionNames.entries()){
+  const b=document.createElement('button');
+  b.innerHTML='<i></i>'+name;
+  b.title='显示或隐藏'+name;
+  b.onclick=()=>{state.visible[i]=1-state.visible[i];update()};
+  $('groups').append(b);
+}
+for(const b of $('modes').children)b.onclick=()=>{state.mode=Number(b.dataset.mode);update()};
+for(const b of $('views').children)b.onclick=()=>{
+  const yaw=Number(b.dataset.angle);state.yaw=yaw%360;state.tilt=yaw===360?90:0;state.zoom=1;update();
+};
+for(const key of ['head','density','ink'])$(key).onchange=()=>{state[key]=Number($(key).value);update()};
+$('reset').onclick=()=>{state=initial();update()};
+canvas.ondblclick=()=>{Object.assign(state,{yaw:model.yaw,tilt:0,zoom:1});update()};
+let drag=null;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:state.yaw,t:state.tilt}};
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  state.yaw=drag.a-(e.clientX-drag.x)*.42;
+  state.tilt=Math.max(-90,Math.min(90,drag.t+(e.clientY-drag.y)*.38));
+  selectView();requestDraw();
+};
+canvas.onlostpointercapture=()=>{drag=null};
+canvas.onwheel=e=>{e.preventDefault();state.zoom=Math.max(.68,Math.min(3.5,state.zoom*Math.exp(-.001*e.deltaY)));requestDraw()};
+new ResizeObserver(requestDraw).observe($('stage'));
+update();
+// The same orthographic view and millimetre scale are used for every panel.
+function plate(settings={},size=780){
+  const s={...initial(),...settings,mode:-1};
+  const margin=Math.round(.123*size),foot=Math.round(.07*size);
+  const image=document.createElement('canvas');
+  image.width=size*3;image.height=size+margin+foot;
+  const ctx=image.getContext('2d');
+  ctx.fillStyle='#fbfafc';ctx.fillRect(0,0,image.width,image.height);
+  render(s,size*3,size);
+  ctx.drawImage(canvas,0,margin);
+  for(let i=0;i<3;i++){
+    const center=(i+.5)*size;
+    if(i>0){
+      ctx.fillStyle='#e6e3ea';ctx.fillRect(i*size,.055*size,2,size+margin-.05*size);
+    }
+    ctx.fillStyle='#342d46';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='600 '+Math.round(.043*size)+'px "Microsoft YaHei UI", sans-serif';
+    ctx.fillText(names[i],center,margin*.67);
+  }
+  const result=image.toDataURL('image/png');
+  requestDraw();return result;
+}
+</script>
+</html>

@@ -41,7 +41,7 @@ def issue(mask, faces):
     return {"count": int(mask.sum()), "example_faces": np.unique(faces[mask])[:12].tolist()}
 
 
-def uv_stats(mesh, matrix, tiles, threshold):
+def uv_stats(mesh, matrix, tiles, threshold, atlas=None, name=None):
     tris = mesh.loop_triangles
     faces = array(tris, "polygon_index", dtype=np.int32)
     loops = array(tris, "loops", 3, np.int32)
@@ -60,6 +60,8 @@ def uv_stats(mesh, matrix, tiles, threshold):
         du, dv = a[:,1]-a[:,0], a[:,2]-a[:,0]
         det = du[:,0]*dv[:,1] - du[:,1]*dv[:,0]
         ok = finite & geom_ok & (np.abs(det)>1e-14)
+        if atlas is not None and uv.active_render:
+            atlas[name] = (a[ok], ids[ok], faces[ok], area[ok], np.abs(det[ok]))
         # Flatten each world triangle into its own orthonormal tangent plane.
         # For its UV Jacobian J, sigma_max/sigma_min = sigma_max^2 / |det(J)|.
         l = length[ok, None]
@@ -157,6 +159,7 @@ def examine(scene, cfg, kinds):
         scene.frame_set(cfg["frame"])
     graph = bpy.context.evaluated_depsgraph_get()
     uv = cfg["command"] == "check-uv"
+    atlas = {} if uv and cfg.get("pixels") else None
     target = cfg.get("clearance_to")
     tree = target_tree(scene, graph, target) if target else None
     selected = [o for o in scene.objects if not uv or o.type in kinds]
@@ -199,10 +202,13 @@ def examine(scene, cfg, kinds):
             item.update(vertices=len(mesh.vertices), faces=len(mesh.polygons),
                         uv_layers=[u.name for u in mesh.uv_layers])
             if uv:
-                item.update(uv_stats(mesh, obj.matrix_world, cfg["tiles"], cfg["stretch"]))
+                item.update(uv_stats(mesh, obj.matrix_world, cfg["tiles"], cfg["stretch"], atlas, ob.name_full))
     out = {"frame": scene.frame_current, "objects": rows,
            "scope": "scene objects, evaluated viewport, linked shader inputs; no render-weight inference"}
     if uv:
+        if atlas is not None:
+            from uv_atlas import reports
+            out["atlases"] = reports(atlas, cfg, scene.unit_settings.scale_length)
         out.update(tiles=cfg["tiles"], stretch=cfg["stretch"],
                    metric="triangle anisotropy in normalized UV / world units",
                    checked=sum(len(i.get("layers", [])) for i in rows))

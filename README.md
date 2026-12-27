@@ -47,8 +47,10 @@
 
 左一是原画，右边是同一个 Blender 模型的正面、侧面和背面渲染图。
 
-[下载《夜希 Nyxie AI 建模指导手册》](https://github.com/CheshireMew/character-3d/raw/refs/heads/main/examples/nyxie/nyxie-ai-modeling-guide.pdf)（中文 PDF，79 页，约 23 MB）<br>
-仓库路径 [`examples/nyxie/nyxie-ai-modeling-guide.pdf`](./examples/nyxie/nyxie-ai-modeling-guide.pdf)
+[下载《夜希 Nyxie AI 建模指导手册》](https://github.com/CheshireMew/character-3d/raw/refs/heads/main/examples/nyxie/nyxie-ai-modeling-guide.pdf)（神态与衣饰增订版，中文 PDF，129 页，约 35 MB）<br>
+[仓库内的 PDF](./examples/nyxie/nyxie-ai-modeling-guide.pdf) · [图位索引](./examples/nyxie/nyxie-ai-modeling-guide.index.json) · [身体校形与换装检查](./references/body.md) · [脸型和眼神返修](./references/face-revision.md) · [动作与出镜](./references/performance.md)
+
+第 30–38 页讲发束叠压、月牙贴合与发尾分叉。第 67–74 页用 Body05 的实模截面和动作读数讲侧面厚度、腋窝、衣下接缝与换装检查。第 101 页讲整头重建前后怎样比。第 102–106 页用小原图和高清重绘讲头部倾斜校正、眼角与瞳心测量、眼线笔触、虹膜反光，以及多轮返修后怎样看出变化。第 107–116 页讲脚踝支撑、衣层穿插、动作切换、换稿讲解和定稿接入，用一次服装检查说明抽样能验证什么。第 117–126 页用三视图正面与 V199 对照眼口，分辨侧发的油光和厚度。拆开短衬、双层褶边和外裙看收口与遮挡，再检查纱袖、金饰、袜环和整装。
 
 ## 怎么用？
 
@@ -82,6 +84,8 @@ npx skills add CheshireMew/character-3d
 
 ## 详细文档
 
+[Form3D 参数建模与 Blender 回写](form3d/AUTHORING.md) · [二次元造型与动作](references/anime-pilot.md) · [原版型、逐束描摹、分层碰撞和多角度检查](form3d/PILOT.md)
+
 [工具安装与配置](references/tools.md) · [底模下载与适配](references/bases.md) · [原画与模型对比](references/alignment.md) · [制作建模指导手册](references/model-guide.md) · [表情与动作](references/motion.md) · [公开建模教程](references/tutorials.md)
 
 ## Star History
@@ -93,5 +97,7 @@ npx skills add CheshireMew/character-3d
 </picture>
 
 ## 许可与素材
+
+来自 Anime Pilot 的建模、绑定、绘制、动作和检查代码保留[原 MIT 许可声明](LICENSE-anime-pilot.txt)。来源见[复用清单](form3d/SOURCES.md)。
 
 本仓库的 Skill、脚本和配套文档采用 [MPL-2.0](LICENSE)。夜希的角色设计、原画、渲染图和示例手册仅用于项目展示，不在该许可范围内。仓库不含角色工程、源模型或贴图。第三方素材的来源见[底模清单](references/bases.json)，使用前请核对各自的授权。

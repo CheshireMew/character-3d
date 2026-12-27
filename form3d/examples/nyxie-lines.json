@@ -1,0 +1,147 @@
+{
+  "head": "artifacts/form3d-studio/nyxie/runtime/Fusion04.glb",
+  "pattern": "form3d/examples/nyxie-strand-cards.json",
+  "samples": 49,
+  "gravity": 0.000012,
+  "material": {
+    "root": 3.8,
+    "body": 1,
+    "tip": 0.6,
+    "curl": 1.25,
+    "bend_mm": 16,
+    "twist": 1.7
+  },
+  "spacing_mm": 2.6,
+  "bristles": 9,
+  "crown": [
+    ["fringe", "left", -34, 221],
+    ["fringe", "fan", -21, 229],
+    ["fringe", "wisp", -8, 236],
+    ["fringe", "arc", 4, 242],
+    ["fringe", "right", 19, 228],
+    ["fringe", "outer", 32, 223],
+    ["front", "curtain", 45, 262],
+    ["front", "hook", 57, 354],
+    ["front", "wave", 72, 367],
+    ["side", "long", 88, 369],
+    ["side", "loop", 103, 377],
+    ["back", "fly", 119, 345],
+    ["back", "broad", 135, 378],
+    ["back", "fan", 150, 370],
+    ["back", "heart", 165, 329],
+    ["back", "lower", 176, 354]
+  ],
+  "cut": {
+    "fringe": {
+      "core": [-3, 27, 181],
+      "fan": [-13, 29, 173],
+      "wisp": [-8, 16, 207],
+      "left": [-22, 23, 196],
+      "temple": [-38, 33, 149],
+      "wing": [-29, 18, 198],
+      "right": [17, 27, 174],
+      "arc": [6, 8, 227],
+      "sweep": [10, 15, 209],
+      "outer": [26, 24, 185],
+      "rightwing": [35, 31, 173]
+    },
+    "front": {
+      "curtain": [-42, 15, 216],
+      "cheek": [-50, 12, 288],
+      "hook": [-61, 9, 348],
+      "inner": [-54, 23, 286],
+      "fold": [-75, 18, 318],
+      "wave": [-67, 5, 363],
+      "fly": [-73, 28, 245]
+    },
+    "side": {
+      "temple": [69, 36, 151],
+      "short": [78, 26, 204],
+      "lobe": [83, 12, 279],
+      "fall": [87, 21, 282],
+      "long": [92, 7, 363],
+      "tip": [102, 22, 319],
+      "loop": [107, 12, 351],
+      "ribbon": [94, 15, 337]
+    },
+    "back": {
+      "heart": [177, 16, 275],
+      "cross": [-168, 7, 326],
+      "over": [-157, 13, 335],
+      "petal": [159, 12, 304],
+      "under": [151, 21, 303],
+      "lower": [171, 31, 277],
+      "lowright": [-175, 28, 288],
+      "right": [-143, 20, 316],
+      "broad": [133, 15, 344],
+      "edge": [119, 26, 322],
+      "fly": [114, 9, 309],
+      "loop": [121, 7, 365],
+      "fan": [142, 10, 357],
+      "flare": [127, 20, 338]
+    }
+  },
+  "brush": {
+    "fringe": [11, 72],
+    "front": [26, 82],
+    "side": [34, 69],
+    "back": [30, 76],
+    "nape": [16, 64]
+  },
+  "temple": {
+    "curtain": [3, 54, 0.95],
+    "cheek": [8, 46, 0.9],
+    "inner": [9, 44, 0.93],
+    "hook": [6, 45, 1.0]
+  },
+  "angles": {
+    "fringe": {
+      "core": 56,
+      "fan": 44,
+      "wisp": 56,
+      "left": 48,
+      "temple": 36,
+      "wing": 51,
+      "right": 51,
+      "arc": 84,
+      "sweep": 71,
+      "outer": 47,
+      "rightwing": 52
+    },
+    "front": {
+      "curtain": 48,
+      "cheek": 106,
+      "hook": 124,
+      "inner": 97,
+      "fold": 109,
+      "wave": 117,
+      "fly": 96
+    },
+    "side": {
+      "temple": 41,
+      "short": 58,
+      "lobe": 105,
+      "fall": 107,
+      "long": 124,
+      "tip": 108,
+      "loop": 115,
+      "ribbon": 90
+    },
+    "back": {
+      "heart": 59,
+      "cross": 87,
+      "over": 88,
+      "petal": 89,
+      "under": 83,
+      "lower": 82,
+      "lowright": 78,
+      "right": 95,
+      "broad": 100,
+      "edge": 99,
+      "fly": 83,
+      "loop": 114,
+      "fan": 111,
+      "flare": 101
+    }
+  }
+}

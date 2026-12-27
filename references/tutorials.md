@@ -24,6 +24,23 @@
 | 兽耳缺少折面、耳根位置不明 | しぐにゃも [兽耳与尾巴](https://signyamo.blog/3d_animal_ear-tail/)，看开头对已有模型的安装位置与耳部截面的观察 | 取下内绒，从根到尖查看开口变化。用当前原画决定折入方向，见[耳壳和附着](modeling.md#兽耳绒毛与发饰) |
 | 耳背发亮、毛像一圈锯齿 | 点P空間 [用 Hair Curves 制作绒毛](https://blog.tenp-kukan.com/6245/)，看耳部短毛与长毛两节 | 按区域分长短，先顺表面梳理，再局部抬起。做风格化毛片也能沿用这种方向和疏密关系，回到整头尺寸看轮廓 |
 
+## 鲸鱼娘建模流程
+
+Blood_roc [《从一张人设图到 Unity 全身成片》](https://www.bilibili.com/video/BV1L1SNzDERT/) 展示了从单件试穿、测量高模到重建和引擎验证的过程。作者说明发型和部分衣片有手修。已有角色直接在当前工程选局部复验，无需重新生成初模。时间按约 10 分 07 秒的版本，下面各段可以单独看。
+
+| 时间 | 观察什么 | 在手头的模型上怎么试 |
+| --- | --- | --- |
+| [00:45–02:04](https://www.bilibili.com/video/BV1L1SNzDERT/?t=45) | 静止多视图、隐藏背发、单袖试穿 | [锁住连接点](garments.md#从姿势还原静态衣片)，只改袖腹，比较同一位置的截面 |
+| [02:05–03:25](https://www.bilibili.com/video/BV1L1SNzDERT/?t=125) | 外眼角与睫尾、唇缘、眼神光和脸影 | [三视角追同一对点](modeling.md#眼睛先查眼裂再查虹膜和睫毛)，[先关高光和光晕](textures.md#眼神与镜片) |
+| [03:26–04:22](https://www.bilibili.com/video/BV1L1SNzDERT/?t=206) | 取截面、偏脊与翻面 | [转动整圈截面](hair.md#卷发翻面和已有网格重建)，保留两侧和主脊 |
+| [04:23–05:36](https://www.bilibili.com/video/BV1L1SNzDERT/?t=263) | 弧长、收尖、跨边、UV 缝和闪烁 | 分开查[笔触方向](hair.md#发丝跨过三角边时打折)和[贴图颜色](textures.md#沿同一条边查贴图接缝)。分叉时继承母束比例是对案例的补充 |
+| [05:37–07:18](https://www.bilibili.com/video/BV1L1SNzDERT/?t=337) | 高模热图、主片布线和回卷 | [分离空气层](garments.md#厚度图里的空气层)，再沿[缝线](garments.md#回卷与缝线)检查回折的布边 |
+| [07:19–07:54](https://www.bilibili.com/video/BV1L1SNzDERT/?t=439) | 换对角线和提裙中途穿插 | [只在交付副本确定三角划分](motion.md#看实际交付文件)，[按控制量复测](motion.md#把穿插检查用在正确地方) |
+| [07:55–09:19](https://www.bilibili.com/video/BV1L1SNzDERT/?t=475) | 局部 UV、褶影、金线和整装接缝 | [隔离底色、法线和材质参数](textures.md#局部改布线后保住图案和反光)，保住未改的图案和缝口 |
+| [09:20–片尾](https://www.bilibili.com/video/BV1L1SNzDERT/?t=560) | 引擎转台、同机位四图和侧面 | [按疑点切换显示](review.md#同机位排查形体底色法线和受光)，最后回到真实观看距离 |
+
+画面内的厚度、点数、面数、转角和扫描步长只描述该案例。核对原理可看 Blender 手册的[四边面拆分选项](https://docs.blender.org/manual/en/4.5/modeling/modifiers/generate/triangulate.html)和[颜色与数据的区别](https://docs.blender.org/manual/en/dev/render/color_management/color_spaces.html)。先确认当前材质有相应输入，再决定是否使用。
+
 ## 查不到或试了不成立
 
 - 链接失效、需要付费或只能看简介时，换公开来源。找不到完全相同的角色，可分开查支撑、截面、附着和渲染。用户要求离线或网络确实不可用时，说明未能核实哪一步，借助已有资料、原画和本地网格检查推进有依据的部分。尚无依据的结构保留为推定，不把猜测推广到整件。

@@ -81,6 +81,58 @@ def loft(name, sections, material=None, *, steps=4, sides=48, shape=None,
     return rings(name, contours(), material, caps=caps, collection=collection)
 
 
+def silhouette_volume(masks, box, lower, counts, step, *, observe=None):
+    """Carve a local XYZ grid against registered square orthographic masks.
+
+    Inputs use the same axes and box as preview. Arrays are top-down: -1
+    unknown/occluded, 0 definitely outside, 1 inside the target silhouette.
+    Return support[z,y,x]: -1 excluded, 0 unknown, positive = supporting views.
+    Sample cell centres at lower + (index + 0.5) * step, in world units.
+    Optional observe(view, z_index, sample) receives the projected mask slice.
+    """
+    import numpy as np
+    from studio import axes
+
+    box, lower = np.asarray(box, dtype=float), np.asarray(lower, dtype=float)
+    if (box.shape != (4,) or lower.shape != (3,) or not np.isfinite(box).all()
+            or not np.isfinite(lower).all() or box[3] <= 0 or not isfinite(step) or step <= 0):
+        raise ValueError("需要有效的正交画框、网格起点和正的体素边长")
+    if len(counts) != 3 or any(not isinstance(n, (int, np.integer)) or n < 1 for n in counts):
+        raise ValueError("counts 要按 X、Y、Z 给出三个正整数")
+    if len(masks) < 2:
+        raise ValueError("多视图裁切需要至少两个已配准的机位")
+    views = []
+    for name, data in masks.items():
+        mask = np.asarray(data)
+        if (mask.ndim != 2 or not mask.size or mask.shape[0] != mask.shape[1]
+                or not np.isin(mask, (-1, 0, 1)).all()):
+            raise ValueError(f"{name} 需要方形分区图，未知 -1、外部 0、内部 1")
+        right, up, _ = axes(name)
+        views.append((name, mask, right, up))
+
+    nx, ny, nz = counts
+    x, y, z = [start + (np.arange(n) + .5) * step - centre
+               for start, n, centre in zip(lower, counts, box[:3])]
+    support = np.zeros((nz, ny, nx), dtype=np.int16)
+    # Keep only one XY plane of projection scratch space per view.
+    for name, mask, right, up in views:
+        size = mask.shape[0]
+        scale = size / box[3]
+        u = size * .5 + scale * (right.x * x + right.y * y[:, None])
+        v = size * .5 - scale * (up.x * x + up.y * y[:, None])
+        for k, (dz, plane) in enumerate(zip(z, support)):
+            col = np.floor(u + scale * right.z * dz).astype(np.intp)
+            row = np.floor(v - scale * up.z * dz).astype(np.intp)
+            valid = (col >= 0) & (col < size) & (row >= 0) & (row < size)
+            sample = np.full(plane.shape, -1, dtype=np.int8)
+            sample[valid] = mask[row[valid], col[valid]]
+            plane[sample == 0] = -1
+            plane[(plane >= 0) & (sample == 1)] += 1
+            if observe is not None:
+                observe(name, k, sample)
+    return support
+
+
 def strand_frames(name, path, steps=5, axis=(1, 0, 0)):
     """Share the centre, width and depth vectors between one lock and its details."""
     samples = list(interpolate(path, steps))

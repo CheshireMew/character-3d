@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜希 · 双边界重绘 | Form3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f7;color:#292335;font:14px/1.5 "Microsoft YaHei UI",system-ui,sans-serif}
+main{max-width:1900px;margin:auto;padding:20px 3vw}
+header,nav,aside,.tools,figcaption,footer,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,figcaption,footer{justify-content:space-between}header{margin-bottom:17px}
+h1{font-size:22px;letter-spacing:.03em;margin:0}small{color:#736a83;font-size:13px;font-weight:500;letter-spacing:.04em}
+button,select{font:inherit;color:inherit;padding:7px 14px;border-radius:8px;border:1px solid #dad6e4;background:white;cursor:pointer}
+button:focus-visible,button:hover,select:hover{border-color:#9374bf}nav{gap:6px}
+button[aria-pressed=true]{background:#45345e;border-color:#45345e;color:white}
+select{max-width:240px}input{vertical-align:middle;accent-color:#7051a5}input[type=range]{width:100px}
+label{white-space:nowrap;cursor:pointer}#zoom{text-align:right;display:inline-block;width:42px}
+.tools{padding:13px 0;border-top:1px solid #dad6e4}.grow{flex-grow:1}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}section.single{grid-template-columns:minmax(0,890px);justify-content:center}
+figure{margin:0;min-width:0;background:white;border:1px solid #e2deeb;border-radius:14px;overflow:hidden}
+figcaption{padding:12px 18px;color:#383147;border-bottom:1px solid #eeeaf4;font-weight:600}
+.view{aspect-ratio:1;max-height:calc(100vh - 255px);min-height:255px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.stage{position:relative;width:var(--scale,100%);max-width:calc((100vh - 255px)*var(--factor,1));min-width:min(100%,255px);margin:auto}
+.stage svg,.stage img{display:block;width:100%;height:auto}svg.overlay{position:absolute;inset:0;pointer-events:none}
+#work .lock{cursor:crosshair}#work .lock:hover .body{stroke:#00847d;stroke-width:5}
+.pure .portrait,.ink .tone,.solo .portrait,.solo .lock:not(.chosen){display:none}.ink .body{fill:white}
+.inspect #work>svg:not(.overlay){opacity:.36}.inspect.solo #work>svg:not(.overlay){opacity:.82}
+aside{margin-top:12px;gap:14px}.legend{display:flex;gap:16px}.legend span:before{display:inline-block;content:"";width:18px;border-top:3px solid;vertical-align:middle;margin-right:6px}.legend .guide:before{border-top-style:dashed}
+[hidden]{display:none!important}footer{margin-top:14px;color:#655c73;font-size:13px}a{color:#674491;text-decoration:none}a:hover{text-decoration:underline}
+@media(max-width:720px){main{padding:12px}.tools{gap:8px}section{grid-template-columns:1fr;gap:10px}.view{max-height:none}.stage{max-width:none}button,select{padding:6px 10px}nav{gap:4px}.grow{display:none}}
+</style>
+<main>
+<header><h1>夜希 · 发束边界 <small>Form3D / 2D</small></h1><nav id="views" aria-label="视角"></nav></header>
+<div class="tools">
+<select id="pick" aria-label="查看发束"></select>
+<button id="all">看整头</button>
+<label><input id="solo" type="checkbox">只看选中束</label>
+<label><input id="onRef" type="checkbox">叠到原稿</label>
+<span class="grow"></span>
+<label id="face"><input id="pure" type="checkbox">只看头发</label>
+<label><input id="ink" type="checkbox">黑白线稿</label>
+<label>放大 <input id="amount" type="range" min="100" max="300" step="10" value="100"><output id="zoom">100%</output></label>
+</div>
+<section id="compare">
+<figure id="original"><figcaption>原始线稿</figcaption><div class="view" id="first"><div class="stage" id="source"></div></div></figure>
+<figure><figcaption><span id="name"></span><small id="count"></small></figcaption><div class="view" id="second"><div class="stage" id="work"></div></div></figure>
+</section>
+<aside id="info" hidden>
+<div class="legend"><span style="color:#00847d">左边界</span><span style="color:#d54e21">右边界</span><span class="guide">主线</span></div>
+<div id="family" class="links"></div>
+<small>左右沿发根到发梢的方向判定</small>
+</aside>
+<footer><span id="hint">点右图任意发束查看完整边界。被挡住的发束可从列表选择。</span><div class="links"><a id="svg">纯头发 SVG</a><a id="png">对比大图</a><a href="Nyxie-Boundaries.json">边界数据</a></div></footer>
+</main>
+<script type="application/json" id="payload">@@DATA@@</script>
+<script>
+const $=id=>document.getElementById(id);
+const {views,size,portrait}=JSON.parse($('payload').textContent);
+const ids=Object.keys(views), tabs={};
+let active="",selected="";
+for(const id of ids){
+  const button=document.createElement("button");
+  button.textContent=views[id].name;
+  button.onclick=()=>loadView(id);
+  $("views").append(button);
+  tabs[id]=button;
+}
+function lines(lock,withWidths){
+  const path=(d,c,w,dash="")=>'<path fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+(dash||"none")+'" d="'+d+'"/>';
+  return '<svg class="overlay" viewBox="0 0 '+size.join(" ")+'" aria-hidden="true">'+
+    (withWidths?path(lock.sections,"#7f7394",1.6):"")+
+    path(lock.guide,"#483950",3,"10 8")+path(lock.left,"#00847d",4.5)+path(lock.right,"#d54e21",4.5)+'</svg>';
+}
+function update(){
+  const view=views[active],locks=view.locks,s=locks[selected];
+  $("pick").value=selected;
+  $("info").hidden=!s;
+  $("solo").disabled=!s;
+  $("onRef").disabled=!s||!view.ref;
+  $("work").innerHTML=view.art+(s?lines(s,true):"");
+  $("source").innerHTML=view.ref?'<img alt="原始线稿" src="'+view.ref+'">'+(s&&$("onRef").checked?lines(s,false):""):"";
+  document.body.classList.toggle("inspect",!!s);
+  document.body.classList.toggle("solo",!!s&&$("solo").checked);
+  document.body.classList.toggle("pure",$("pure").checked);
+  document.body.classList.toggle("ink",$("ink").checked);
+  $("family").replaceChildren();
+  if(s){
+    $(selected).classList.add("chosen");
+    function link(label,k){
+      const b=document.createElement("button");
+      b.textContent=label+" "+k+" "+locks[k].name;
+      b.onclick=()=>choose(k);
+      $("family").append(b);
+    }
+    if(s.parent)link("父束",s.parent);
+    for(const k in locks)if(locks[k].parent===selected)link("分叉",k);
+  }
+  $("hint").textContent=s?"横线标出沿主线取样的宽度。隐藏部分与可见部分共用同一对边界。":"点右图任意发束查看完整边界。被挡住的发束可从列表选择。";
+}
+function choose(k){
+  selected=k;
+  if(!k)$("solo").checked=false;
+  update();
+  history.replaceState(null,"","#"+(k||active));
+}
+function loadView(id,k=""){
+  active=id;
+  const view=views[id],keys=Object.keys(view.locks).sort();
+  $("pick").replaceChildren(new Option("全部发束",""));
+  for(const key of keys)$("pick").add(new Option(key+"  "+view.locks[key].name,key));
+  $("original").hidden=!view.ref;
+  $("compare").classList.toggle("single",!view.ref);
+  $("face").hidden=!portrait;
+  $("png").hidden=!view.ref;
+  $("png").href=id+"-compare.png";
+  $("svg").href=id+".svg";
+  $("name").textContent=view.name+" · 计算重绘";
+  $("count").textContent=keys.length+" 束";
+  for(const i of ids)tabs[i].setAttribute("aria-pressed",String(i===id));
+  $("amount").value="100"; zoom();
+  choose(k);
+}
+function zoom(){
+  const n=Number($("amount").value),prev=parseFloat($("zoom").textContent)||100;
+  const box=$("second");
+  const x=(box.scrollLeft+box.clientWidth/2)*n/prev-box.clientWidth/2;
+  const y=(box.scrollTop+box.clientHeight/2)*n/prev-box.clientHeight/2;
+  document.body.style.setProperty("--scale",n+"%");
+  document.body.style.setProperty("--factor",n/100);
+  $("zoom").textContent=n+"%";
+  box.scrollLeft=x;box.scrollTop=y;
+}
+function fromHash(){
+  const k=location.hash.slice(1);
+  const id=ids.find(i=>i===k||Object.hasOwn(views[i].locks,k))||ids[0];
+  loadView(id,Object.hasOwn(views[id].locks,k)?k:"");
+}
+for(const [a,b] of [["first","second"],["second","first"]]){
+  $(a).onscroll=()=>{const src=$(a),dest=$(b);
+    if(Math.abs(src.scrollTop-dest.scrollTop)>.5)dest.scrollTop=src.scrollTop;
+    if(Math.abs(src.scrollLeft-dest.scrollLeft)>.5)dest.scrollLeft=src.scrollLeft;
+  };
+}
+$("work").onclick=e=>{const g=e.target.closest(".lock");choose(g?g.id:"")};
+$("all").onclick=()=>choose("");
+$("pick").onchange=e=>choose(e.target.value);
+for(const id of ["pure","ink","solo","onRef"])$(id).onchange=update;
+$("amount").oninput=zoom;
+window.onhashchange=fromHash;
+fromHash();
+</script>
+</html>

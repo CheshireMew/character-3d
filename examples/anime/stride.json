@@ -1,0 +1,11 @@
+{
+  "pilot":true,
+  "gait":{"pace":"Walk","fps":30,"cycles":2,"travel":false,"params":{"speed":1.45,"cycle":0.93,"stay":0.55}},
+  "name":"Walk.Dynamics",
+  "contacts":{"0":{"clear_mm":38,"inside":[
+      {"a":"calf_l","b":"foot_l","r_mm":79,"tip_mm":73},
+      {"a":"calf_r","b":"foot_r","r_mm":79,"tip_mm":73},
+      {"a":"foot_l","b":"ball_l","r_mm":76,"tip_mm":58},
+      {"a":"foot_r","b":"ball_r","r_mm":76,"tip_mm":58}
+  ]}}
+}

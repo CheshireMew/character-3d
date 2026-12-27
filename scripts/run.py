@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import base_cli
+import production_cli
 
 from project_paths import LIBRARY, ROOT, WORK, leaf, project_dir
 
@@ -23,7 +24,7 @@ def absolute(src):
 def settings():
     path = ROOT / "local.json"
     cfg = json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
-    for name in ("blender", "ffmpeg", "ffprobe"):
+    for name in ("blender", "ffmpeg", "ffprobe", "node"):
         if not cfg.get(name):
             cfg[name] = shutil.which(name)
     return cfg
@@ -67,6 +68,38 @@ def ffmpeg(cfg, folder, args):
     execute([absolute(cfg["ffmpeg"]), "-nostdin", "-v", "error", "-n", *args], folder)
 
 
+def preview_baseline(args):
+    """Reuse a chosen preview, never the most recent files in the project."""
+    path = absolute(args.baseline)
+    record = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(record, dict) or not isinstance(record.get("blend"), str):
+        raise ValueError("--baseline 需要整份 preview 输出 JSON")
+    if any(s.split(":")[0] == "scene" or ":" not in s for s in args.shots):
+        raise ValueError("--baseline 需要逐个指定正交机位与帧号，如 front:1 back:1")
+    for key in ("shots", "style", "size", "only", "hide"):
+        if record.get(key) != getattr(args, key):
+            raise ValueError(f"基准预览的 {key} 缺失或不一致，请核对取景及显隐参数")
+    if args.style == "topology":
+        diag = record.get("diagnostic") or {}
+        if diag.get("mesh_slot") != args.mesh_slot or diag.get("deformed") != args.deformed:
+            raise ValueError("拓扑对照需使用相同的材质槽范围与变形设置")
+    box = record.get("box")
+    if (not isinstance(box, list) or len(box) != 4
+            or not all(type(v) in (int, float) and math.isfinite(v) for v in box) or box[3] <= 0):
+        raise ValueError("基准预览没有有效的正交画框")
+    if args.box and args.box != box:
+        raise ValueError("--box 与基准画框不同，省略 --box 可沿用基准")
+    files = record.get("previews")
+    if (not isinstance(files, list) or len(files) != len(args.shots)
+            or not all(isinstance(f, str) for f in files)):
+        raise ValueError("基准预览单图与机位不对应")
+    images = [absolute(f).resolve(strict=True) for f in files]
+    if len(set(images)) != len(images) or not all(p.is_file() and p.suffix.lower() == ".png" for p in images):
+        raise ValueError("每个基准机位需要独立的 PNG 单图")
+    args.box = box
+    return {"record": str(path), "blend": record["blend"], "previews": list(map(str, images))}
+
+
 def digest(path):
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -95,8 +128,10 @@ def blender(cfg, folder, options):
     if len(records) == 1:
         result = json.loads(records[0])
         if "failure" in result:
+            from commands import DependencyError
             failure = result["failure"]
             kind = {"ValueError": ValueError, "FileNotFoundError": FileNotFoundError,
+                    "DependencyError": DependencyError,
                     "FileExistsError": FileExistsError}.get(failure["type"], RuntimeError)
             raise kind(failure["message"])
         return result
@@ -117,6 +152,25 @@ def configuration():
     actions = p.add_subparsers(dest="command", required=True)
     for key, (summary, _, _) in COMMANDS.items():
         s = actions.add_parser(key, help=summary, description=summary)
+        if key=="anime-template":
+            s.add_argument("--out",required=True,type=Path,help="新的可编辑 JSON 文件")
+            continue
+        if key=="anime-sheets":
+            s.add_argument("--out",required=True,type=Path,help="新建纹理目录")
+            s.add_argument("--emblem",type=Path,help="可选的透明徽标")
+            continue
+        if key in ("anime-build","anime-check","anime-physics","anime-export"):
+            s.add_argument("--file",type=Path,required=key=="anime-build",help="UTF-8 JSON 选项")
+            s.add_argument("--out",required=True,type=Path,help="新工程、新检查目录或新 GLB")
+            if key!="anime-build":
+                s.add_argument("--source",type=Path,required=True,help="源 .f3d 或 .glb")
+            if key in ("anime-build","anime-check"):
+                s.add_argument("--sheets",type=Path,help="外部衣料绘制图目录")
+            continue
+        if key in ("anime-eyes", "anime-gait", "anime-motion"):
+            s.add_argument("--file", required=True, type=Path, help="参数文件 JSON 路径")
+            s.add_argument("--out", required=True, type=Path, help="序列目录、新动作 JSON 或新 .blend")
+            continue
         if key == "guide-index":
             s.add_argument("--source", required=True, help="PDF 或 book.json 的绝对路径")
             s.add_argument("--out", required=True, help="项目内 *.index.json 的绝对路径")
@@ -132,16 +186,28 @@ def configuration():
             continue
         if key not in ("tools", "budget", "capabilities"):
             s.add_argument("project", type=leaf, help="项目名，bases 指向本机底模库 assets/bases")
+        if key == "presenter":
+            from presenter import arguments
+            arguments(s)
+            continue
+        if key == "hair":
+            from hairlab.cli import arguments
+            arguments(s)
+            continue
         if key in base_cli.OPS:
             base_cli.arguments(key, s, leaf)
             continue
         if key in ("build", "animate"):
             s.add_argument("--version", type=leaf, default="model")
+        if key in ("build", "patch"):
+            s.add_argument("--hairmesh", action="store_true",
+                           help="仅为本次项目脚本启用已安装的 HairMesh 发束建模插件")
         if key == "build":
             s.add_argument("--ref", action="append", default=[])
             s.add_argument("--script", type=leaf, default="model.py", help="项目目录内的构建脚本")
             s.add_argument("--rigify", action="store_true", help="工程需要 Rigify 时启用")
-        if key in {"preview", "probe", "inspect", "check-uv", "compare", "patch"}:
+        if key in {"preview", "probe", "inspect", "check-uv", "compare", "patch",
+                   "check-mesh", "check-motion", "export", "render-passes"}:
             source = s.add_mutually_exclusive_group()
             if key == "patch":
                 source.required = True
@@ -152,6 +218,7 @@ def configuration():
             else:
                 source.add_argument("--version", type=leaf, default="model")
             source.add_argument("--blend", help="已有 .blend 的绝对路径")
+        production_cli.arguments(key, s)
         if key in {"patch", "compare"}:
             s.add_argument("--protect", nargs="+", default=[], help="须保持不变的对象名或通配式")
         if key == "compare":
@@ -169,8 +236,14 @@ def configuration():
                 s.add_argument("--shot", required=True, help="预览中的一个机位和帧")
                 s.add_argument("--pixel", type=int, nargs=2, required=True, metavar=("X", "Y"))
             else:
-                s.add_argument("--style", choices=("render", "clay", "line", "projection",
+                s.add_argument("--style", choices=("render", "clay", "line", "projection", "topology",
                                                    "alpha", "checker", "layers"), default="render")
+                s.add_argument("--mesh-slot", type=int, action="append", default=[],
+                               help="topology 只画指定材质槽的面，从 0 开始，可重复")
+                s.add_argument("--loop-edge", type=int, nargs=2, action="append", default=[], metavar=("A","B"),
+                               help="topology 从两个相邻编辑顶点追踪闭合循环边，可重复")
+                s.add_argument("--deformed", action="store_true",
+                               help="topology 使用当前帧的变形位置，要求面和顶点顺序不变")
             s.add_argument("--size", type=int, default=640)
             s.add_argument("--only", nargs="+", default=[], help="只显示匹配的物体，支持 * 通配符")
             s.add_argument("--hide", nargs="+", default=[], help="隐藏匹配的物体，支持 * 通配符")
@@ -181,6 +254,7 @@ def configuration():
                            help="静态机位和帧号，如 front:0 top:0 high:0 yaw-65up30:0")
             s.add_argument("--sheet", type=leaf)
             s.add_argument("--label", type=leaf, help="区分同版本同角度的预览")
+            s.add_argument("--baseline", help="固定对照的 preview 输出 JSON 绝对路径，复用其画框和单图")
             ref = s.add_mutually_exclusive_group()
             ref.add_argument("--beside", nargs="+", default=[], help="拼图左侧的参考图、旧版图绝对路径")
             ref.add_argument("--above", nargs="+", default=[], help="上排参考图绝对路径，与正交机位逐列对应")
@@ -214,6 +288,76 @@ def main():
         return describe(actions.choices)
     if kind == "budget":
         return budget()
+    if kind=="anime-template":
+        sys.path.insert(0,str(ROOT))
+        from form3d.session import Session
+        with Session() as s:
+            return s.execute(dict(op="anime_template",out=str(args.out)))
+    if kind=="anime-sheets":
+        from anime import coat_prints,legs_prints
+        out=args.out.resolve()
+        if args.emblem and not args.emblem.is_file():
+            raise FileNotFoundError(args.emblem)
+        out.mkdir(parents=True,exist_ok=False)
+        coat_prints.generate(out/"coat.png",args.emblem)
+        legs_prints.generate(out/"legs.png",args.emblem)
+        return dict(out=str(out),coat=str(out/"coat.png"),legs=str(out/"legs.png"))
+    if kind in ("anime-build","anime-check","anime-physics","anime-export"):
+        sys.path.insert(0,str(ROOT))
+        from form3d.session import Session
+        out=args.out.resolve()
+        if out.exists():
+            raise FileExistsError(str(out))
+        options=json.loads(args.file.read_text(encoding="utf-8-sig")) if args.file else {}
+        if kind=="anime-build":
+            if out.suffix.lower()!=".f3d":
+                raise ValueError("请指定新的 .f3d 文件")
+            for row in options["sources"]:
+                for k in ("sheets","path","head_from"):
+                    if k in row:
+                        row[k]=str((args.file.parent/row[k]).resolve())
+                if args.sheets and row["kind"]=="pilot_pattern":
+                    row["sheets"]=str(args.sheets.resolve())
+            with Session(out) as s:
+                return dict(out=str(out),**s.execute(dict(options,op="create")))
+        src=args.source.resolve()
+        if not src.is_file() or src.suffix.lower() not in (".glb",".f3d"):
+            raise ValueError("需要已有的 .glb 或 .f3d 工程")
+        if kind=="anime-export" and src.suffix.lower()!=".f3d":
+            raise ValueError("导出需要已有的 .f3d 工程")
+        if "source" in options:
+            raise ValueError("输入路径用 --source 指定")
+        if "sheets" in options:
+            options["sheets"]=str((args.file.parent/options["sheets"]).resolve())
+        if getattr(args,"sheets",None):
+            options["sheets"]=str(args.sheets.resolve())
+        op="rig_export" if kind=="anime-export" else kind.replace("-","_")
+        if src.suffix.lower()==".glb":
+            options["source"]=str(src)
+        with Session(":memory:" if "source" in options else src) as s:
+            return s.execute(dict(options,op=op,out=str(out)))
+    if kind in ("anime-eyes", "anime-gait", "anime-motion"):
+        source, out = args.file.resolve(), args.out.resolve()
+        if kind == "anime-eyes":
+            from anime.eyes import sequence
+            return sequence(json.loads(source.read_text(encoding="utf-8-sig")), out)
+        cfg = settings()
+        if out.exists():
+            raise FileExistsError(str(out))
+        if kind == "anime-gait":
+            need(cfg, "node")
+            if out.suffix.lower() != ".json":
+                raise ValueError("动作输出应为 .json")
+            return json.loads(execute([cfg["node"], ROOT/"scripts/anime/gait.mts", source, out], ROOT))
+        need(cfg, "blender")
+        spec = json.loads(source.read_text(encoding="utf-8-sig"))
+        blend = (source.parent/spec["source"]).resolve()
+        if not blend.is_file() or blend.suffix.lower() != ".blend" or out.suffix.lower() != ".blend":
+            raise ValueError("需要源 .blend 和新 .blend 路径")
+        log = execute([cfg["blender"], "-b", "--factory-startup", "--disable-autoexec", blend,
+                       "--python-exit-code", "1", "--python", ROOT/"scripts/anime/bake.py",
+                       "--", source, out], ROOT)
+        return json.loads(next(line[7:] for line in log.splitlines() if line.startswith("MOTION ")))
     if kind in {"guide-index", "guide-find"}:
         sys.path.insert(0, str(ROOT / "assets" / "guide"))
         import guide_index
@@ -230,12 +374,15 @@ def main():
     if kind == "tools":
         cfg = settings()
         available = {k: bool(v) and Path(v).is_absolute() and
-                     (Path(v).is_dir() if k == "install_root" else Path(v).is_file())
+                     (Path(v).is_dir() if k in {"install_root","modules","vrm_addon"} else Path(v).is_file())
                      for k, v in cfg.items()}
         return {"root": str(ROOT), "config": str(ROOT / "local.json"),
                 "python": sys.executable, "tools": cfg, "available": available,
                 "setup": str(ROOT / "references" / "tools.md")}
     folder = project_dir(args.project)
+    if kind == "hair":
+        from hairlab.cli import dispatch
+        return dispatch(folder, args, sys.modules[__name__])
     if kind == "init":
         folder.mkdir(exist_ok=False, parents=True)
         todo = folder / "TODO.md"
@@ -243,6 +390,9 @@ def main():
         return {"project": str(folder), "script": str(folder / "model.py"), "todo": str(todo)}
     if not folder.is_dir():
         raise FileNotFoundError(folder)
+    if kind == "presenter":
+        from presenter import render
+        return render(folder, args, sys.modules[__name__])
     if kind == "base-select":
         return base_cli.select(folder, args, sys.modules[__name__])
     if kind=="base-index":
@@ -258,6 +408,10 @@ def main():
             shutil.copyfileobj(reader, writer)
         return {"source": str(src), "copy": str(dst)}
     cfg = settings()
+    if kind in ("check-runtime", "reduce"):
+        need(cfg, "node")
+        return production_cli.runtime(args, folder, cfg, execute)
+    production_cli.prepare(args, folder, cfg)
     if kind == "overlay":
         from reference_overlay import overlay
         need(cfg, "ffmpeg")
@@ -343,8 +497,19 @@ def main():
     if kind == "probe":
         args.shots, args.style, args.label, args.sheet = [args.shot], "probe", None, None
     if kind == "preview":
-        if (args.beside or args.above) and not args.sheet:
-            raise ValueError("--beside 或 --above 需要 --sheet 输出文件名")
+        if args.style == "topology":
+            if not args.only:
+                raise ValueError("topology 需要用 --only 选一个网格对象")
+            if any(i < 0 for i in args.mesh_slot):
+                raise ValueError("--mesh-slot 从 0 开始")
+            args.mesh_slot = sorted(set(args.mesh_slot))
+        elif args.mesh_slot or args.loop_edge or args.deformed:
+            raise ValueError("--mesh-slot、--loop-edge 和 --deformed 仅用于 --style topology")
+        if (args.beside or args.above or args.baseline) and not args.sheet:
+            raise ValueError("--beside、--above 或 --baseline 需要 --sheet 输出文件名")
+        if args.baseline and args.beside:
+            raise ValueError("--baseline 按行排版，参考图请用 --above")
+        baseline = preview_baseline(args) if args.baseline else None
         if args.above:
             if len(args.above) != len(args.shots) or any(v.split(":")[0]=="scene" for v in args.shots):
                 raise ValueError("--above 每个正交机位需要一张对应的参考图")
@@ -357,22 +522,32 @@ def main():
             if (folder / args.sheet).exists():
                 raise FileExistsError(folder / args.sheet)
     result = blender(cfg, folder, vars(args))
+    if kind == "preview":
+        result.update(only=args.only, hide=args.hide)
     if kind == "preview" and args.sheet:
-        inputs = (args.above or args.beside) + result["previews"]
+        groups = {}
+        if args.above:
+            groups["reference"] = args.above
+        if baseline:
+            result["baseline"] = baseline
+            groups["baseline"] = baseline["previews"]
+        groups["current"] = result["previews"]
+        inputs = args.beside + [f for row in groups.values() for f in row]
         dst = folder / args.sheet
         params = [arg for f in inputs for arg in ("-i", f)]
-        if args.above:
-            n, h = len(args.above), args.size
+        if len(groups) > 1:
+            n, h = len(args.shots), args.size
             filters = [f"[{i}:v]scale={h}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,"
                        f"format=rgb24,pad={h}:{h}:(ow-iw)/2:(oh-ih)/2:color=0xeeeeee,setsar=1[c{i}]"
-                       for i in range(2*n)]
-            rows = ["".join(f"[c{i}]" for i in range(k,k+n)) for k in (0,n)]
+                       for i in range(len(inputs))]
+            rows = ["".join(f"[c{i}]" for i in range(k,k+n)) for k in range(0,len(inputs),n)]
             if n > 1:
                 filters.extend(f"{row}hstack=inputs={n}[r{i}]" for i,row in enumerate(rows))
-                rows = ["[r0]", "[r1]"]
-            filters.append("".join(rows)+"vstack=inputs=2")
+                rows = [f"[r{i}]" for i in range(len(groups))]
+            filters.append("".join(rows)+f"vstack=inputs={len(groups)}")
             params += ["-filter_complex", ";".join(filters)]
-            result["rows"] = [args.above, result["previews"]]
+            result["row_roles"] = list(groups)
+            result["rows"] = list(groups.values())
         elif len(inputs) > 1:
             h = result["heights"][0]
             scale = "".join(f"[{i}:v]scale=-1:{h}:flags=lanczos,setsar=1,format=rgb24[c{i}];"
@@ -381,7 +556,7 @@ def main():
             params += ["-filter_complex", scale + row + f"hstack=inputs={len(inputs)}"]
         ffmpeg(cfg, folder, [*params, "-frames:v", "1", dst])
         result["sheet"] = str(dst)
-        result["columns"] = [list(pair) for pair in zip(*result["rows"])] if args.above else inputs
+        result["columns"] = [list(col) for col in zip(*result["rows"])] if "rows" in result else inputs
     if kind == "animate" and not args.stream:
         ffmpeg(cfg, folder, ["-framerate", str(result["fps"]), "-start_number", str(args.start),
                               "-i", result["pattern"], "-frames:v", str(args.end - args.start + 1),

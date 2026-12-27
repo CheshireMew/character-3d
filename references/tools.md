@@ -4,6 +4,8 @@
 
 ## 先检查，再补缺
 
+[Form3D](../form3d/AUTHORING.md) 提供 Python、JSON 与常驻会话。运行 `scripts/run.py capabilities` 查询[版型、服装图案、带骨架导出、动作和检查](../form3d/PILOT.md)，以及[单独眼睛、步态和 Blender 动作](anime-pilot.md)。预览用 ModernGL，建模和步态用 Node 与 Three.js，上身与腿部硬件用 manifold-3d。只有读写 .blend 需要 Blender。只准备本次所需依赖。
+
 从任意目录用宿主 Python 启动。示例使用安装后的 Skill 入口。`$art` 代表存放原画与书稿的示例目录。若直接使用源目录，把 `$run` 换成该目录下 `scripts\run.py` 的绝对路径。示例里的项目名、版本、帧、物体名和素材路径要替换。
 
 ```powershell
@@ -23,9 +25,10 @@ $info
 | 建模、重开工程、单张预览 | [Blender 官方下载](https://www.blender.org/download/)，Windows 可选便携 ZIP。优先与现有工程兼容的版本。用随 Blender 提供的 Python 和 `bpy` | 只整理文档或抽已有视频帧不需要 Blender。不用给宿主 pip 安装 bpy |
 | 抽帧、原画叠线、参考图拼接、MP4 | 从 [FFmpeg 官方下载页](https://ffmpeg.org/download.html) 的 Windows builds 获取包含 `ffmpeg.exe`、`ffprobe.exe` 的构建。视频编码需 `libx264` | 已有静态原图，建模和单张预览可不装。`ffprobe` 用于手动读元数据 |
 | 自动人形骨架 | 先查本机 Blender 能否启用 Rigify。需要时在 `build` 加 `--rigify`。若缺失，按对应 Blender 版本检查发行包和扩展 | 自建骨架、现有骨架或静态造型不用启用 |
+| [风格化发束与发旋](hair.md#可选的-hairmesh-发束建模) | 可选 [HairMesh 扩展发布包](https://github.com/riel-gab/hairmesh/releases)。1.2.0 需要 Blender 5.1 或更新版本。先复用已安装的扩展，缺少时按[安装说明](https://github.com/riel-gab/hairmesh/blob/main/docs/getting-started.md#1-install)将发布页的插件 ZIP 装到目标 Blender | 直接编辑原生曲线、普通网格，或只渲染已经转换的发束时跳过。不会自动安装 |
 | 导入或导出 VRM | 按实际路径选取与 Blender 兼容的 [VRM Add-on for Blender 发布包](https://github.com/saturday06/VRM-Addon-for-Blender/releases)，或复用项目已有导出器。确认 VRM 版本与目标端一致 | 只交付 .blend 无需安装。使用现成导出器时先查它实际导入哪些模块 |
-| 实时读回、格式校验和减面 | 仅被项目脚本用到时安装 [Node.js](https://nodejs.org/en/download)，用项目的 `package.json` 与锁文件恢复依赖。[three-vrm](https://github.com/pixiv/three-vrm) 配合 `three` 读回，[glTF Validator](https://github.com/KhronosGroup/glTF-Validator) 校验基础格式，[meshoptimizer](https://github.com/zeux/meshoptimizer) 用于相应优化脚本 | 这些是可选的项目工具，`run.py` 没有内置 VRM 导出、减面或目标端回放 |
-| 图像测量和专用线稿 | 现有 Python 脚本用到时再补 NumPy、OpenCV。部分离线 SVG 脚本会用 PySide6。Node 脚本若读取 PNG 可能需要 `pngjs` | `overlay` 使用宿主标准库与 FFmpeg，`projection` 使用 Blender 环境里的 NumPy 和 `mathutils`。其余预览和拼图均不需要这些额外库。用生图辅助读结构也不要求下载本地生成模型 |
+| 实时读回、格式校验和减面 | 仅被项目脚本用到时安装 [Node.js](https://nodejs.org/en/download)，用项目的 `package.json` 与锁文件恢复依赖。[three-vrm](https://github.com/pixiv/three-vrm) 配合 `three` 读回，[glTF Validator](https://github.com/KhronosGroup/glTF-Validator) 校验基础格式，[meshoptimizer](https://github.com/zeux/meshoptimizer) 用于相应优化脚本 | 使用 [export、reduce 与 check-runtime](exchange.md)。回放还需要 pngjs。上述依赖均按需使用 |
+| 图像测量和专用线稿 | 现有 Python 脚本用到时再补 NumPy、OpenCV。部分离线 SVG 脚本会用 PySide6。Node 脚本若读取 PNG 可能需要 `pngjs` | `overlay` 使用宿主标准库与 FFmpeg。`projection` 与 `topology` 使用 Blender 自带的 Python 模块。用生图辅助读结构也不要求下载本地生成模型 |
 | 学习或复用底模 | 先查现有授权素材。例如查看 [VRoid 官方授权说明](https://vroid.pixiv.help/hc/en-us/articles/4402614652569)，逐个核对下载页、文件内许可、商用、改造、再分发和署名要求 | 不需要就不下载。可免费观看或下载不能证明允许拆件交付。未确认复用权时只研究公开允许观察的结构 |
 
 先复用 `local.json` 和 PATH。文件缺失或某项未填时，启动器按可执行文件名查 PATH。明确配置了错误路径时修正该项。`install_root` 只记录软件放置位置，不会自动下载或安装。下方为示例，请按实际安装位置填写绝对路径。配置文件不进入共享源码。
@@ -35,7 +38,10 @@ $info
   "blender": "D:/Apps/Blender/blender.exe",
   "ffmpeg": "D:/Apps/ffmpeg/bin/ffmpeg.exe",
   "ffprobe": "D:/Apps/ffmpeg/bin/ffprobe.exe",
-  "install_root": "D:/Apps"
+  "install_root": "D:/Apps",
+  "node": "D:/Tools/node.exe",
+  "modules": "D:/Tools/avatar-runtime",
+  "vrm_addon": "D:/Tools/VRM_Addon_for_Blender"
 }
 ```
 
@@ -78,6 +84,8 @@ $index = "$art\mio\guide.index.json"
 
 ## 从参考到一个可重开的版本
 
+需要布线、动作、UV 图集、布料、烘焙或正式交付时，按[制作工具索引](production-tools.md)调用。可选的 `modules` 指向已有 `node_modules` 的上级目录，`vrm_addon` 指向含 `__init__.py` 的插件包。只在当前 Blender 会话启用插件。
+
 ```powershell
 & $p -X utf8 -B $run init mio
 # 已有项目不要再 init。按返回的目录写 model.py
@@ -85,6 +93,17 @@ $index = "$art\mio\guide.index.json"
 ```
 
 `init` 建立项目目录，创建 `TODO.md` 并返回 `todo` 和建模入口路径。接手已有项目先恢复原待办，没有才用[模板](../assets/TODO.md)补一份，不重复初始化。参考[构形示例](modeling.md)，在项目中定义 `def build(project, refs):`。`project` 是目录 Path，`refs` 是按 `--ref` 顺序排列的 Path 列表。可从同目录导入模块，`scripts/studio.py` 在空场景调用入口并保存 `head01.blend`。彩色渲染记得设置材质、世界和灯光。`--script head_build.py` 可指定项目根下另一个入口。新建和修补会在工程文本中记录执行顺序及项目内 Python 源码，仍需保留原始输入和外部依赖。见[复建与保护](#保留原工程做局部修改)。
+
+### 按需启用 HairMesh
+
+在项目脚本需要调用插件时，加 `--hairmesh`。它只为当前后台进程启用已安装的扩展，既不改用户偏好，也不自动生成发型。新建和返修按任务二选一。
+
+```powershell
+& $p -X utf8 -B $run build mio --version hair01 --script hair_build.py --hairmesh
+& $p -X utf8 -B $run patch mio --from-version hair01 --version hair02 --script fix_hair.py --hairmesh
+```
+
+脚本可通过 `bpy.ops.hairmesh` 调用插件，见[发束建模步骤](hair.md#可选的-hairmesh-发束建模)。成功时命令结果和工程历史中的 `hairmesh` 记录扩展模块名与版本。若报依赖缺失，检查 `tools` 指向的 Blender 及其出厂设置下可见的扩展库。用户指定验证插件时，不能改用普通网格冒充插件结果。
 
 ## 复用同一取景，分别看结构和成品
 
@@ -99,7 +118,8 @@ $box = @($base.box)
 
 - `preview` 每次从硬盘重开。`--version` 与 `--blend` 二选一。核对返回的 `blend` 路径。`--shots` 的冒号后为帧号。`front`、`quarter`、`other`、`side`、`left`、`back` 的正交方位依次是 0°、+45°、−45°、+90°、−90°、180°。自定义正交方位用 `yaw35:1`、`yaw-65:1` 等，接受 −180° 到 180°，保持正面为 0°。`scene` 用已有工程相机。`--size` 指定像素宽度。
 - 同批正交机位按所选帧共用画幅。`--box X Y Z SPAN` 指定世界坐标中心与正方形全边长。对照时先用完整对象和所需的所有角度取框，再将返回的四个数用于其他版本或分层。环境太大可用 `--only` 排除环境或手设画幅。`scene` 不使用 `--box`。
-- `--only` 和 `--hide` 匹配几何对象名，区分大小写，支持多个通配式，隐藏优先。共用一个网格的区域需在建模代码中保留分组或诊断材质。`--style clay` 看工作台白模，`line` 看可见物体轮廓，均不还原透明贴图和最终着色。默认 `render` 看工程渲染。
+- `--only` 和 `--hide` 匹配几何对象名，区分大小写，支持多个通配式，隐藏优先。`--style clay` 看工作台白模，`line` 看物体轮廓，`projection` 看可见几何交界与折角。默认 `render` 看工程渲染。
+- [`--style topology`](topology.md#查看真实头部拓扑) 用 `--only` 选一个网格，按实际多边形画线并统计面数。可用 `--mesh-slot` 分开皮肤与描边，`--loop-edge` 标出闭环，`--deformed` 查看连接未变的表情帧。配合 `--baseline` 时须沿用材质槽范围和变形设置，环线起点按各版分别取。
 - `--sheet` 默认按顺序拼成一行。`--beside` 把一张或多张参考图、旧版图置于左侧，返回的 `columns` 给出文件顺序。拼图只等高缩放，需自行核对锚点与角度。对照前后保持相同镜头和相同样式。更换 `--label` 区分同版本同角度的预览。版本、图片和拼图重名时保留已有产物。
 
 ### 上排参考，下排当前版
@@ -110,6 +130,25 @@ $head = & $p -X utf8 -B $run preview mio --version head01 --style clay --size 64
 ```
 
 `--above` 与 `--beside` 二选一。每个正交机位对应一张上排参考，数量一致，顺序看 `rows`。每格等比缩放、空处补灰，不能自动校准头高或角度。先统一取景与比例。上排原图没有斜面时换成该套真实的第三个角度。拼图只用于展示，量位置用 `previews` 内的原尺寸单图。
+
+### 固定重建前的预览
+
+核对[比较起点](alignment.md#固定重建前的版本)后，保留这次 `preview` 的完整 JSON 和各机位的 PNG。已有可用记录就直接复用。示例第一次记录整头动工前的实物，此后每轮只运行候选命令，换候选版和输出名，始终给同一个 `--baseline`。
+
+```powershell
+$views = @('--style','render','--size','640','--shots','front:1','back:1')
+$record = Join-Path $info.root 'artifacts\mio\before-hair.json'
+if (-not (Test-Path -LiteralPath $record)) {
+    $before = & $p -X utf8 -B $run preview mio --version original --label hair-start @views
+    if ($LASTEXITCODE -ne 0) { throw '未能取得重建前的预览' }
+    $before | Out-File -LiteralPath $record -Encoding utf8 -NoClobber -ErrorAction Stop
+}
+& $p -X utf8 -B $run preview mio --version candidate --label review @views --baseline $record --above "$art\front.png" "$art\back.png" --sheet hair-review.png
+```
+
+`--baseline` 接受预览记录的绝对路径，配合 `--sheet` 使用。按顺序复用旧单图和 `box`，核对显式正交机位、帧、顺序、分辨率、样式、`--only` 与 `--hide`。默认两排为重建前、当前。加 `--above` 会把对应参考放在最上排，不能同时用 `--beside`。从 `baseline.blend`、`row_roles` 和 `rows` 核对工程、行序和文件。`compare` 查工程差异，造型仍要看图。
+
+记录只指向原文件。别用上轮候选的输出替换起点。旧记录缺字段、机位变更或画框裁掉了新轮廓时，从原工程按共同条件另取一组。只有旧图片时可用 `--above` 手工对照，注明取景限制。场景相机、实际显隐、灯光、姿势和参考图是否配准需另行核实。
 
 ### 把原画曲线叠在当前灰模上
 
@@ -194,6 +233,23 @@ $box = @($v.box)
 - `inspect` 给出指定帧的对象、修改器、材质槽、图片来源、曲线和历史。未指定帧使用保存帧。图片沿材质输出连线查找，仍要核实混合权重和实际采用的层。距离检查必须指定 `--only` 和一个目标网格名。对网格和可转换的曲面测求值顶点至目标面的最近距离，对原生毛发用控制点距离减去变换后半径上界。返回世界单位、最小值所在索引、测量数量和接触候选数。负值表示可能触及表面。没有符号内外判定，不涵盖所有插值和自交。
 - `check-uv` 检查每套求值 UV，给出三角形数量和示例面号。默认图块 1001，多块按实际传入。跨块与角点越界分开报告。局部伸缩比为同一个三角形从世界表面映到归一化纹理平面时，两个主方向伸缩量的最大值与最小值之比。1 表示该处等比。超出筛选值是复查线索，不能据此确认视觉质量。检查 `missing_uv`、`skipped` 和 `measured`，没有可测数据不能记为通过。
 
+### 从另一机位找回同一个表面点
+
+`probe` 每层命中附带 `triangle_vertices`（求值网格上的三个顶点编号，顺序不能换）和 `barycentric`（相同顺序的三个权重）。它们把位置固定在一个三角面内。连同版本、帧、对象、实例、机位与原始命中一起保留。只换相机时可以直接投影 `world`，再核对新视角下前方有没有遮挡。正面第二层到侧面可能成为第一层，不能总对照 `hits[0]`。
+
+需要在 Blender 脚本中恢复位置时，`hit` 是已选中的完整命中记录，`instance` 是依赖图里与该对象和实例匹配的那一项。沿用原版本和帧，先核实求值状态、实例和拓扑一致。
+
+```python
+from character_audit import evaluated_mesh
+from character_probe import resolve_hit_local
+
+with evaluated_mesh(instance.object, graph) as mesh:
+    local = resolve_hit_local(mesh, hit)
+    world = instance.matrix_world @ local
+```
+
+函数返回物体局部坐标，遇到面号、顶点顺序或权重不匹配会拒绝。编号恰好相同仍不足以证明来自同一网格。切换工程、重拓扑、改变细分或改用浏览器简化网格时，先建立对应或重新定位。求值面不能直接当原始控制笼改写。用于[三维标注](hair-revision.md#不会-blender-也能指明改法)时区分点的位置和用户想改变的关系。判断漏缝还要查两边的发面，头皮上的命中点不代表开口位置。
+
 ### 保留原工程做局部修改
 
 先确认输入是用户要保留的磁盘版本。后台进程看不到交互窗口尚未保存的编辑。用户正在手改或刚保存时，先重新取得指定输入，避免两个进程同时保存。不能取得最新状态就说明缺口，不去切换窗口或回存旧版本。
@@ -210,15 +266,19 @@ $before = & $p -X utf8 -B $run inspect mio --blend $src | ConvertFrom-Json
 
 输出只用新版本名。`--expect` 检查源文件指纹。`--protect` 的每个名称或通配式必须匹配源对象，改动前后核对，候选文件重开后再检查一次。发现保护项变化不发布目标版本。意外中断时先核对目标及同目录的 `.pending-*.blend`，不把未确认文件当成正式版。恢复时从最近已认可的版本继续。
 
+[换装](garments.md#换装时保护素体)时，`garment-fit` 自动保护 `--body`，`patch` 按当次传入的 `--protect` 执行。可在 `inspect.history` 查找此前补丁的 `protect` 和适配命令的 `options.protect`，接续时按待办核对并重新传入。保护对象还会比较网格的具名浮点和三维向量属性（`attributes`），例如皮肤上的投影坐标。材质节点的曲线控制点变化计入 `materials`。保护项不覆盖同路径外部图像的改写，按[材质检查](textures.md#换装后仍留在皮肤上的阴影)核对共用底色。
+
 `compare` 以 `--version` 或 `--blend` 为基准，`--against` 为候选版本名或绝对路径。只读返回 `diff.added/removed/changed/violations`，发现差异本身不算命令执行失败。按对象名比较，改名表现为一删一增。核对顶点序列、拓扑、UV、颜色、材质和节点、变换、修改器、绑定、形态键和常用动画数据。两个工程使用各自保存帧，帧不同先排除姿态影响。拓扑或顶点顺序改变时用同机位投影和轮廓判断相似性。差异摘要不证明所有自定义节点、缓存、外部图像内容或最终画面相同。透明、位移、灯光和共享资源变化仍要看受影响的成品。
 
 从 `inspect.history` 查基准、执行顺序、脚本路径及源文件指纹。工程内 `character-3d.history.json` 和对应的只读用途文本快照保留入口与本项目导入的 Python 模块内容。外部输入、插件、通用工具、动态执行的其他文件及手工基准需另行保留。按记录从原始基准依次复建，重开对照后才能声明复建成功。旧工程没有记录时以指定磁盘文件为起点。
 
 用 `capabilities` 查询参数、互斥组、输出字段及退出码。成功时标准输出为一份 JSON，失败从标准错误读 `kind` 和 `error`，用退出码决定是否停止。构建失败、保护检查失败或结果未生成时，不得把旧版渲染冒充本轮结果。诊断出现超时先确认原进程和输出，避免重复提交。同版未受影响的结果可以复用。
 
+夜希出镜先按[夜希版本检查](presenter.md#夜希用-form3d-演播室)确认母版和播放版，直接调用 [Form3D 演播室](../form3d/studio/README.md)。其它角色或明确指定的旧镜头流程可使用 [`presenter`](presenter.md#用已有预设快速出镜)。输入已确认的干声和口型时间，或已有逐帧姿势。在一次会话内可用多次 `--window` 只渲染需要的区间。返回透明序列和每段对应的原始时码。`--reuse` 只读已有镜头。
+
 ## 视频与交付
 
-动作生成、逐段对齐与连续渲染只在静态复核完成后按需做。抽帧的两种方式按需选一种。
+新角色在静态复核完成后按需做动作。给[已有模型改动作](motion.md#按视频修改已有角色)时，开工就看参考，抽帧方式按需选一种。要求查看新版绑定的效果时，`preview` 和 `animate` 指向刚另存的同一工程。
 
 ```powershell
 & $info.tools.ffprobe -v error -show_streams -show_format -of json "$art\turn.mp4"
@@ -231,6 +291,6 @@ $before = & $p -X utf8 -B $run inspect mio --blend $src | ConvertFrom-Json
 & $p -X utf8 -B $run deliver mio head01-match.png (Join-Path $HOME 'Delivery')
 ```
 
-`reference` 每次按秒或从 1 起算的帧号择一取图。`animate` 使用工程相机和帧率，起止帧都包含。默认保存 PNG 序列再编码。`--stream` 只复用一张临时 PNG 边渲染边编码，适合无需逐帧复用且可重跑的任务。两者输出无声 MP4，不自动续渲。试片与正式片避免同名。音频、左右视频对照与字幕按本次要求另行合成，检查方法见[动作与交付](motion.md)。
+`reference` 每次按秒或从 1 起算的帧号择一取图。`animate` 使用工程相机和帧率，起止帧都包含。默认保存 PNG 序列再编码。`--stream` 只复用一张临时 PNG 边渲染边编码，适合无需逐帧复用且可重跑的任务。两者均输出无声的 `<版本名>.mp4`，已有同名文件时拒绝写入。试片与正式片分开命名，需续渲见[分段渲染与中断恢复](rendering.md#分段渲染与中断恢复)。要保留透明通道或对齐讲解录音，按[虚拟出镜与讲解视频](presenter.md)操作。左右视频对照与字幕按本次要求另行合成，检查方法见[动作与交付](motion.md)。
 
 项目目录由脚本真实位置决定。保留名 `bases` 指向本机底模库 `assets/bases/`，普通项目在 `artifacts/项目名/`，抽帧在项目的 `references/`，临时区在 `artifacts/.temp/`。不要写到启动终端所在仓库或用户的素材目录。`deliver` 只复制项目根下指定的单个文件，目标已存在时拒绝覆盖。维护文档时用 `& $p -X utf8 -B $run budget`。

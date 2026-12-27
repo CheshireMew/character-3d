@@ -1,0 +1,71 @@
+{
+  "bootstrap": {
+    "version": "Fusion02",
+    "master": "Nyxie-Fusion02-Body05-Brooch04.blend",
+    "runtime": "Nyxie-Realtime-09/Nyxie-Fusion02.glb",
+    "sheen": "B4-Fusion02.png",
+    "reference": "Nyxie-Voice-08",
+    "mapping": "fusion02-bindings.npz",
+    "rig": "Nyxie-Realtime-06/Nyxie-06.glb",
+    "face": "Nyxie-M04-UV02-Paint/NX_01_head_BaseColor.png"
+  },
+  "look": {
+    "face": ["面部版本", "Face04"],
+    "eyes": ["虹膜版本", "Eyes03"],
+    "brow": ["眉部版本", "Brow01"],
+    "hair": ["头发材质", "B4-Hair01"],
+    "earTufts": ["猫耳版本", "M04"],
+    "body": ["身体版本", "Body05"],
+    "shoulder": ["肩部版本", ""],
+    "brooch": ["胸饰版本", "Brooch04"]
+  },
+  "head": {
+    "Face": ["Visage"],
+    "Eyes": ["Sclera", "Iris"],
+    "Lids": ["Arch", "Lashes", "Lower waterline", "Lid fold", "Lower lash"],
+    "Mouth": ["Upper teeth", "Tongue", "Lower teeth"]
+  },
+  "pinOffset": [0.0078, -0.002, 0.001],
+  "motion": {
+    "enabled": true,
+    "minClearanceMM": 3.0,
+    "maxStep": 0.00625,
+    "maxGap": 0.095,
+    "contactDamping": 0.92,
+    "gains": {"Train":0.65, "Skirt":0.62, "Puff":0.6, "Lace":0.5, "Wrist":0.48},
+    "capeLagMM": 4.5
+  },
+  "quality": {
+    "standard": {},
+    "compact": {
+      "Face": [0.34, 0.23],
+      "Hands": [0.61, 0.23],
+      "Ears": [0.53, 0.36],
+      "Shoes": [0.60, 0.48],
+      "Chiffon": [0.65, 0.48],
+      "Cuffs": [0.81, 0.30],
+      "Ruffles": [0.55, 0.50],
+      "ShortSkirt": [0.67, 0.48],
+      "Lace": [0.68, 0.41]
+    },
+    "light": {
+      "Face": [0.48, 0.17],
+      "Hands": [0.73, 0.21],
+      "Ears": [0.68, 0.31],
+      "Shoes": [0.76, 0.42],
+      "Chiffon": [0.77, 0.46],
+      "Ruffles": [0.68, 0.48],
+      "ShortSkirt": [0.78, 0.5],
+      "Lace": [0.8, 0.37]
+    }
+  },
+  "compatibility": {
+    "counts": {"Train":34203, "Lining":33244, "Details":25351, "Hosiery":5793, "Coat":18720},
+    "seams": 34224,
+    "trims": {
+      "Details": {"1":[17471,20947], "2":[20947,23401], "3":[15246,16744]},
+      "Hosiery": {"1":[1742,2422]}
+    },
+    "facing": {"start":10800, "clearance":0.0028, "x":[13140,-0.06535], "y":[15706,1.23482]}
+  }
+}

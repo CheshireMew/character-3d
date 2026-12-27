@@ -17,6 +17,20 @@ from mathutils import Vector, Matrix
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from commands import DependencyError
+
+
+def enable_hairmesh():
+    """Load the installed Blender extension in this process only."""
+    import addon_utils
+    addon = next((m for m in addon_utils.modules()
+                  if m.__name__.startswith("bl_ext.") and m.__name__.endswith(".hairmesh")), None)
+    if addon is None:
+        raise DependencyError("当前 Blender 找不到 HairMesh 扩展。请按 references/tools.md 安装，或在不需要它时省略 --hairmesh。")
+    name = addon.__name__
+    if not addon_utils.check(name)[1] and addon_utils.enable(name, default_set=False) is None:
+        raise DependencyError(f"无法启用 {name}，请检查 HairMesh 与当前 Blender 的版本兼容性。")
+    return {"module": name, "version": ".".join(map(str, addon.bl_info["version"]))}
 
 
 def bounds(scene):
@@ -104,12 +118,12 @@ def preview_objects(scene, cfg):
                 obj.hide_set(True)
 
 
-def ortho_box(scene, shots):
+def ortho_box(scene, shots, get_corners=corners):
     # The same world-space window must fit even the widest turn or pose.
     points = []
     for frame in dict.fromkeys(f for name, f in shots if name != "scene"):
         scene.frame_set(frame)
-        points.extend(corners())
+        points.extend(get_corners())
     if not points:
         raise ValueError("没有可见几何体供取景")
     center = (Vector(tuple(map(min, zip(*points)))) + Vector(tuple(map(max, zip(*points))))) / 2
@@ -172,7 +186,12 @@ def preview(scene, folder, cfg):
         files.append(str(target))
     preview_objects(scene, cfg)
     diagnostic = {}
-    if cfg["style"] in ("checker", "alpha", "layers"):
+    topology = None
+    if cfg["style"] == "topology":
+        from topology_preview import Topology
+        topology = Topology(cfg)
+        diagnostic = topology.report
+    elif cfg["style"] in ("checker", "alpha", "layers"):
         from character_materials import override
         diagnostic = override(scene, cfg["style"], GEOMETRY)
     else:
@@ -182,7 +201,7 @@ def preview(scene, folder, cfg):
                                           if ob.type == "CURVES" and not ob.hide_render]
     box = None
     if any(name != "scene" for name, _ in shots):
-        box = cfg["box"] or ortho_box(scene, shots)
+        box = cfg["box"] or ortho_box(scene, shots, topology.corners if topology else corners)
         center, scale = Vector(box[:3]), box[3]
         camera = bpy.data.objects.new("Review", bpy.data.cameras.new("Review"))
         scene.collection.objects.link(camera)
@@ -191,6 +210,8 @@ def preview(scene, folder, cfg):
         camera.data.clip_start = max(0.000001, scale*.001)
         camera.data.clip_end = scale*50
     render.resolution_percentage = 100
+    if hasattr(render.image_settings, "media_type"):
+        render.image_settings.media_type = "IMAGE"
     render.image_settings.file_format = "PNG"
     render.image_settings.color_depth = "8"
     render.image_settings.color_mode = "RGBA" if render.film_transparent else "RGB"
@@ -217,7 +238,9 @@ def preview(scene, folder, cfg):
             return dict(probe(scene, cfg["pixel"], GEOMETRY), box=box, shot=cfg["shot"])
         heights.append(render.resolution_y)
         render.filepath = target
-        if cfg["style"] == "projection":
+        if topology:
+            topology.draw(scene, target)
+        elif cfg["style"] == "projection":
             from visible_lines import project
             project(scene, target, GEOMETRY)
         elif "FINISHED" not in bpy.ops.render.render(write_still=True):
@@ -260,6 +283,8 @@ def animate(scene, folder, cfg):
     render = scene.render
     scene.frame_start, scene.frame_end = cfg["start"], cfg["end"]
     scene.frame_step = 1
+    if hasattr(render.image_settings, "media_type"):
+        render.image_settings.media_type = "IMAGE"
     render.image_settings.file_format = "PNG"
     render.image_settings.color_mode = "RGB"
     render.use_file_extension = True
@@ -284,8 +309,11 @@ def main(cfg):
     if op == "build":
         if project.exists():
             raise FileExistsError(f"{project} 已存在，请用 --version 命名新版本")
-        sys.path.insert(0, str(folder))
         bpy.ops.wm.read_factory_settings(use_empty=True)
+    if cfg.get("hairmesh"):
+        cfg["hairmesh_info"] = enable_hairmesh()
+    if op == "build":
+        sys.path.insert(0, str(folder))
         if cfg.get("rigify") and "rigify" not in bpy.context.preferences.addons:
             bpy.ops.preferences.addon_enable(module="rigify")
         bpy.context.preferences.filepaths.save_version = 0
@@ -316,6 +344,21 @@ def main(cfg):
     elif op in ("inspect", "check-uv"):
         from character_audit import examine
         result.update(examine(scene, cfg, GEOMETRY))
+    elif op in ("check-mesh", "check-motion"):
+        from production_audit import mesh_report, motion_report
+        result.update((mesh_report if op == "check-mesh" else motion_report)(scene, cfg))
+    elif op == "export":
+        from exchange import export
+        result.update(export(folder, cfg))
+    elif op == "render-passes":
+        from shot_tools import passes, render_exr, channels
+        if not scene.camera:
+            raise ValueError("请先设置正式相机")
+        scene.render.use_compositing = False
+        scene.render.use_sequencer = False
+        passes(transparent=not cfg["opaque"], crypto_depth=cfg["crypto_depth"])
+        path = render_exr(folder, cfg["out"], cfg["frame"])
+        result.update(file=str(path), frame=cfg["frame"], channels=channels(path), bytes=path.stat().st_size)
     elif op == "deform-check":
         from base_deform import evaluate
         reference = None
@@ -349,6 +392,8 @@ def main(cfg):
         result.update(revision(project, folder, cfg))
     elif op == "animate":
         result.update(animate(scene, folder, cfg))
+    if cfg.get("hairmesh_info"):
+        result["hairmesh"] = cfg["hairmesh_info"]
     return result
 
 
@@ -356,6 +401,6 @@ if __name__ == "__main__":
     options = json.loads(sys.argv[sys.argv.index("--") + 1])
     try:
         document = json.dumps(main(options), ensure_ascii=True, allow_nan=False)
-    except (ValueError, FileNotFoundError, FileExistsError) as exc:
+    except (ValueError, FileNotFoundError, FileExistsError, DependencyError) as exc:
         document = json.dumps({"failure": {"type": type(exc).__name__, "message": str(exc)}})
     print("CHARACTER_JSON", document)

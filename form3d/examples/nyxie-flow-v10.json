@@ -1,0 +1,7 @@
+{
+  "op": "hair_flow",
+  "base": 8,
+  "atlas": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas.json",
+  "plan": "form3d/examples/nyxie-flow-v10-plan.json",
+  "out": "artifacts/.temp/form3d/nyxie-rods/Nyxie-flow-v10b.json"
+}

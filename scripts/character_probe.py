@@ -26,6 +26,26 @@ def intersections(points, triangles, origin, direction, near, far):
             yield start+int(i), float(dist[i]), np.array([1.-u[i]-v[i],u[i],v[i]])
 
 
+def resolve_hit_local(mesh, hit):
+    """Recover a probe point on a matching evaluated mesh, in object space.
+
+    The caller must match the asset, instance and evaluation state. Never
+    transfer these indices to the source cage or an unrelated topology.
+    """
+    index = hit["triangle"]
+    if not 0 <= index < len(mesh.loop_triangles):
+        raise ValueError("找不到标注的求值三角面，请重新定位")
+    tri = mesh.loop_triangles[index]
+    if tri.polygon_index != hit["face"] or list(tri.vertices) != hit["triangle_vertices"]:
+        raise ValueError("标注所在面的顶点或顺序已改变，请重新定位")
+    weights = np.asarray(hit["barycentric"], dtype=float)
+    if (weights.shape != (3,) or not np.isfinite(weights).all()
+            or weights.min() < -1e-7 or abs(weights.sum() - 1) > 1e-7):
+        raise ValueError("标注的三角面权重无效")
+    return sum((mesh.vertices[v].co * float(w) for v, w in zip(tri.vertices, weights)),
+               Vector((0, 0, 0)))
+
+
 def probe(scene, pixel, kinds):
     graph, camera, frame, perspective, w, h = view(scene)
     x, y = pixel
@@ -65,7 +85,9 @@ def probe(scene, pixel, kinds):
                     uv = bary @ np.array([layer.uv[i].vector[:] for i in tri.loops])
                     maps[layer.name] = uv.tolist() if np.isfinite(uv).all() else None
                 hits.append({"object": ob.name_full, "instance": instance.random_id, "face": face,
-                             "triangle": idx, "distance": t, "world": (origin+t*direction).tolist(),
+                             "triangle": idx, "triangle_vertices": tris[idx].tolist(),
+                             "barycentric": bary.tolist(), "distance": t,
+                             "world": (origin+t*direction).tolist(),
                              "material": mat.name_full if mat else None, "uv": maps,
                              **probe_material(mat, mesh, maps)})
     hits.sort(key=lambda hit: hit["distance"])

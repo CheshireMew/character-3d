@@ -1,5 +1,6 @@
 """Revisions of a saved Blender project. No live UI or implicit overwrites."""
 from fnmatch import fnmatchcase
+from glob import escape
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -58,6 +59,10 @@ def record(folder, script, cfg):
              "helper_hashes": {p.name: file_hash(p) for p in helpers.glob("*.py")},
              "input_hashes": {p: file_hash(p) for p in cfg.get("ref", []) if Path(p).is_file()},
              "refs": cfg.get("ref", []), "rigify": cfg.get("rigify", False)}
+    if cfg.get("hairmesh_info"):
+        entry["hairmesh"] = cfg["hairmesh_info"]
+    if script and cfg.get("protect"):
+        entry["protect"] = list(cfg["protect"])
     if not script:
         entry["options"] = {k: v for k,v in cfg.items() if k not in {"ref","command","version","source_hash"}}
     entries.append(entry)
@@ -74,8 +79,14 @@ def _plain(v):
         return v
     if isinstance(v, set):
         return sorted(v)
+    if isinstance(v, getattr(bpy.types,"ActionSlot",())):
+        return (v.identifier, v.target_id_type)
     if hasattr(v, "items"):
-        return {k: _plain(val) for k, val in v.items()}
+        try:
+            items = v.items()
+        except TypeError:
+            return v.bl_rna.identifier
+        return {k: _plain(val) for k, val in items}
     if hasattr(v, "__iter__") or hasattr(v, "__len__"):
         return [_plain(a) for a in v]
     return v.bl_rna.identifier if hasattr(v, "bl_rna") else type(v).__name__
@@ -121,6 +132,11 @@ def tree_state(tree, seen=None):
             if hasattr(s, "default_value")]]
         if hasattr(n, "color_ramp"):
             state.extend([properties(n.color_ramp), [properties(e) for e in n.color_ramp.elements]])
+        # A fixed hem shadow can change with just one control point, without rewiring the shader.
+        mapping = getattr(n, "mapping", None)
+        if isinstance(mapping, bpy.types.CurveMapping):
+            state.append([properties(mapping), [[(tuple(p.location), p.handle_type)
+                                                 for p in curve.points] for curve in mapping.curves]])
         if getattr(n, "image", None):
             im = n.image
             packed = im.packed_file
@@ -137,6 +153,20 @@ def tree_state(tree, seen=None):
     return nodes, links
 
 
+def curve_state(f):
+    return (f.data_path, f.array_index, f.mute, f.extrapolation,
+            [(list(p.co), list(p.handle_left), list(p.handle_right), p.interpolation)
+             for p in f.keyframe_points], [properties(m) for m in f.modifiers])
+
+
+def action_state(action):
+    if not action:
+        return None
+    return (_plain(action), [(layer.name, getattr(bag,"slot_handle",None),
+            [curve_state(f) for f in bag.fcurves]) for layer in getattr(action,"layers",())
+            for strip in layer.strips for bag in getattr(strip,"channelbags",())])
+
+
 def animation(block):
     data = getattr(block, "animation_data", None)
     if not data:
@@ -146,19 +176,21 @@ def animation(block):
         d = f.driver
         drivers.append((f.data_path, f.array_index, d.expression, d.type,
                         [(v.name, v.type, [properties(t) for t in v.targets]) for v in d.variables]))
-    action = data.action
-    curves = []
-    for layer in getattr(action, "layers", ()):
-        for strip in layer.strips:
-            for bag in getattr(strip, "channelbags", ()):
-                for f in bag.fcurves:
-                    curves.append((f.data_path, f.array_index,
-                                   [(list(p.co), list(p.handle_left), list(p.handle_right),
-                                     p.interpolation) for p in f.keyframe_points]))
-    return _plain(action), curves, drivers
+    tracks = [(track.name, track.mute, track.is_solo,
+               [(properties(s), action_state(s.action), [curve_state(f) for f in s.fcurves])
+                for s in track.strips]) for track in data.nla_tracks]
+    return action_state(data.action), drivers, data.use_nla, tracks
 
 
-def snapshot():
+def skin_attributes(mesh):
+    """Named masks and projection coordinates can tint skin independently of vertex colours."""
+    fields = {"FLOAT": ("value", 1), "FLOAT_VECTOR": ("vector", 3)}
+    return sorted((a.name, a.domain, a.data_type, column(a.data, *fields[a.data_type]))
+                  for a in mesh.attributes if a.data_type in fields
+                  and not a.name.startswith(".") and a.name != "position")
+
+
+def snapshot(protect=()):
     result, materials = {}, {}
     for ob in bpy.data.objects:
         d = ob.data
@@ -173,6 +205,12 @@ def snapshot():
                         [properties(c) for c in ob.constraints], [g.name for g in ob.vertex_groups]],
             "animation": [animation(ob), animation(d)],
         }
+        for m in ob.modifiers:
+            if m.type == "CLOTH":
+                parts["modifiers"].append((properties(m.settings),properties(m.collision_settings),
+                                           m.point_cache.frame_start,m.point_cache.frame_end))
+            elif m.type == "COLLISION" and ob.collision:
+                parts["modifiers"].append(properties(ob.collision))
         slots = []
         for slot in ob.material_slots:
             m = slot.material
@@ -187,8 +225,11 @@ def snapshot():
                                  column(d.loops, "vertex_index", 1, np.int32),
                                  column(d.polygons, "loop_start", 1, np.int32)]
             parts["materials"].append(column(d.polygons, "material_index", 1, np.int32))
+            parts["shading"] = column(d.polygons, "use_smooth", 1, np.bool_)
             parts["uv"] = [(u.name, u.active_render, column(u.uv, "vector", 2)) for u in d.uv_layers]
             parts["colors"] = [(a.name, a.domain, column(a.data, "color", 4)) for a in d.color_attributes]
+            if any(fnmatchcase(ob.name_full, pattern) for pattern in protect):
+                parts["attributes"] = skin_attributes(d)
             if ob.vertex_groups:
                 h = sha256()
                 for v in d.vertices:
@@ -213,6 +254,8 @@ def snapshot():
                              for b in ob.pose.bones]
         elif ob.type in {"CAMERA", "LIGHT"}:
             parts["data"] = properties(d)
+            if ob.type == "CAMERA":
+                parts["focus"] = properties(d.dof)
         result[ob.name_full] = {k: signature(_plain(v)) for k, v in parts.items()}
     return result
 
@@ -236,8 +279,16 @@ def reopen(path):
 
 
 def revision(source, folder, cfg):
-    base = snapshot()
-    for pattern in cfg["protect"]:
+    protect = cfg["protect"]
+    if cfg["command"] == "garment-fit":
+        from base_assets import mesh
+        # --body is a literal object name. Keep any additional user-specified patterns.
+        body = escape(mesh(cfg["body"]).name_full)
+        if body not in protect:
+            protect = [*protect, body]
+            cfg = dict(cfg, protect=protect)
+    base = snapshot(protect)
+    for pattern in protect:
         if not any(fnmatchcase(k, pattern) for k in base):
             raise ValueError(f"无匹配的保护对象 {pattern}")
     out = {"base": str(source), "base_sha256": cfg["source_hash"]}
@@ -262,7 +313,7 @@ def revision(source, folder, cfg):
         bpy.context.view_layer.update()
         if Path(bpy.data.filepath).resolve() != source:
             raise ValueError("patch 只能修改当前会话，不应自行打开或保存工程")
-        diff = difference(base, snapshot(), cfg["protect"])
+        diff = difference(base, snapshot(protect), protect)
         if diff["violations"]:
             raise FileExistsError(f"受保护对象发生变化 {diff['violations']}")
         out["entry"] = record(folder, script, cfg)
@@ -274,7 +325,7 @@ def revision(source, folder, cfg):
         reopen(candidate)
         if not history() or history()[-1] != out["entry"]:
             raise RuntimeError(f"复建记录未保存 {candidate}")
-    out["diff"] = difference(base, snapshot(), cfg["protect"])
+    out["diff"] = difference(base, snapshot(protect), protect)
     if file_hash(source) != cfg["source_hash"]:
         raise FileExistsError("源工程已被修改，请重新检查")
     if cfg["command"] != "compare":

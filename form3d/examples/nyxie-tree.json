@@ -1,0 +1,16 @@
+{
+  "op": "hair_tree",
+  "source": "artifacts/.temp/form3d/nyxie-vector/Nyxie-2D.json",
+  "links": "artifacts/.temp/form3d/nyxie-vector/links/Nyxie-Links.json",
+  "atlas": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas.json",
+  "out": "artifacts/.temp/form3d/nyxie-vector/branches",
+  "examples": [
+    "B08",
+    "B04",
+    "H09",
+    [
+      "F15",
+      "F14"
+    ]
+  ]
+}

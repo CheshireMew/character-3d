@@ -39,7 +39,7 @@ def arguments(key, p, leaf):
             p.add_argument("--replace", action="store_true")
         if key == "garment-fit":
             p.add_argument("--reference", required=True, help="变形前的身体版本或 .blend 路径")
-            p.add_argument("--body", required=True)
+            p.add_argument("--body", required=True, help="作为适配依据的身体网格，自动列入保护对象")
             p.add_argument("--garment", required=True, help="当前工程里尚未适配的衣物对象")
             p.add_argument("--max-gap", required=True, type=float, help="允许的最大初始间距，世界单位")
             p.add_argument("--weights", action="store_true", help="从身体重建同名骨骼权重并绑定")

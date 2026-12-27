@@ -1,0 +1,19 @@
+{
+  "source": "actor.blend",
+  "rig": "Armature",
+  "walk": {
+    "motion": "walk.json",
+    "mapping": {
+      "pelvis": "pelvis", "chest": "chest", "head": "head",
+      "thigh.L": "thigh.L", "shin.L": "shin.L", "foot.L": "foot.L", "toes.L": "toes.L",
+      "thigh.R": "thigh.R", "shin.R": "shin.R", "foot.R": "foot.R", "toes.R": "toes.R",
+      "upper.L": "upper.L", "lower.L": "lower.L", "upper.R": "upper.R", "lower.R": "lower.R"
+    },
+    "scale": 1, "start": 1, "ground": 0, "reach_limit": 0.02
+  },
+  "cloth": {
+    "chains": [["cloth1.L", "cloth2.L"], ["cloth1.R", "cloth2.R"]],
+    "first": 1, "last": 56, "bend": 11, "wind": [0, 0.6, 0],
+    "colliders": [["pelvis", [0, 0, 0], 0.08]], "tolerance": 0.001
+  }
+}
