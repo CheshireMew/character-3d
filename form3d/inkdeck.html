@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜希 · HairDeck × Form3D</title>
+<style>
+/* include: deck.css */
+#pair{border:1px solid #ded9e7}#titles span{font-weight:500;font-size:clamp(14px,1.32vw,23px);letter-spacing:.1em}#titles div{position:absolute;overflow:hidden;display:block}#titles img{position:absolute;max-width:none} main.paired{background:#fff}</style>
+<header>
+<b><span>FORM3D</span>夜希 · 五视图</b>
+<nav id="modes"><button>原色</button><button>白模线稿</button><button>主发线</button><button>分区</button></nav>
+<div>
+<button id="pair">对照线稿</button>
+<select id="zone" aria-label="分区"><option>整头</option><option>刘海</option><option>脸侧</option><option>外层侧发</option><option>后发</option><option>内层</option></select>
+<select id="face" aria-label="头模"><option>夜希头模</option><option>只看头发</option></select>
+</div></header>
+<main><canvas></canvas><div id="titles"></div></main>
+<footer><nav id="views"><button>正面</button><button>斜前</button><button>侧面</button><button>斜后</button><button>背面</button><button>俯视</button></nav>
+<small>拖动旋转 · 滚轮缩放 · 双击复位</small></footer>
+<script>
+const model=/*DATA*/;
+let mode=0,yaw=0,pitch=0,zoom=1,ready=false,ref=0;
+const pigmentShader=`
+ if(kind<=1)rgb*=texture(atlas,tex).rgb;
+ if(kind==4)rgb=pigment;
+ if(kind==2)rgb=pigment;
+ if(kind==3)rgb=pigment*(.52+texture(atlas,tex).r*2.5);
+`;
+/* include: deck_webgl.js */
+const objects=parse(model.full),head=objects.filter(o=>!o.g),hair=objects.filter(o=>o.g);
+const plate=new Image();plate.src='data:image/png;base64,'+model.sheet;
+model.full=model.guides=model.sheet=null;
+const pen=gl.createProgram();
+shader(gl.VERTEX_SHADER,`
+out vec2 uv;
+void main(){uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);gl_Position=vec4(uv*2.-1.,0.,1.);}`,pen);
+shader(gl.FRAGMENT_SHADER,`
+in vec2 uv;
+uniform sampler2D atlas;
+out vec4 color;
+void main(){
+ vec2 d=1./vec2(textureSize(atlas,0));
+ vec4 a=texture(atlas,uv),b=texture(atlas,uv+vec2(d.x,0.)),c=texture(atlas,uv+vec2(0.,d.y));
+ float t=length(a-b)+length(a-c);
+ color=vec4(mix(vec3(1.),vec3(.125,.103,.176),smoothstep(.035,.25,t)),1.);
+}`,pen);
+gl.linkProgram(pen);
+const ids=gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D,ids);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+const presets=[[0,0],[-41,0],[-90,0],[-140,0],[180,0],[0,85]];
+const boxes=[[16,23,507,441],[204,512,525,465],[534,19,470,451],[791,508,526,466],[1024,17,498,450]];
+const names=['正面','斜前','侧面','斜后','背面'];
+let pair=false,viewId=0;
+function draw(){
+ if(!ready)return;
+ const W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(2,devicePixelRatio);
+ const X=Math.round(W*d),Y=Math.round(H*d);
+ if(canvas.width!==X||canvas.height!==Y){canvas.width=X;canvas.height=Y}
+ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ $('titles').replaceChildren();
+ let panels=[-1],cols=1;
+ if(pair){panels=['ref'+viewId,-1];cols=W>H?2:1}
+ if(sheet==='compare'){panels=['ref0','ref2','ref4',0,2,4];cols=3}
+ if(sheet==='pair'){panels=[0,4];cols=2}
+ if(sheet==='side'){panels=[1,2,3];cols=3}
+ if(sheet==='crown'){panels=[5,1];cols=2}
+ if(sheet==='turn'){panels=[0,1,2,3,4];cols=5}
+ if(sheet==='lines'){panels=[0,2,4];cols=3;mode=1}
+ const rows=panels.length/cols,w=X/cols,h=Y/rows;
+ const group=$('zone').selectedIndex;
+ panels.forEach((vid,i)=>{
+  const x=i%cols,j=Math.floor(i/cols),reference=typeof vid==='string';
+  const ix=reference?Number(vid.slice(3)):vid;
+  const title=pair||sheet==='compare';
+  const offset=title?Math.min(46*d,h*.102):0;
+  if(title){
+    const t=document.createElement('span');
+    t.style.cssText='top:'+(j*h+offset*.22)/d+'px;left:'+x*w/d+'px;width:'+w/d+'px';
+    t.textContent=(reference?'线稿':'三维')+' · '+(names[ix<0?viewId:ix]||'自由视角');
+    $('titles').append(t);
+  }
+  if(reference){
+    const box=document.createElement('div'),img=plate.cloneNode();
+    const [a,b,bw,bh]=boxes[ix];
+    const scale=Math.min(w,h-offset)/365/1.51/d;
+    box.style.cssText='top:'+((j*h+(h+offset)/2)/d-scale*bh/2)+'px;left:'+((x+.5)*w/d-scale*bw/2)+'px;width:'+scale*bw+'px;height:'+scale*bh+'px';
+    img.style.cssText='width:'+scale*plate.naturalWidth+'px;left:'+(-a*scale)+'px;top:'+(-b*scale)+'px';
+    box.append(img);$('titles').append(box);return;
+  }
+  const [y,p]=ix===-1?[yaw,pitch]:presets[ix];
+  gl.viewport(Math.round(x*w),Math.round((rows-1-j)*h),Math.round(w),Math.round(h-offset));
+  const a=y*Math.PI/180,b=p*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  const k=2*Math.min(w,h-offset)/((ix===1||ix===3||ix===-1?391:365)/zoom);
+  gl.uniformMatrix3fv(U.turn,false,[ca,sa*sb,-sa*cb,0,cb,sb,sa,-ca*sb,ca*cb]);
+  gl.uniform2f(U.framing,k/w,k/(h-offset));gl.uniform1f(U.shift,-6*cb);gl.uniform1i(U.curve,0);
+  function mesh(m,kind,index=0){
+   gl.uniform1i(U.kind,kind);
+   gl.uniform3fv(U.pigment,kind===4?[index*.618%1,index*.3%1,.37]:palette[m.g]);
+   gl.bindVertexArray(m.v);gl.drawElements(gl.TRIANGLES,m.count,m.type,0);
+  }
+  gl.bindTexture(gl.TEXTURE_2D,maps[0]);
+  if(!$('face').selectedIndex)head.forEach((m,j)=>{
+   if(mode===1&&j!==0)return;
+   if(j===0)gl.enable(gl.CULL_FACE);
+   if(mode===1)gl.colorMask(false,false,false,false);
+   mesh(m,1);
+   gl.colorMask(true,true,true,true);
+   if(j===0)gl.disable(gl.CULL_FACE);
+  });
+  gl.bindTexture(gl.TEXTURE_2D,maps[1]);
+  if(mode===2){gl.uniform1i(U.curve,1);gl.bindVertexArray(lines);gl.uniform1i(U.kind,2)}
+  hair.forEach((m,k)=>{
+    const g=k<model.outer?m.g:5;
+    if(group&&group!==g)return;
+    if(mode===2){
+      gl.uniform3fv(U.pigment,palette[g]);
+      gl.drawArrays(gl.LINE_STRIP,k*model.samples,model.samples);
+    }else mesh(m,mode===1?4:mode===3?3:0,k+1);
+  });
+ });
+ if(mode===1){
+  gl.bindVertexArray(null);gl.bindTexture(gl.TEXTURE_2D,ids);
+  gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGBA,0,0,X,Y,0);
+  gl.disable(gl.DEPTH_TEST);gl.useProgram(pen);gl.viewport(0,0,X,Y);gl.drawArrays(gl.TRIANGLES,0,3);
+ }
+}
+function compare(value){pair=value;$('pair').classList.toggle('on',pair);canvas.parentNode.classList.toggle('paired',pair);schedule()}
+$('pair').onclick=()=>{if(viewId===5)view(0);compare(!pair)};
+function view(i){viewId=i;[yaw,pitch]=presets[i];zoom=1;active('views',i);if(i===5)compare(false);schedule()}
+[...$('modes').children].forEach((b,i)=>b.onclick=()=>{mode=i;active('modes',i);$('face').disabled=i===1;schedule()});
+/* include: deck_controls.js */
+Promise.all([textureReady,plate.decode()]).then(()=>{ready=true;draw();document.body.dataset.ready='true'});
+</script></html>

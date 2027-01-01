@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上半身动捕 · Form3D</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/facetrack.css">
+<link rel="preload" as="fetch" href="/actor.glb" crossorigin>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <a href="/" aria-label="返回演播室"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>演播室</a>
+  <h1>上半身动捕</h1><span id="role"></span>
+</header>
+<main>
+  <section id="stage" aria-label="夜希实时预览">
+    <canvas id="actor"></canvas>
+    <div class="toolbar">
+      <div id="views" role="group" aria-label="景别">
+        <button data-view="close" aria-pressed="false">近景</button>
+        <button data-view="half" aria-pressed="true">半身</button>
+        <button data-view="full" aria-pressed="false">全身</button>
+      </div>
+      <button id="expand" aria-label="切换全屏" title="全屏预览"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+    </div>
+    <div id="loading" role="status">正在载入角色…</div>
+    <div id="readout" hidden><i></i><span id="state" aria-live="polite"></span><span id="fps"></span></div>
+  </section>
+  <aside>
+    <div id="upper-controls" hidden>
+      <div class="row">
+        <label><input id="upper" type="checkbox" checked>上半身跟随</label>
+        <div id="body-status" aria-label="追踪状态"><span>手臂</span><span>左手</span><span>右手</span></div>
+      </div>
+      <p id="body-help" role="status" hidden></p>
+    </div>
+    <div class="row"><h2>输入画面</h2><label><input type="checkbox" id="preview" checked>预览</label></div>
+    <div id="feed">
+      <div id="placeholder"><svg viewBox="0 0 48 48"><rect x="6" y="13" width="26" height="22" rx="5"/><path d="M32 21l10-6v18l-10-6z"/></svg><span>摄像头已关闭</span></div>
+      <video playsinline muted hidden></video>
+      <canvas id="skeleton" hidden aria-hidden="true"></canvas>
+    </div>
+    <select id="devices" aria-label="选择摄像头"><option value="">默认摄像头</option></select>
+    <button class="primary" id="start" disabled>开启摄像头</button>
+    <div class="pair">
+      <button id="file" disabled>导入视频或动作</button>
+      <input type="file" id="pick" hidden accept="video/*,.json">
+      <button id="center" disabled>正脸校准</button>
+    </div>
+    <p id="help" role="status">画面只在本机处理，不使用麦克风。</p>
+    <section id="expression" hidden aria-label="夜希表情">
+      <div class="row"><h2>表情</h2><label><input type="checkbox" id="follow" checked>自动跟随</label>
+        <button id="plain" type="button" title="取消手动表情 (Esc)">松开</button></div>
+      <div id="moods" role="group" aria-label="切换表情"></div>
+      <label class="slider">强度<input type="range" id="strength" min="0" max="100" value="100"><output>100%</output></label>
+      <details>
+        <summary>猫耳</summary>
+        <label class="slider">联动<input type="range" id="earGain" min="0" max="100" value="100"><output>100%</output></label>
+        <label class="slider">左耳<input type="range" id="earL" min="-100" max="100" value="0"><output>0%</output></label>
+        <label class="slider">右耳<input type="range" id="earR" min="-100" max="100" value="0"><output>0%</output></label>
+      </details>
+    </section>
+    <div class="row tune"><h2>跟随设置</h2><button id="reset">恢复默认</button></div>
+    <label class="slider">头部<input type="range" id="head" min="0" max="160" value="100"><output>100%</output></label>
+    <label class="slider">眼睛<input type="range" id="eyes" min="0" max="160" value="100"><output>100%</output></label>
+    <label class="slider">嘴型<input type="range" id="mouth" min="0" max="180" value="100"><output>100%</output></label>
+    <label class="row mirror">镜像跟随<input type="checkbox" id="mirror" checked></label>
+    <div class="capture">
+      <button id="record" disabled><i></i><span>录制动作</span></button>
+      <p>仅保存动作数据，可导入回放。</p>
+    </div>
+  </aside>
+</main>
+<script type="module" src="/facetrack.mjs"></script>
+</body></html>

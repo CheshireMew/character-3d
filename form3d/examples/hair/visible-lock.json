@@ -1,0 +1,36 @@
+[
+  {
+    "op":"create",
+    "sources":[{
+      "kind":"hair_wall", "id":"fringe", "columns":28, "steps":72, "depth_mm":3,
+      "edges_mm":[
+        [[-5,0,15],[-5,0,7],[-5,0,-6],[0,0,-15]],
+        [[5,0,15],[5,0,7],[5,0,-6],[0,0,-15]]
+      ]
+    }]
+  },
+  {
+    "op":"hair_sculpt","base":0,"part":"fringe","from_flow":0.35,"limit_mm":2,
+    "camera":{"view":"front","center_mm":[0,0,0],"size":[201,201],"width_mm":40.2},
+    "strokes":[
+      {"kind":"outline","path_px":[[126,90],[125,102],[123,114]],
+       "outward":[1,0],"search_px":8,"tolerance_px":0.4,"radius_mm":4.5},
+      {"kind":"crease","path_px":[[98,96],[101,111],[102,128]],"radius_mm":1.8,"depth_mm":0.6}
+    ],
+    "checks":[
+      {"name":"upper","kind":"protect","part":"fringe","through":0.35},
+      {"name":"backing","kind":"cover","part":"fringe","path_px":[[98,96],[101,111],[102,128]],
+       "camera":{"view":"front","center_mm":[0,0,0],"size":[201,201],"width_mm":40.2}},
+      {"name":"clearance","kind":"clear","part":"fringe","path_px":[[130,90],[130,114]],
+       "camera":{"view":"front","center_mm":[0,0,0],"size":[201,201],"width_mm":40.2}}
+    ]
+  },
+  {
+    "op":"hair_connectivity","base":0,"rev":1,"only":["fringe"],
+    "checks":[
+      {"name":"outer","kind":"outline","part":"fringe","path_px":[[126,90],[125,102],[123,114]],
+       "outward":[1,0],"search_px":8,"tolerance_px":0.4,
+       "camera":{"view":"front","center_mm":[0,0,0],"size":[201,201],"width_mm":40.2}}
+    ]
+  }
+]

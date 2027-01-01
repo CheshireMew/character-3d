@@ -1,0 +1,129 @@
+{
+  "sources": [
+    {
+      "kind": "base",
+      "version": "siroino"
+    },
+    {
+      "kind": "base",
+      "version": "victoria-head",
+      "mount": {
+        "bone": "Head",
+        "height_mm": 211
+      }
+    },
+    {
+      "kind": "profile",
+      "id": "tunic",
+      "sides": 48,
+      "steps": 4,
+      "color": "#164754",
+      "sections": [
+        [516,193,138,128,-19,2.2],
+        [640,159,112,102,-12,2.2],
+        [747,128,94,88,-14,2.2],
+        [825,94,67,66,-41,2.5],
+        [907,99,76,75,-33,2.3],
+        [966,104,89,75,-17,2.1],
+        [1010,112,84,68,-6,2.25],
+        [1046,106,66,59,0,2.15],
+        [1066,58,46,41,0,2.1],
+        [1076,32,32,30,-7,2]
+      ],
+      "bind": {
+        "bones": [
+          "Hips",
+          "Spine",
+          "Chest"
+        ],
+        "ends": [
+          "Hips",
+          "Chest"
+        ]
+      }
+    },
+    {
+      "kind": "sewing",
+      "id": "hem",
+      "parent": "tunic",
+      "line": [
+        [0,0.036],
+        [0.25,0.036],
+        [0.5,0.036],
+        [0.75,0.036],
+        [1,0.036]
+      ],
+      "detail": "piping",
+      "width_mm": 9,
+      "height_mm": 3,
+      "gap_mm": 1,
+      "color": "#d5a354"
+    },
+    {
+      "kind": "sewing",
+      "id": "belt",
+      "parent": "tunic",
+      "line": [
+        [0,0.37],
+        [0.25,0.37],
+        [0.5,0.37],
+        [0.75,0.37],
+        [1,0.37]
+      ],
+      "detail": "piping",
+      "width_mm": 16,
+      "height_mm": 4,
+      "gap_mm": 1,
+      "color": "#102c37"
+    },
+    {
+      "kind": "hoop",
+      "id": "brooch",
+      "center_mm": [0,-101,1021],
+      "normal": [0,-1,0],
+      "up": [0,0,1],
+      "radius_mm": 15,
+      "wire_mm": 3,
+      "color": "#e0a554",
+      "bind": "Chest"
+    }
+  ],
+  "design": {
+    "roles": {
+      "tunic": {
+        "parts": [
+          "tunic"
+        ],
+        "region": "clothing",
+        "source": "pattern"
+      },
+      "brooch": {
+        "parts": [
+          "brooch"
+        ],
+        "region": "accessory",
+        "parent": "tunic",
+        "use": "prop",
+        "source": "pattern",
+        "protect": true
+      }
+    },
+    "materials": {
+      "body": {
+        "color": [0.99,0.75,0.68,1],
+        "roughness": 0.68
+      },
+      "tunic": {
+        "roughness": 0.72,
+        "outline": {
+          "width_mm": 0.45,
+          "color": "#122530"
+        }
+      },
+      "brooch": {
+        "metallic": 0.74,
+        "roughness": 0.32
+      }
+    }
+  }
+}

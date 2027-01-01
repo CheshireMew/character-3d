@@ -1,0 +1,16 @@
+{
+  "rig": "Armature",
+  "frames": [65, 112, 168],
+  "floor_mm": 0,
+  "legs": {
+    "left": ["thigh_l", "calf_l", "foot_l"],
+    "right": ["thigh_r", "calf_r", "foot_r"]
+  },
+  "feet": {"left": ["B06L-*"], "right": ["B06R-*"]},
+  "prop": {
+    "object": "佩剑 · 整体移动（握点）",
+    "hand": "hand_r",
+    "grip": [0, 0, 0],
+    "tip": [0, 0, -0.9074159]
+  }
+}

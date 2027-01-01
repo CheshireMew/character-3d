@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素对照</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#18263e;--muted:#546681;--blue:#225ac3;--line:#dfe5ee}
+body{margin:0;color:var(--ink);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;background:#f6f8fb;font-variant-numeric:tabular-nums}
+main{max-width:1840px;margin:auto;padding:0 26px 24px}
+header,.bar,.readout,.modes,.legend,.scale,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar,.top{justify-content:space-between}
+header{padding:18px 0 14px}
+h1{font-size:21px;margin:0;font-weight:650}
+h2{font-size:16px;margin:0;font-weight:650}
+small,.note,.legend{font-size:13px;color:var(--muted)}
+section{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+article,aside{border:1px solid var(--line);background:white;border-radius:12px;overflow:hidden}
+.bar{padding:10px 12px}
+button{font:inherit;font-weight:500;color:var(--ink);background:white;border:1px solid transparent;border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{background:#eff4fb}button:focus-visible{outline:2px solid var(--blue)}
+button[aria-pressed=true]{color:#fff;background:var(--ink)}
+.modes{gap:3px}.scale{gap:2px}.scale button{border-color:var(--line)}
+#viewer{display:block;position:relative;width:100%;height:clamp(390px,calc(100vh - 256px),1300px);background:#e7ecf3;overflow:hidden}
+canvas{position:absolute;inset:0;touch-action:none;cursor:crosshair;display:block;width:100%;height:100%}
+#zoom{min-width:57px;text-align:center}
+#knob{width:185px;accent-color:var(--blue)}
+.legend,.readout{min-height:44px;padding:8px 15px}
+.legend{border-bottom:1px solid var(--line)}
+.readout{font-size:13px;gap:14px}
+.swatch,.dot{display:inline-block;vertical-align:middle;border-radius:4px;width:16px;height:16px;margin:0 6px 2px 0;border:1px solid #0002}
+.dot{border-radius:50%;width:10px;height:10px;border:0}
+#ramp{width:170px;height:9px;border-radius:3px}
+aside{padding:17px}
+table{width:100%;border-collapse:collapse;margin:11px 0;font-size:13px;text-align:right}
+th,td{padding:8px 4px;border-bottom:1px solid #edf0f6}
+th{font-size:12px;font-weight:500;color:var(--muted)}
+th:first-child,td:first-child{text-align:left;max-width:134px;overflow-wrap:anywhere}
+tr[data-item]{cursor:pointer}tr[data-item]:hover{background:#f5f8fc}
+tr.active{background:#eaf1ff;color:#194eaf;font-weight:600}
+dl{display:grid;grid-template-columns:auto auto;gap:7px 9px;margin:12px 0 0}
+dt{color:var(--muted)}dd{margin:0;text-align:right}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+#tip{color:#995515;margin:10px 0 0;font-size:13px}
+#files{overflow-wrap:anywhere} #detail{overflow-wrap:anywhere} .note{margin:5px 0}
+@media(max-width:1070px){section{grid-template-columns:1fr}main{padding:0 10px 18px}header{padding:10px 4px}#viewer{height:64vh}aside{overflow:auto}}
+</style>
+<main>
+<header><h1 id="heading"></h1><small id="context"></small></header>
+<section>
+<article>
+<div class="bar"><div class="modes" id="modes"></div><div class="scale">
+<button id="fit">适应</button><button id="native">1:1</button>
+<button id="less" aria-label="缩小">−</button><small id="zoom"></small><button id="more" aria-label="放大">＋</button>
+</div></div>
+<div id="viewer"><canvas id="view" aria-label="原画与模型对照。滚轮缩放，拖动平移"></canvas></div>
+<div class="legend" id="legend"></div>
+<div class="readout"><span id="coords">移入画面查看像素</span><span id="rgbA"></span><span id="rgbB"></span><b id="distance"></b><small id="status"></small></div>
+</article>
+<aside>
+<div class="top"><h2>分区测量</h2><small>选择部位放大</small></div>
+<table><thead><tr><th>部位</th><th>原画 P95</th><th>模型 P95</th><th>内部 ΔE</th></tr></thead><tbody id="regions"></tbody></table>
+<p class="note">P95 表示 95% 的边缘点到对图最近边缘的距离不超过该值（px）。数值按两个方向分别计算。</p>
+<hr><h2 id="detail"></h2><dl id="stats"></dl>
+<p id="explain" class="note"></p>
+<hr><small id="files"></small><div id="tip"></div>
+</aside>
+</section>
+<p class="note">滚轮缩放，拖动平移，双击复位。按住空格看原画，松开返回当前视图。像素坐标从左上角开始。</p>
+</main>
+<script type="application/json" id="data">__PIXEL_DATA__</script>
+<script>
+"use strict";
+const $=s=>document.getElementById(s);
+const data=JSON.parse($('data').textContent),r=data.report,[W,H]=r.size,c=$('view'),g=c.getContext('2d');
+let imgs=[],sources=[],mode=2,mix=.5,cut=.5,z=1,x=0,y=0,drag=null,peek=false,selected=0;
+let zoneSource=null,shade=null;
+const labels=['原画','模型','叠看','轮廓偏差','色差','划分对照'];
+const entries=[['整体',r.overall],...data.names.map(name=>[name,r.regions[name]])];
+const ratio=()=>window.devicePixelRatio||1;
+const fmt=(n,places=1)=>n==null?'—':n.toFixed(places);
+const pct=(n,total)=>total?fmt(100*n/total)+'%':'—';
+const sign=v=>(v>0?'+':'')+fmt(v);
+function add(el,tag,txt){const t=document.createElement(tag);t.textContent=txt;el.append(t);return t}
+function size(){
+  const d=ratio();c.width=Math.round(c.clientWidth*d);c.height=Math.round(c.clientHeight*d);
+  focus(selected)
+}
+async function markZone(i){
+  zoneSource=shade=null;
+  if(!i)return;
+  const im=new Image();im.src=data.zones[i-1];await im.decode();
+  if(selected!==i)return;
+  const t=document.createElement('canvas');t.width=W;t.height=H;
+  zoneSource=t.getContext('2d',{willReadFrequently:true});zoneSource.drawImage(im,0,0);
+  const pixels=zoneSource.getImageData(0,0,W,H),buf=pixels.data;
+  for(let n=0;n<buf.length;n+=4){
+    const value=buf[n];buf[n]=19;buf[n+1]=30;buf[n+2]=54;buf[n+3]=value===0?104:value===128?40:0
+  }
+  shade=document.createElement('canvas');shade.width=W;shade.height=H;
+  shade.getContext('2d').putImageData(pixels,0,0);draw()
+}
+function focus(i){
+  const changed=i!==selected;
+  selected=i;
+  if(changed)markZone(i);
+  const [l,t,u,b]=entries[i][1].box||[0,0,W,H];
+  z=Math.min(16,Math.min(c.clientWidth/(u-l),c.clientHeight/(b-t))*(i ? .84 : 1));
+  x=(c.clientWidth-(l+u)*z)/2;y=(c.clientHeight-(t+b)*z)/2;
+  document.querySelectorAll('tr[data-item]').forEach((e,k)=>e.classList.toggle('active',k===i));
+  details();draw()
+}
+function draw(){
+  const d=ratio();g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,c.clientWidth,c.clientHeight);
+  g.imageSmoothingEnabled=z*d<1;
+  const show=i=>g.drawImage(imgs[i],x,y,W*z,H*z);
+  if(peek) show(0);
+  else if(mode===2){show(0);g.globalAlpha=mix;show(1);g.globalAlpha=1}
+  else if(mode===5){
+    show(0);
+    const mid=c.clientWidth*cut;
+    g.save();g.beginPath();g.rect(mid,0,c.clientWidth-mid,c.clientHeight);g.clip();show(1);g.restore();
+    g.fillStyle='#fff';g.fillRect(mid-1,0,2,c.clientHeight);g.fillStyle='#225ac3';g.fillRect(mid,0,1,c.clientHeight)
+  }else show(mode);
+  if(shade&&!peek)g.drawImage(shade,x,y,W*z,H*z);
+  $('zoom').textContent=Math.round(z*d*100)+'%'
+}
+function zoom(next,u=c.clientWidth/2,v=c.clientHeight/2){
+  const k=Math.max(.005,Math.min(36,next));x=u-(u-x)*k/z;y=v-(v-y)*k/z;z=k;draw()
+}
+function change(i){
+  mode=i;
+  [...$('modes').children].forEach((btn,k)=>btn.setAttribute('aria-pressed',i===k));
+  const el=$('legend');el.replaceChildren();
+  if(i===2||i===5){
+    add(el,'span',i===2?'模型不透明度':'左侧原画');
+    const bar=add(el,'input','');bar.type='range';bar.id='knob';bar.setAttribute('aria-label',i===2?'模型不透明度':'分界线位置');
+    bar.value=(i===2?mix:cut)*100;
+    const out=add(el,'span',bar.value+'%');
+    bar.oninput=()=>{if(mode===2)mix=bar.value/100;else cut=bar.value/100;out.textContent=bar.value+'%';draw()};
+    if(i===5)add(el,'span','右侧模型')
+  }else if(i===3){
+    for(const [col,title] of [['#e44855','原画独有'],['#0081d3','模型独有'],['#394767','容差内']]){
+      const item=add(el,'span',''),dot=add(item,'i','');dot.className='dot';dot.style.background=col;item.append(title)
+    }
+    add(el,'span','容差 '+r.settings.edge_tolerance_px+' px')
+  }else if(i===4){
+    add(el,'span','ΔE76　0');
+    const ramp=add(el,'div','');ramp.id='ramp';ramp.style.background='linear-gradient(to right,'+data.heat.join(',')+')';
+    add(el,'span',r.settings.heat_max+'+　浅灰处未比较')
+  }else add(el,'span',i===0?r.reference:r.model);
+  draw()
+}
+function details(){
+  const [name,row]=entries[selected],a=row.reference_edges,b=row.model_edges,t=row.color,f=row.interior;
+  $('detail').textContent=name;const list=$('stats');list.replaceChildren();
+  function stat(k,v){add(list,'dt',k);add(list,'dd',v)}
+  stat('原画 / 模型边缘超差',pct(a.over_px,a.samples)+' / '+pct(b.over_px,b.samples));
+  stat('共同前景像素',t.pixels.toLocaleString());
+  stat('原画 / 模型独有像素',row.reference_only_px.toLocaleString()+' / '+row.model_only_px.toLocaleString());
+  stat('全部平均 ΔE76',fmt(t.mean_de,2));
+  stat('全部 ΔE > '+r.settings.color_tolerance,pct(t.over_px,t.pixels));
+  stat('内部采样像素',f.pixels.toLocaleString());
+  stat('内部平均 / P95',fmt(f.mean_de,2)+' / '+fmt(f.p95_de,2));
+  stat('内部 RGB 平均差',f.mean_rgb_delta?f.mean_rgb_delta.map(sign).join('  '):'—');
+  stat('内部 RGB 绝对差',f.mean_abs_rgb_delta?f.mean_abs_rgb_delta.map(v=>fmt(v)).join('  '):'—');
+  $('explain').textContent='差值为模型减原画。内部统计'+(r.settings.edge_margin_px?'避开两图边缘 '+r.settings.edge_margin_px+' px。':'包含边缘。')+'明暗、遮挡和位置变化也会产生色差。'
+}
+function lab(pixel){
+  const [R,G,B]=[...pixel].slice(0,3).map(n=>{const t=n/255;return t<=.04045?t/12.92:((t+.055)/1.055)**2.4});
+  const f=t=>t>(6/29)**3?Math.cbrt(t):t*841/108+4/29;
+  const a=f((.4124564*R+.3575761*G+.1804375*B)/.95047),b=f(.2126729*R+.7151522*G+.072175*B),d=f((.0193339*R+.119192*G+.9503041*B)/1.08883);
+  return [116*b-16,500*(a-b),200*(b-d)]
+}
+function read(u,v){
+  const i=Math.floor((u-x)/z),j=Math.floor((v-y)/z);
+  for(const name of ['coords','rgbA','rgbB','distance','status'])$(name).replaceChildren();
+  if(i<0||i>=W||j<0||j>=H)return;
+  $('coords').textContent='X '+i+'　Y '+j;
+  const [p,q,m]=sources.map(ctx=>ctx.getImageData(i,j,1,1).data);
+  if(selected&&(!zoneSource||zoneSource.getImageData(i,j,1,1).data[0]!==255))m[0]=0;
+  for(const [elem,title,pix] of [['rgbA','原画',p],['rgbB','模型',q]]){
+    const rgb=[...pix].slice(0,3).join(', '),sw=add($(elem),'i','');sw.className='swatch';sw.style.background='rgb('+rgb+')';$(elem).append(title+' '+rgb)
+  }
+  if(m[0]){const a=lab(p),b=lab(q);$('distance').textContent='ΔE76 '+fmt(Math.hypot(...a.map((v,k)=>v-b[k])),2)}
+  $('status').textContent=m[0]===255?'内部':m[0]?'边缘附近':'不计入颜色统计'
+}
+async function init(){
+  document.title=$('heading').textContent=r.title;
+  $('context').textContent=W+' × '+H+' px　/　'+(r.registration.mode==='identity'?'原位叠合':'锚点配准')+'　/　sRGB · D65';
+  $('files').textContent=r.reference+'  ↔  '+r.model;
+  $('tip').textContent=r.warnings.join(' ');
+  imgs=await Promise.all([...data.images,data.mask].map(async url=>{const im=new Image();im.src=url;await im.decode();return im}));
+  sources=[imgs[0],imgs[1],imgs[5]].map(im=>{const t=document.createElement('canvas');t.width=W;t.height=H;
+    const ctx=t.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);return ctx});
+  labels.forEach((label,i)=>{add($('modes'),'button',label).onclick=()=>change(i)});
+  entries.forEach(([name,row],i)=>{
+    const tr=add($('regions'),'tr','');tr.dataset.item=i;tr.tabIndex=0;tr.onclick=()=>focus(i);
+    tr.onkeydown=e=>{if(e.key==='Enter')focus(i)};
+    for(const v of [name,fmt(row.reference_edges.p95_px),fmt(row.model_edges.p95_px),fmt(row.interior.mean_de,2)])add(tr,'td',v)
+  });
+  $('native').onclick=()=>zoom(1/ratio());$('more').onclick=()=>zoom(z*1.4);$('less').onclick=()=>zoom(z/1.4);
+  $('fit').onclick=()=>focus(0);c.ondblclick=()=>focus(0);
+  c.onwheel=e=>{e.preventDefault();zoom(z*Math.exp(-e.deltaY*.0014),e.offsetX,e.offsetY);read(e.offsetX,e.offsetY)};
+  c.onpointerdown=e=>{drag=[e.offsetX-x,e.offsetY-y];c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(drag){x=e.offsetX-drag[0];y=e.offsetY-drag[1];draw()}read(e.offsetX,e.offsetY)};
+  c.onlostpointercapture=()=>drag=null;
+  window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();peek=true;draw()}});
+  window.addEventListener('keyup',e=>{if(e.code==='Space'){peek=false;draw()}});
+  window.addEventListener('blur',()=>{peek=false;draw()});
+  new ResizeObserver(size).observe(c);size();change(2)
+}
+init().catch(e=>{$('tip').textContent=String(e)});
+</script>
+</html>

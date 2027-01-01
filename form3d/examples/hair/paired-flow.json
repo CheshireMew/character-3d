@@ -1,0 +1,25 @@
+{
+  "sources": [
+    {
+      "kind": "hair_arch", "id": "arcA", "opposite": "arcB",
+      "origin_mm": [12,5,80], "height_mm": 170,
+      "arch": {"start":0.012, "root":0.06, "turn":0.43, "end":0.83, "span":0.30, "inset":0.075, "pitch":0.21, "sweep":0.1},
+      "stations": [
+        [0,4,3.2,2.2,0], [0.2,29,13,6,0], [0.5,46,23,9,5],
+        [0.78,40,15,5,9], [1,29,3,1.2,13]
+      ],
+      "steps":56, "columns":10
+    }
+  ],
+  "hair_review": {
+    "checks": [
+      {"name":"paired", "kind":"arch", "part":"arcA", "opposite":"arcB", "axis_x_mm":12,
+       "max_root_mm":3, "opening":[[0.1,6],[0.25,22]], "min_return_mm":23, "mirror_mm":0.5},
+      {"name":"broad", "kind":"exposure", "part":"arcA", "interval":[0.15,0.78], "min_visible":0.8,
+       "camera":{"view":"back", "center_mm":[12,15,5], "size":[256,256], "width_mm":175}},
+      {"name":"broadB", "kind":"exposure", "part":"arcB", "interval":[0.15,0.78], "min_visible":0.8,
+       "camera":{"view":"back", "center_mm":[12,15,5], "size":[256,256], "width_mm":175}}
+    ]
+  },
+  "preview":false, "repair":false, "delivery":{"atlas":false, "appearance":false}
+}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Form3D · 角色设计</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./designer.css" />
+    <link rel="stylesheet" href="./extensions.css" />
+    <link rel="stylesheet" href="./reference.css" />
+    <link rel="stylesheet" href="./strands.css" />
+    <link rel="stylesheet" href="./hair_axes.css" />
+    <link rel="stylesheet" href="./wardrobe.css" />
+    <script type="importmap">
+      { "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="32" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <path fill="#7858ed" d="m3 9 15-8 13 7-15 8z" />
+          <path fill="#5434b9" d="m3 9 13 7v16L3 25z" />
+          <path fill="#a592ff" d="m16 16 15-8v6l-15 8z" />
+          <path fill="#8669ed" d="m16 25 10-5v5l-10 7z" /></svg
+        >Form3D
+      </div>
+      <button id="project" class="plain">
+        <span id="name">未命名角色</span><span data-icon="down"></span>
+      </button>
+      <div class="spacer"></div>
+      <button id="looks" title="造型库" class="plain" data-icon="looks">造型库</button>
+      <button id="undo" title="撤销  Ctrl + Z" disabled data-icon="undo"></button>
+      <button id="redo" title="重做  Ctrl + Shift + Z" disabled data-icon="redo"></button>
+      <button id="freeze" title="保护指定部件" data-icon="lock"></button>
+      <button id="history" title="工程版本" data-icon="history"></button>
+      <i class="divide"></i>
+      <button id="compare" class="plain" title="按住查看初始造型，快捷键 B" data-icon="compare">
+        对比原型
+      </button>
+      <button id="save" class="border" data-icon="save">保存工程</button>
+      <button id="export" class="primary" data-icon="download">导出模型</button>
+    </header>
+    <main>
+      <nav aria-label="调整部位" id="nav"></nav>
+      <section id="stage" aria-label="模型视口">
+        <div id="canvas"></div>
+        <div id="handles"></div>
+        <div id="addonLayer" hidden></div>
+        <div id="imageLayer" hidden><img id="reference" alt="本地参考图" draggable="false" /></div>
+        <div class="stageTop">
+          <div class="dock" id="frames">
+            <button data-frame="face">头部</button><button data-frame="bust">半身</button
+            ><button data-frame="body">全身</button>
+          </div>
+          <div class="dock" id="modes">
+            <button data-mode="color" data-icon="color" title="原始材质" class="selected"></button>
+            <button data-mode="clay" data-icon="clay" title="白模"></button>
+            <button data-mode="wire" data-icon="wire" title="线框"></button>
+          </div>
+        </div>
+        <div class="stageTools">
+          <button id="points" data-icon="point" class="floating" title="在模型上拖动控制点">控制点</button>
+          <button id="loadRef" data-icon="photo" class="floating">参考图</button>
+        </div>
+        <div id="refTools" class="dock" hidden>
+          <button id="moveRef" data-icon="move" title="拖动参考图或用滚轮缩放"></button>
+          <label>透明度<input type="range" min="0" max="100" value="45" id="opacity" /></label>
+          <button id="fitRef" data-icon="fit" title="复位参考图"></button>
+          <button id="swapRef" data-icon="photo" title="更换图片"></button>
+          <button id="closeRef" data-icon="close" title="关闭参考图"></button>
+        </div>
+        <div class="zoom dock">
+          <button id="zoomIn" data-icon="plus" title="放大"></button>
+          <button id="fit" data-icon="fit" title="重置取景  F"></button>
+          <button id="zoomOut" data-icon="minus" title="缩小"></button>
+        </div>
+        <div class="stageBottom">
+          <div class="dock" id="poses">
+            <span data-icon="smile"></span
+            ><select id="expression" aria-label="表情预览"></select>
+          </div>
+          <div class="dock" id="views">
+            <button data-view="front" class="selected">正面</button><button data-view="three">斜侧</button>
+            <button data-view="side">侧面</button><button data-view="back">背面</button>
+          </div>
+          <span id="zoomLevel">100%</span>
+        </div>
+        <div id="original" hidden>初始造型</div>
+        <div id="loading"><b></b><span>正在载入模型</span></div>
+      </section>
+      <aside>
+        <div class="panelTitle">
+          <h1 id="group">造型</h1>
+          <button id="groupLock" data-icon="unlock" title="锁定这一组"></button>
+          <div class="spacer"></div>
+          <button id="groupReset" data-icon="reset" title="重置本组未锁定的参数">重置本组</button>
+        </div>
+        <div id="sliders"></div>
+        <div class="panelFooter">
+          <div><span id="pending">已同步</span><button id="cancel">放弃修改</button></div>
+          <button id="apply" class="primary" disabled data-icon="check">应用造型</button>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <button id="source" title="查看模型来源">
+        <span class="dot"></span><span id="sourceText">本地工程</span>
+      </button>
+      <i class="divide"></i><span id="revision">载入中</span>
+      <button hidden id="sync" data-icon="refresh">有新版本，重新载入</button>
+      <div class="spacer"></div>
+      <span class="tips">左键旋转　右键平移　滚轮缩放</span>
+      <i class="divide"></i><span id="stats"></span>
+    </footer>
+    <div id="toast" role="status" hidden></div>
+    <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+    <input id="presetFile" type="file" accept=".json" hidden />
+    <dialog id="menu">
+      <div class="dialogHeading">
+        <h2></h2>
+        <button id="close" data-icon="close" title="关闭"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

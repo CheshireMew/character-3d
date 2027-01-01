@@ -1,0 +1,10 @@
+[
+  {"op":"create","sources":[{"kind":"studio","character":"nyxie","version":"Fusion10-Lite-R1",
+    "meshes":["NX_Train","NX_Lining","NX_ShortSkirt","NX_Ruffles","NX_Details","NX_Coat","NX_Ruby","NX_Slit"]}]},
+  {"op":"static_review","rev":0,"focus":["NX_Lining","NX_ShortSkirt"],"hide":["NX_Train"],
+   "mode":"anime","views":["front","side","back"],"camera":{"size":[350,484],"center_mm":[0,50,571],"width_mm":888},
+   "out":"nyxie-layers.png"},
+  {"op":"static_review","rev":0,"focus":["NX_Ruby","NX_Slit"],"hide":["NX_Details"],
+   "mode":"anime","views":["front",60],"camera":{"size":[336,252],"center_mm":[0,-124,1314],"width_mm":228},
+   "out":"nyxie-brooch.png"}
+]

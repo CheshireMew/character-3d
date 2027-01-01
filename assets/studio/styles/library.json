@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "presets": [
+    {"id": "clear-illustration", "name": "清透插画", "engine": "blender", "profile": "clear-illustration.json"},
+    {"id": "anime-cel-common", "name": "通用插画", "engine": "blender"},
+    {"id": "native-original", "name": "原生材质", "engine": "native"},
+    {"id": "standard", "name": "原版", "engine": "nyxie"},
+    {"id": "anime-partial", "name": "二次元 · 部分开启", "engine": "nyxie"},
+    {"id": "anime-illustration", "name": "插画动态", "engine": "nyxie"},
+    {"id": "anime-cel-hair", "name": "插画动态 · 发束线稿", "engine": "nyxie"},
+    {"id": "anime-cel-fit", "name": "插画动态 · 发束线稿精修", "engine": "nyxie"},
+    {"id": "anime-portrait", "name": "二次元", "engine": "nyxie"},
+    {"id": "hand-drawn", "name": "手绘动画", "engine": "nyxie"},
+    {"id": "anime", "name": "Anime Style", "engine": "nyxie"},
+    {"id": "anime-white", "name": "Anime Style · 白边", "engine": "nyxie"}
+  ],
+  "adapters": [
+    {"character": "white-knight", "base": "clear-illustration", "profile": "white-knight.json"},
+    {"character": "nyxie", "version": "Fusion10-Gold10-HairFlow41-Fit03", "base": "clear-illustration", "profile": "nyxie-fit03.json"}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "frame": 1,
+  "height": 3584,
+  "samples": 40,
+  "rotate_lights": true,
+  "side": "right",
+  "exclude": [
+    "待机 · 无缝接影台*", "佩剑*", "剑身 · 金粉*", "剑技 · 琥珀*",
+    "剑技 · 余烬*", "接影地面*", "召剑 ·*"
+  ],
+  "pose": {
+    "rig": "Armature",
+    "action": "00 · 无剑 A 姿 | 复位",
+    "rotation_mode": "XYZ",
+    "detach": ["Armature", "Asuka_Knight", "面部表情", "手势", "后发 · 风力与方向", "后发 · 阵风相位"],
+    "reset": [
+      {"rig": "Armature", "bones": ["root"]},
+      {"rig": "Asuka_Knight", "bones": ["MK_*thumb_*", "MK_*index_*", "MK_*middle_*", "MK_*ring_*", "MK_*pinky_*"], "restore_copy_rotation": true}
+    ],
+    "properties": {
+      "手势": {"左握拳": 0.05, "右握拳": 0.05, "左展指": -0.08, "右展指": -0.08},
+      "面部表情": {"视线垂直": -0.13, "视线水平": 0, "双眼闭合": 0, "皱眉": 0, "微笑": 0, "张口": 0},
+      "后发 · 风力与方向": {"风力": 0, "跟随阵风": 0},
+      "后发 · 阵风相位": {"发根": 0, "发中": 0, "发梢": 0, "轻梢": 0}
+    }
+  }
+}

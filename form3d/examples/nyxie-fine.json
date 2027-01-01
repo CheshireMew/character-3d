@@ -1,0 +1,9 @@
+{
+  "base": "form3d/examples/nyxie-lines.json",
+  "source": "artifacts/.temp/form3d/nyxie-lines/Nyxie-Ink03-Lines.npz",
+  "groom": "artifacts/.temp/form3d/nyxie-lines/Nyxie-Ink03.npz",
+  "densify": {"fringe": 0.72, "front": 0.64, "side": 0.5, "back": 0.47, "nape": 0.4},
+  "part": 5,
+  "part_pairs": [["wisp.108","arc.109",24],["lower.130","heart.128",22]],
+  "crown_mm": 96
+}

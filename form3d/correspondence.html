@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜希 · 五视图发束对应</title>
+<style>
+:root{--ink:#24253a;--sub:#665e75;--line:#e4e2ec;--bg:#f5f5f9;--purple:#573878}
+*{box-sizing:border-box}body{margin:auto;padding:20px clamp(12px,2.4vw,56px);background:var(--bg);color:var(--ink);font:15px/1.5 "Microsoft YaHei UI",system-ui,sans-serif;max-width:2280px}
+header,.bar,.controls,nav,label,figcaption,footer,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,figcaption,footer{justify-content:space-between}header{margin-bottom:18px}h1{font-size:clamp(19px,2vw,29px);margin:0;letter-spacing:.04em}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 12px;background:white;cursor:pointer}
+button:hover,tbody tr:hover{background:#f1edf8}button.on{color:white;background:#423160;border-color:#423160}
+input[type=checkbox]{accent-color:#613c86;margin:0}input[type=search]{cursor:text;width:clamp(170px,25vw,320px)}
+a,.jump{color:#5b3684;text-decoration:none}.jump{padding:1px 6px;margin:2px 0;border-radius:5px}
+nav{gap:4px}.bar{margin:0 0 14px}.controls{font-size:14px;gap:13px}label{cursor:pointer;gap:6px}a:hover{text-decoration:underline}
+#legend{color:var(--sub);display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-left:auto}
+main{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+figure,.box,dialog{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;margin:0}figcaption{padding:10px 14px;font-size:14px;color:var(--sub)}figcaption strong{font-size:16px;color:var(--ink)}
+svg{display:block;width:100%;height:auto;user-select:none}figure{cursor:zoom-in}figure:hover{border-color:#b6a1cc}
+#details{color:#51485f;margin:14px 0;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#details b{font-size:16px;color:var(--ink)}#details:empty{display:none}
+.tools{padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.box{margin-top:14px}#total{margin-left:auto;color:var(--sub)}.scroll{overflow:auto;max-height:40vh}
+table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-size:13px;color:var(--sub);font-weight:500;background:#f9f8fb;position:sticky;top:0;z-index:1}
+th,td{border-bottom:1px solid #eeedf3;padding:9px 11px}td:first-child,th:first-child{text-align:left;padding-left:19px}
+td{font-size:14px}td strong{font-size:15px}td small{color:var(--sub)}td.blank{color:#c1bdcc}td.sel{background:#ece4f6}
+tbody tr{cursor:pointer}tr.active{background:#f2ecfa}
+.circle{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+footer{margin-top:15px;color:var(--sub);font-size:13px}footer a{margin-right:12px}
+dialog{margin:auto;padding:13px 18px;max-width:min(94vw,96vh);max-height:97vh;color:var(--ink)}
+dialog::backdrop{background:#211b35a8}dialog svg{width:min(84vw,78vh)}
+dialog header{margin-bottom:4px}
+@media(max-width:990px){main{grid-template-columns:repeat(5,minmax(178px,1fr));overflow-x:auto}#legend{margin-left:0}figcaption{padding:8px}button{padding:6px 9px}.tools{padding:9px}}
+</style>
+<header><h1>夜希 · 五视图发束对应</h1><nav>
+<button data-mode="overview">代表发束</button><button data-mode="gaps">全部断口</button><button data-mode="all">全部走向</button>
+</nav></header>
+<div class="bar"><div class="controls">
+<label><input id="gaps" type="checkbox" checked>补中间断口</label>
+<label><input id="ends" type="checkbox" checked>推算发根与发梢</label>
+<label><input id="art" type="checkbox" checked>原稿轮廓</label>
+</div><div id="legend"></div></div>
+<main></main><div id="details"></div>
+<div class="box">
+<div class="tools">
+<input type="search" id="search" placeholder="查找 F29、B07、月饰…" aria-label="查找发束">
+<select id="grade" aria-label="配对情况"><option value="">全部配对情况</option></select>
+<select id="zone" aria-label="部位"><option value="">全部部位</option></select>
+<label><input type="checkbox" id="breaks">仅含断口</label>
+<label><input type="checkbox" id="review">断口方向存疑</label>
+<span id="total"></span></div>
+<div class="scroll"><table>
+<thead><tr><th>点选任意一行</th><th>配对判断</th><th>正面</th><th>斜前</th><th>侧面</th><th>斜后</th><th>背面</th><th>断口</th></tr></thead>
+<tbody></tbody></table></div></div>
+<footer><span>点图放大。空格表示该视角未配对。同一色块内可有多条走向，配对强弱仅反映二维线索。</span>
+<span><a href="correspondence.svg">对应图</a><a href="completion.svg">补全对比</a><a href="Nyxie-Links.json" download>曲线数据</a></span></footer>
+<dialog><header><strong></strong><button id="toggle">仅看原线</button><button id="close">关闭</button></header><div id="big"></div></dialog>
+<script type="application/json" id="payload">{{payload}}</script>
+<script>
+const $ = s=>document.querySelector(s);
+const {data,bases,names,zones,grades,focus,palette,examples}=JSON.parse($("#payload").textContent);
+const {tracks,observations:obs,size}=data;
+const views=[..."FQSHB"], groups=Object.fromEntries(tracks.map(t=>[t.id,t]));
+const grid=$("main"), body=$("tbody"), dialog=$("dialog");
+const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const hasGap=t=>t.members.some(k=>obs[k].pieces.some(p=>p.kind==="gap"));
+const uncertain=t=>t.members.some(k=>obs[k].pieces.some(p=>p.kind==="gap"&&p.review));
+const idFor=(t,v)=>t.members.find(k=>obs[k].view===v);
+const order=[...new Set([...focus,...examples.map(k=>obs[k].track),...tracks.map(t=>t.id)])].map(id=>groups[id]);
+const dot=c=>'<i class="circle" style="background:'+c+'"></i>';
+const jump=k=>'<button class="jump" data-key="'+esc(k)+'">'+esc(k)+'</button>';
+let mode="overview", selected=null, enlarged, before=false;
+function visible(t) {
+ if(mode==="one")return selected===t.id;
+ if(mode==="overview")return focus.includes(t.id);
+ return mode==="all" || hasGap(t);
+}
+function paths(key,t,original) {
+ const fixed=mode==="overview"?palette[focus.indexOf(t.id)]:null;
+ const w=(mode==="all"?3.5:mode==="gaps"?6:13.5);
+ return obs[key].pieces.map(p=>{
+   const mid=p.kind==="gap", ext=p.kind==="root"||p.kind==="tip";
+   if ((original&&p.kind!=="visible") || (mid&&!$("#gaps").checked) || (ext&&!$("#ends").checked))return "";
+   const color=fixed||(mid?"#ed4518":ext?"#8546bd":"#046c75");
+   const dash=ext||(fixed&&mid)?' stroke-dasharray="'+(w*1.48)+' '+(w*1.64)+'"':"";
+   return '<path d="'+p.d+'" stroke="'+color+'" opacity="'+((mode==="all"&&ext) ? .43 : 1)+'" stroke-width="'+(mid&&!fixed?w*1.25:w)+'"'+dash+'/>';
+ }).join("");
+}
+function draw(v,original=false) {
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+size.join(" ")+'">';
+ if($("#art").checked)svg+='<g opacity=".4">'+bases[v]+'</g>';
+ svg+='<g fill="none" stroke-linecap="round" stroke-linejoin="round">';
+ for(const t of tracks)if(visible(t)){const k=idFor(t,v);if(k)svg+=paths(k,t,original)}
+ return svg+'</g></svg>';
+}
+function summary() {
+ if(mode==="overview")return "下表前几行与上图同色。可单独查看 "+examples.map(jump).join(" ");
+ if(mode==="all")return "五个视角的所有走向。虚线较密时，可关闭发根与发梢推算。";
+ if(mode==="gaps")return "只显示有中间断口的走向。点击下表某一行可查看它在其他视角的对应。";
+ const t=groups[selected];
+ const content=['<b>'+esc(t.id)+' · '+grades[t.grade]+'</b>'];
+ for (const k of t.members) {
+  const a=obs[k], lines=[];
+  for(const p of a.pieces)if(p.kind!=="visible"){
+   const kind=({root:"发根",gap:"断口",tip:"发梢"})[p.kind];
+   lines.push(kind+(p.ref?"参考 "+jump(p.ref):p.kind==="gap"?"按切线连接":"按本图推算")+(p.review&&p.kind==="gap"?"（方向存疑）":""));
+  }
+  if(a.same_cell.length)lines.push("同色块 "+a.same_cell.map(jump).join(" "));
+  const alts=Object.values(a.alternatives).flat();
+  if(alts.length)lines.push("其他候选 "+alts.map(jump).join(" "));
+  content.push("<span><b>"+esc(k)+"</b> "+esc(a.name)+"　"+lines.join(" · ")+"</span>");
+ }
+ return content.join(" ");
+}
+function render() {
+ for(const b of document.querySelectorAll("button[data-mode]"))b.classList.toggle("on",b.dataset.mode===mode);
+ $("#legend").innerHTML=mode==="overview"?"同色为同束候选　实线可见 · 虚线推算":'<span>'+dot("#046c75")+'原可见段</span><span>'+dot("#ed4518")+'断口补线</span><span>'+dot("#8546bd")+'发根和发梢假设</span>';
+ grid.innerHTML=views.map(v=>{
+  const k=mode==="one"?idFor(groups[selected],v):null;
+  return '<figure data-v="'+v+'"><figcaption><strong>'+esc(names[v])+'</strong><span>'+(k?esc(k):mode==="one"?"未配对":"↗")+'</span></figcaption>'+draw(v)+'</figure>';
+ }).join("");
+ $("#details").innerHTML=summary();
+ table();
+}
+function table(){
+ const query=$("#search").value.trim().toLowerCase(),grade=$("#grade").value,zone=$("#zone").value;
+ const rows=order.filter(t=>(!grade||t.grade===grade)&&(!zone||t.zone===zone)&&(!$("#breaks").checked||hasGap(t))&&(!$("#review").checked||uncertain(t))&&
+   (!query||[t.id,...t.members,...t.members.map(k=>obs[k].name)].join(" ").toLowerCase().includes(query)));
+ $("#total").textContent=rows.length+" / "+tracks.length+" 组";
+ body.innerHTML=rows.map(t=>{
+  const color=palette[focus.indexOf(t.id)]||"#d7d4e1";
+  return '<tr data-row="'+t.id+'" class="'+(t.id===selected?'active':'')+'"><td>'+dot(color)+esc(obs[t.members[0]].name)+'　<small>'+t.id+'</small></td><td>'+grades[t.grade]+'</td>'+
+    views.map(v=>{const k=idFor(t,v);return k?'<td title="'+esc(obs[k].name)+'"><strong>'+esc(k)+'</strong></td>':'<td class="blank">—</td>'}).join("")+
+    '<td>'+(uncertain(t)?"存疑":hasGap(t)?"有":"")+"</td></tr>";
+ }).join("");
+}
+function show(id){
+ if(!groups[id])return;
+ mode="one";selected=id;
+ if(location.hash!=="#"+id)location.hash=id;else render();
+}
+for(const [query,options] of [["#grade",grades],["#zone",zones]])for(const [key,value] of Object.entries(options))$(query).add(new Option(value,key));
+for(const el of document.querySelectorAll(".tools input,.tools select"))el.oninput=table;
+$("#search").onkeydown=e=>{if(e.key==="Enter"&&body.rows.length)show(body.rows[0].dataset.row)};
+body.onclick=e=>{const row=e.target.closest("tr");if(row)show(row.dataset.row)};
+$("#details").onclick=e=>{if(e.target.dataset.key)show(obs[e.target.dataset.key].track)};
+for(const ctrl of document.querySelectorAll(".controls input"))ctrl.onchange=render;
+for(const b of document.querySelectorAll("button[data-mode]"))b.onclick=()=>{
+ selected=null;mode=b.dataset.mode;
+ $("#breaks").checked=mode==="gaps";$("#review").checked=false;
+ for(const q of ["#search","#grade","#zone"])$(q).value="";
+ if(location.hash!=="#"+mode)location.hash=mode;else render();
+};
+function large(){
+ $("#big").innerHTML=draw(enlarged,before);
+ $("dialog strong").textContent=names[enlarged]+(mode==="one"?" · "+(idFor(groups[selected],enlarged)||"未配对"):"");
+ $("#toggle").textContent=before?"显示推算":"仅看原线";
+}
+grid.onclick=e=>{const fig=e.target.closest("figure");if(fig){enlarged=fig.dataset.v;before=false;large();dialog.showModal()}};
+$("#toggle").onclick=()=>{before=!before;large()};
+$("#close").onclick=()=>dialog.close();
+function syncHash(){
+ const hash=location.hash.slice(1);
+ if(Object.hasOwn(groups,hash)||Object.hasOwn(obs,hash)){
+   selected=Object.hasOwn(groups,hash)?hash:obs[hash].track;mode="one";
+ }else{
+   mode=["all","gaps"].includes(hash)?hash:"overview";selected=null;
+   $("#breaks").checked=mode==="gaps";
+ }
+ render();
+}
+window.onhashchange=syncHash;
+syncHash();
+</script>
+</html>

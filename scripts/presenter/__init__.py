@@ -3,6 +3,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import struct
 import sys
 import time
@@ -14,8 +15,14 @@ HERE = Path(__file__).resolve().parent
 
 def arguments(parser):
     parser.add_argument("--take", type=leaf, required=True, help="项目内镜头名。变更内容用新名")
-    parser.add_argument("--profile", help="assets/presenter 中的预设名或自定义 JSON 文件")
+    parser.add_argument("--profile", help="夜希项目默认跟随正式演播室，也可指定预设名或自定义 JSON 文件")
     parser.add_argument("--engine", choices=["webgl", "eevee", "cycles"], help="按已配置的角色预设选择渲染方式")
+    parser.add_argument("--version", help="固定正式演播室的播放版，省略时跟随当前启用版")
+    parser.add_argument("--style", choices=["standard", "anime-portrait", "anime-partial", "anime-illustration",
+                                            "anime-cel-hair", "anime-cel-fit", "hand-drawn", "anime", "anime-white"],
+                        help="夜希正式演播室人物风格，默认跟随所选演播室版本")
+    parser.add_argument("--white-border", action="store_true", default=None, help="在当前风格上叠加人物白边")
+    parser.add_argument("--without-fit", help="关闭精修分项，逗号分隔 seams,glint,cloth,finish,follow")
     parser.add_argument("--blend", help="替代预设的 Blender 工程，不能和实时 GLB 混用")
     parser.add_argument("--fps", type=int, help="每秒人物姿势数")
     parser.add_argument("--size", nargs=2, metavar=("WIDTH", "HEIGHT"), type=int)
@@ -65,37 +72,110 @@ def select(poses, duration, fps, windows):
     return selected, spans
 
 
+def stage_modules(studio, role):
+    """Follow the stage's local module URLs, including its physics worker."""
+    pending = [studio / "presenter.mjs"]
+    seen = set()
+    while pending:
+        path = pending.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        source = path.read_text(encoding="utf-8")
+        for url in re.findall(r"""["']([./][\w./-]+\.mjs)["']""", source):
+            dep = (studio / url[1:] if url.startswith("/") else path.parent / url).resolve()
+            if dep == role / "fusion02-fit.mjs":
+                dep = ROOT / "assets/presenter/fusion02-fit.mjs"
+            pending.append(dep)
+    return seen
+
+
+def active_studio(character, spec, files, version=None):
+    """Resolve once so the studio and the take manifest use the same playback asset."""
+    if not (ROOT / "form3d/studio/registry.py").is_file():
+        raise FileNotFoundError("本机缺少 Form3D 正式演播室，无法读取启用的夜希版本")
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from form3d.studio import registry
+    from form3d.studio.clearance import require_motion
+
+    item = registry.selection(character, version)
+    if item["adapter"] != "nyxie":
+        raise ValueError("此出镜预设需要夜希的表演配置")
+    require_motion(item)
+    studio = registry.CODE
+    role = studio / "roles" / item["adapter"]
+    files.extend(stage_modules(studio, role))
+    files.append(role / "profile.json")
+    files.extend(p for p in (role / "nyxieSeams18.wasm", role / "nyxieEyeContact.wasm") if p.is_file())
+    path = Path(item["files"]["runtime"]["path"])
+    fair = path.with_suffix(".fair.bin")
+    if item["version"] == "Fusion02" and fair.is_file():
+        files.append(fair)
+    spec.update(selection=item)
+    return studio, path
+
+
 def build(folder, args, cfg):
-    if not args.profile:
-        raise ValueError("首次生成需要指定 --profile")
+    preset = args.profile
+    if not preset:
+        if folder.name.casefold() not in {"midnight-cat", "nyxie"}:
+            raise ValueError("请指定该项目的 --profile，使用夜希正式演播室可指定 --profile nyxie")
+        preset = "nyxie"
+    if preset == "nyxie":
+        if args.engine in {"cycles", "eevee"} and not args.blend:
+            raise ValueError("夜希默认使用正式演播室，使用 Blender 请用 --blend 指定工程")
+        # Keep the original file name for existing commands and explicit Blender takes.
+        preset = "nyxie-fusion02"
     if bool(args.cues) != bool(args.voice):
         raise ValueError("--voice 需要配套 --cues，已提供逐帧动作时不再分析语音")
-    profile = load(Path(args.profile) if args.profile.endswith(".json")
-                   else ROOT / "assets/presenter" / (leaf(args.profile) + ".json"))
+    profile = load(Path(preset) if preset.endswith(".json")
+                   else ROOT / "assets/presenter" / (leaf(preset) + ".json"))
     fps, size = args.fps or profile["fps"], args.size or profile["size"]
     if (type(fps) is not int or not 1 <= fps <= 120 or args.fps == 0 or len(size) != 2
             or any(type(v) is not int or not 16 <= v <= 8192 for v in size)):
         raise ValueError("无效的出镜帧率或画面尺寸")
     engine = args.engine or ("webgl" if profile.get("webgl") and not args.blend else "cycles")
+    version = getattr(args, "version", None)
+    border, skip = getattr(args, "white_border", None), getattr(args, "without_fit", None)
+    if (args.style is not None or version is not None or border or skip is not None) and (
+            engine != "webgl" or not profile.get("webgl", {}).get("form3d")):
+        raise ValueError("播放版、风格、人物白边和精修分项仅适用于正式演播室的 WebGL 镜头")
+    if version is not None and not version.strip():
+        raise ValueError("请指定已登记的播放版本名")
+    if args.style is not None:
+        profile["webgl"]["style"] = args.style
     spec = dict(version=1, profile=profile, engine=engine, fps=fps, size=size)
     if engine == "webgl":
         if args.samples is not None or args.blend or not profile.get("webgl"):
             raise ValueError("WebGL 需对应的演播室和模型，不能使用 Blender 参数")
         web = profile["webgl"]
-        studio = (folder / web["studio"]).resolve(strict=True)
         if type(web["scale"]) is not int or not 1 <= web["scale"] <= 4:
             raise ValueError("WebGL 采样倍率应为 1 至 4")
-        path = input_file(studio, web["model"])
-        support = (folder / web["support"]).resolve(strict=True)
-        files = [HERE / "webgl.mjs", HERE / "stage.mjs", studio / "engine.html",
-                 studio / "expressions.json", studio / "gestures11.json"]
-        for base in {studio, support}:
-            for pattern in ("*.mjs", "*.bin", "*.png"):
-                files.extend(base.glob(pattern))
-        if web.get("fit"):
-            fit = input_file(ROOT / "assets/presenter", leaf(web["fit"]))
-            spec.update(fit=str(fit))
-            files.append(fit)
+        files = [HERE / "webgl.mjs", HERE / "stage.mjs"]
+        if web.get("form3d"):
+            studio, path = active_studio(web["form3d"], spec, files, version)
+            web.setdefault("style", spec["selection"].get("defaultStyle", "standard"))
+            if border or web["style"] == "anime-white":
+                web["whiteBorder"] = True
+            if skip is not None:
+                from form3d.studio.turn import omitted
+                web["withoutFit"] = omitted(web["style"], skip)
+            # Only record controls used by the studio, not the historical Blender scene.
+            spec["profile"] = {k: profile[k] for k in ("name", "camera", "motion", "face", "webgl")}
+        else:
+            studio = (folder / web["studio"]).resolve(strict=True)
+            path = input_file(studio, web["model"])
+            support = (folder / web["support"]).resolve(strict=True)
+            files.extend([studio / "expressions.json", studio / "gestures11.json"])
+            for base in {studio, support}:
+                for pattern in ("*.mjs", "*.bin", "*.png"):
+                    files.extend(base.glob(pattern))
+            if web.get("fit"):
+                fit = input_file(ROOT / "assets/presenter", leaf(web["fit"]))
+                spec.update(fit=str(fit))
+                files.append(fit)
+        files.append(studio / "engine.html")
         spec.update(studio=str(studio), dependencies=[stamp(p) for p in sorted(files)])
     else:
         path = input_file(folder, args.blend or profile["blend"])
@@ -160,8 +240,8 @@ def render(folder, args, cli):
     manifest = dest / "take.json"
     cfg = cli.settings()
     if args.reuse:
-        if any(getattr(args, name) is not None for name in
-               ("profile", "engine", "blend", "fps", "size", "samples", "window", "cues")):
+        if any(getattr(args, name, None) is not None for name in
+               ("profile", "engine", "version", "style", "white_border", "without_fit", "blend", "fps", "size", "samples", "window", "cues")):
             raise ValueError("--reuse 直接沿用原始配置，只能额外选择 --frames")
         spec = load(manifest)
         if "spans" not in spec and spec.get("version") == 1:
@@ -185,6 +265,11 @@ def render(folder, args, cli):
     if missing:
         if args.reuse:
             raise FileNotFoundError(f"原镜头缺 {len(missing)} 帧，首个缺帧 {missing[0]}")
+        env = None
+        if "selection" in spec:
+            from form3d.studio import environment
+            env = environment(spec["selection"])
+            cfg["headless"] = env.get("FORM3D_WEBGL") or env.get("NYXIE_WEBGL") or cfg.get("headless")
         if spec["engine"] == "webgl":
             cfg["headless"] = (cfg.get("headless") or os.environ.get("NYXIE_WEBGL")
                                or os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"))
@@ -206,12 +291,21 @@ def render(folder, args, cli):
             with manifest.open("x", encoding="utf8") as stream:
                 json.dump(spec, stream, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
         started = time.perf_counter()
-        log = cli.execute([*cmd, json.dumps(intervals(missing), separators=(",", ":"))], dest)
+        log = cli.execute([*cmd, json.dumps(intervals(missing), separators=(",", ":"))], dest, env=env)
         results = [json.loads(line[10:]) for line in log.splitlines() if line.startswith("PRESENTER ")]
         if len(results) != 1 or not all(present(Path(pattern % i), spec["size"]) for i in missing):
             raise RuntimeError("出镜引擎缺帧或没有返回结果 " + log[-1200:])
         timing = dict(results[0], elapsed=time.perf_counter()-started)
-    return dict(scene=spec["scene"], engine=spec["engine"], manifest=str(manifest), pattern=pattern,
-                fps=spec["fps"], frames=count, start=spec["start"], duration=spec["duration"],
-                spans=spec["spans"], indices=indices, rendered=len(missing),
-                reused=len(indices)-len(missing), timing=timing)
+    result = dict(scene=spec["scene"], engine=spec["engine"], manifest=str(manifest), pattern=pattern,
+                  fps=spec["fps"], frames=count, start=spec["start"], duration=spec["duration"],
+                  spans=spec["spans"], indices=indices, rendered=len(missing),
+                  reused=len(indices)-len(missing), timing=timing)
+    if "selection" in spec:
+        item = spec["selection"]
+        result["studio"] = dict(character=item["character"], version=item["version"],
+                                style=spec["profile"]["webgl"].get("style", "standard"),
+                                whiteBorder=spec["profile"]["webgl"].get("whiteBorder", False),
+                                withoutFit=spec["profile"]["webgl"].get("withoutFit", []),
+                                followActive=not args.reuse and item.get("followActive", False),
+                                master=item["files"]["master"]["path"])
+    return result

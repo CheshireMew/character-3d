@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form3D · 发束检查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#232739;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;background:#f6f7fa;--teal:#037975;--violet:#8863c4;--line:#dedfe8;--hint:#646d82}button,input,select,textarea{font:inherit;color:inherit}button,select{background:white;border:1px solid var(--line);border-radius:8px;min-height:34px;cursor:pointer;padding:5px 11px}button:hover{border-color:#9da4b7;background:#f5f6fa}button:disabled{opacity:.44;cursor:default}button.on{background:#e0f4f0;border-color:#c8e4df;color:#076965;font-weight:600}button:focus-visible{outline:2px solid var(--teal)}button.primary{background:#137972;color:white;border-color:transparent;padding-inline:18px}button.primary:hover{background:#0c625e}header,nav,.row,.switch,.flex{display:flex;align-items:center;gap:8px}header{height:64px;background:white;border-bottom:1px solid var(--line);padding:0 24px;gap:12px}header b{font:700 21px/1 Segoe UI,sans-serif;letter-spacing:-.9px}header svg{color:var(--teal)}#project{padding-left:16px;border-left:1px solid var(--line);font-size:15px;font-weight:600}small,#message,.hint{color:var(--hint);font-size:12px}.space{flex:1}#message{color:#1c6f6b;font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:calc(100dvh - 64px)}
+#stage{min-width:0;position:relative;display:flex;flex-direction:column;background:radial-gradient(ellipse at center,#fff 10%,#f0f2f7);overflow:hidden}
+#stage nav{padding:14px 16px 3px;justify-content:space-between;flex-wrap:wrap;z-index:1}
+.switch{background:#fff;border:1px solid var(--line);border-radius:10px;gap:2px;padding:3px;box-shadow:0 2px 4px #24264f06}
+.switch button{min-height:30px;border:0;font-size:13px;padding:5px 12px;background:transparent}
+.switch button.on{background:#242d43;color:white;font-weight:500}
+.switch button:hover:not(.on){background:#f1f4f8}
+#viewport{position:relative;flex:1;min-height:0}#main,#pins{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}#main{cursor:grab}#pins{pointer-events:none}
+#main:active{cursor:grabbing}.badge{position:absolute;left:19px;top:12px;color:#525c71;pointer-events:none;font-size:12px;line-height:1.85;font-variant-numeric:tabular-nums}
+#subtitle{display:block}#viewport .bottom{position:absolute;bottom:10px;left:16px;right:16px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.bottom span{background:#ffffffe0;padding:5px 9px;border-radius:7px;color:#545f74;font-size:12px}.bottom button{pointer-events:auto}#below{display:flex;border-top:1px solid var(--line);background:white;height:clamp(107px,18vh,164px)}
+#below button{position:relative;display:flex;align-items:center;justify-content:center;border:none;border-radius:0;border-right:1px solid #ebedf2;flex:1;min-width:0;padding:3px}#below canvas{height:100%;max-width:100%;object-fit:contain}#below span{position:absolute;top:8px;left:13px;font-size:12px;color:#61697b}
+aside{background:white;border-left:1px solid var(--line);overflow-y:auto;padding:18px 19px;min-width:0}
+h2{font-size:15px;margin:0 0 12px}h3{font-size:13px;margin:16px 0 8px}hr{border:none;border-top:1px solid #eaebf1;margin:17px 0}
+.row{gap:6px;flex-wrap:wrap}.slot{display:flex;width:100%;gap:10px;align-items:center;cursor:pointer;padding:8px;border-radius:9px;border:1px solid #ebeef3;margin:6px 0;background:#fff;text-align:left}
+.slot strong{font-family:Consolas,monospace;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot i{font:700 13px/25px Segoe UI;text-align:center;display:inline-block;border-radius:7px;width:25px;color:white;background:#09847f}
+#slotB i{background:var(--violet)}.slot.on{border-color:#3d9a95;background:#f5fbfa;color:inherit}#slotB.on{border-color:#ac93d6;background:#faf9ff}#search{flex:1;min-width:0;width:100%;height:31px;border-radius:7px;border:1px solid var(--line);padding:0 9px}
+#list{max-height:178px;overflow-y:auto;margin-block:4px}#list button{padding:4px 8px;width:100%;border:0;min-height:28px;text-align:left}#list button span{float:right}
+aside .switch{box-shadow:none;background:#f3f5f8;border:0;margin:14px 0}aside .switch button{flex:1}aside .switch button.on{background:white;color:#18716b;box-shadow:0 1px 4px #14254022;font-weight:600}
+input{accent-color:var(--teal)}#selectMode{font-size:12px;color:#656f84}select,textarea{width:100%;background:#fafbfd;border:1px solid var(--line);padding:8px;border-radius:7px}textarea{resize:vertical;display:block;margin-top:10px;height:72px}
+input[type=range]{width:100%;margin:6px 0 12px}output{margin-left:auto;color:#08746f;font-variant-numeric:tabular-nums;font-weight:600}.flex{font-size:13px}
+#cutPlot{display:block;width:100%;height:auto;background:#f6f7fb;border-radius:9px;margin:5px 0 10px}#numbers{margin:6px 0;font-size:13px}#numbers strong{font-size:17px;color:#24334d}
+#load{position:absolute;inset:0;display:grid;place-items:center;z-index:4;color:#38536d;background:#f6f7fb}
+#compare{position:absolute;inset:0;display:flex;flex-direction:column;background:#f6f7fa;z-index:2;padding:12px 14px}
+#board{display:grid;flex:1;min-height:0;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);margin:12px 0}
+.tile{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:8px;overflow:hidden;text-align:center}
+.tile span{padding:6px;background:#ebeef4;font-size:12px}.tile.model span{background:#dbf2ed;color:#116759}
+.tile canvas{object-fit:contain;width:100%;height:100%;min-height:0}
+#alias{display:block;margin:8px 0;overflow-wrap:anywhere}
+#legend{display:flex;gap:14px;padding:5px 0;font-size:12px;color:#50576a}#legend i{display:inline-block;width:9px;height:9px;background:#e04357;border-radius:50%;margin-right:5px}#legend i:last-of-type{background:#27304a}
+#near{font-size:12px;margin:2px 0 6px;color:#496178}#near button{padding:3px 6px;min-height:22px}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#263146;color:#fff;border-radius:12px;z-index:20;max-width:90%;padding:10px 20px}
+[hidden]{display:none!important}
+@media(max-width:1040px){main{grid-template-columns:minmax(0,1fr) 293px}#stage nav{padding:8px;gap:4px}.switch button{padding-inline:8px}aside{padding:14px}#below span{top:5px;left:6px}#message{display:none}}
+@media(max-width:760px){header{height:55px;padding:0 9px;gap:6px}header svg,header b,#rev{display:none}header button,button.primary{padding:5px 9px}#project{padding:0;border:none;font-size:13px}main{display:block;height:auto}#stage{height:66dvh;min-height:440px}aside{border-top:1px solid var(--line);border-left:none}#below{height:85px}.bottom span{font-size:11px}#below span{font-size:10px}#compare{padding:8px}.tile span{font-size:11px;padding:3px}.badge{left:10px;top:5px}#refState{font-size:11px}}
+</style></head><body>
+<header>
+<svg width="27" height="30" viewBox="0 0 30 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M15 2 28 9 15 16 2 9Z M2 15l13 7 13-7M2 21l13 7 13-7"/></svg>
+<b>Form3D</b><span id="project"></span><small id="rev"></small><div class="space"></div>
+<span id="message"></span><button id="open">载入意见</button><input id="input" type="file" accept=".json" hidden><button id="save" class="primary">保存意见</button>
+</header>
+<main><section id="stage">
+<nav><div class="switch" id="scope"><button data-id="all" class="on">整头</button><button data-id="pair">看邻束</button><button data-id="single">只看本束</button></div>
+<div class="row"><button id="wire">布线</button><button id="leak">查露缝</button><button id="clip">发饰</button><button id="grid">三视对照</button></div></nav>
+<div id="viewport"><canvas id="main"></canvas><canvas id="pins"></canvas>
+<div class="badge"><span id="angle"></span><span id="subtitle"></span></div>
+<div class="bottom"><span id="hint">拖动旋转 · 滚轮缩放 · 右键平移 · 单击选点</span><div class="space"></div><button id="fit">看近处</button><button id="reset">复位</button></div>
+</div>
+<div id="below"></div>
+<div id="compare" hidden><div class="row"><b>三视对照</b><div class="space"></div><button id="download">保存对照图</button><button id="close">返回旋转</button></div><div id="board"></div><small id="refState"></small></div>
+<div id="load">正在读取网格…</div>
+</section>
+<aside>
+<div class="row"><b>定位发束</b><div class="space"></div><small id="count"></small></div>
+<button id="slotA" class="slot on"><i>A</i><strong id="aName"></strong><div class="space"></div><small id="aPos"></small></button>
+<button id="slotB" class="slot"><i>B</i><strong id="bName"></strong><div class="space"></div><small id="bPos"></small></button>
+<div class="row"><input id="search" autocomplete="off" placeholder="查找编号或发束" aria-label="查找发束"><button id="family">同组</button></div><div id="list" hidden></div>
+<small id="alias"></small>
+<div id="spot" class="row" hidden><button id="returnSpot">回到露肤点</button><button id="clearSpot">清除黄圈</button><div id="near" class="row"></div></div><div id="selectMode">点 A 或 B 再点模型，按住 Shift 可直接选邻束。</div>
+<div class="switch" id="tabs"><button data-id="note" class="on">标记关系</button><button data-id="edit">试调弧度</button><button data-id="slice">看截面</button></div>
+<div id="note">
+<select id="intent" aria-label="相邻关系"></select>
+<textarea id="memo" aria-label="补充意见" placeholder="例如，保持眼尾露出的范围，月牙的位置不动。"></textarea>
+<small id="help"></small>
+</div>
+<div id="edit" hidden>
+<div id="disabled" class="hint"></div>
+<div id="tools"><div class="row"><button id="drag">拖动选点</button><button id="undo">撤销</button><button id="clear">还原</button></div>
+<label class="flex" style="margin:11px 0"><input type="checkbox" id="front"> 保持正面轮廓</label>
+<div id="sliders"></div>
+<small id="editHint"></small></div>
+</div>
+<div id="slice" hidden>
+<label class="flex">水平切面<output id="levelText"></output></label><input id="level" type="range" step=".1" aria-label="切面高度">
+<canvas width="578" height="348" id="cutPlot"></canvas><div id="numbers"></div><small>从头顶向下看，图下方为前。灰线是同层其他可见网格的截面。橙线量 A、B 边界间距，露肤请另查整头。</small></div>
+<hr>
+<div class="row"><b>显示</b><div class="space"></div><button id="tone">去标色</button><button id="undoView">对比原形</button></div>
+<div id="legend" hidden><span><i></i>可见头部</span><span><i></i>头发</span></div>
+<div id="status" class="hint" style="margin-top:9px"></div>
+</aside></main><div id="toast" hidden></div>
+<script>const T={};(function(exports){/*THREE*/
+})(T);</script>
+<script id="data" type="application/json">__META__</script>
+<script id="geometry" type="application/octet-stream">__MESH__</script>
+<script>/*APP*/</script></body></html>

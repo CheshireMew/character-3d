@@ -1,0 +1,5 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>Form3D 演播室</title>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<canvas></canvas>
+<script>window.onerror=(msg,url,line,col,error)=>fetch('/worker/fail',{method:'POST',body:error?.stack||msg});</script>
+<script type="module" src="/worker.mjs"></script></html>

@@ -1,0 +1,21 @@
+{
+  "op": "live_fit",
+  "source": "artifacts/form3d-studio/nyxie/runtime/Fusion10-Lite-R1.glb",
+  "follow": [
+    {"id": "brow.R", "part": "NX_Lids", "against": "NX_Face", "target_primitive": 0, "anchor": "Head", "range": [0,448], "count": 11453, "target_count": 92023, "target_bounds_mm": [-92,1450,60,92,1570,158], "gap_mm": 0.2, "limit_mm": 5, "search_mm": 7, "smooth": 2},
+    {"id": "brow.L", "part": "NX_Lids", "against": "NX_Face", "target_primitive": 0, "anchor": "Head", "range": [448,896], "count": 11453, "target_count": 92023, "target_bounds_mm": [-92,1450,60,92,1570,158], "gap_mm": 0.2, "limit_mm": 5, "search_mm": 7, "smooth": 2},
+    {"id": "lash.R", "part": "NX_Lids", "against": "NX_Face", "target_primitive": 0, "anchor": "Head", "range": [896,4249], "count": 11453, "target_count": 92023, "target_bounds_mm": [-92,1450,60,92,1570,158], "gap_mm": 0.32, "limit_mm": 5, "search_mm": 7, "rigid": true, "release_ms": 88},
+    {"id": "lash.L", "part": "NX_Lids", "against": "NX_Face", "target_primitive": 0, "anchor": "Head", "range": [4249,7585], "count": 11453, "target_count": 92023, "target_bounds_mm": [-92,1450,60,92,1570,158], "gap_mm": 0.32, "limit_mm": 5, "search_mm": 7, "rigid": true, "release_ms": 88},
+    {"id": "sleeve.L", "part": "NX_Chiffon", "against": "NX_Body", "range": [0,4846], "count": 9228, "target_count": 8142, "method": "bend", "gap_mm": 6, "limit_mm": 52, "search_mm": 48, "chain": ["UpperArm_L", "LowerArm_L", "Hand_L"], "radius_mm": 56, "length_mm": 120, "slope": 0.68, "release_ms": 105, "rim_mm": 5},
+    {"id": "sleeve.R", "part": "NX_Chiffon", "against": "NX_Body", "range": [4846,9228], "count": 9228, "target_count": 8142, "method": "bend", "gap_mm": 6, "limit_mm": 52, "search_mm": 48, "chain": ["UpperArm_R", "LowerArm_R", "Hand_R"], "radius_mm": 56, "length_mm": 120, "slope": 0.68, "release_ms": 105, "rim_mm": 5}
+  ],
+  "checks": [
+    {},
+    {"clip": "hello", "seconds": 1.3},
+    {"clip": "think", "seconds": 1.62},
+    {"clip": "laugh", "seconds": 1.26},
+    {"clip": "compare", "seconds": 2.1, "expressions": {"Blink_L": 0.44, "Blink_R": 0.33, "Brow_L": 0.6, "Arch_R": 0.7, "Smile": 0.42}},
+    {"clip": "thanks", "seconds": 1.24, "expressions": {"Blink_L": 0.47, "Blink_R": 0.33, "Brow_L": 0.28, "Arch_R": 0.55, "Smile": 0.7}},
+    {"clip": "hello", "seconds": 1.3, "pose": {"Head": [0.11662,0.152,0.07094,0.97891]}, "expressions": {"Blink_L": 0.66, "Joy_R": 0.18, "Smile": 0.45, "Brow_R": 0.6, "Arch_L": 0.44}}
+  ]
+}

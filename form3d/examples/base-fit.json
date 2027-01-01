@@ -1,0 +1,35 @@
+[
+  {
+    "op": "base_select",
+    "role": "assembly",
+    "requires": ["rig", "proportion", "blink", "vowels"]
+  },
+  {
+    "op": "create",
+    "sources": [
+      {"kind": "base", "select": {"role": "assembly", "requires": ["rig", "proportion", "blink", "vowels"]}}
+    ],
+    "design": {
+      "poses": {
+        "turn": {"rotate": {"Head": [0, 0, 22]}},
+        "knee": {"rotate": {"LowerLeg_L": [32, 0, 0]}}
+      }
+    }
+  },
+  {
+    "op": "propose",
+    "base": 0,
+    "label": "体型与原配衣物同步",
+    "edits": [
+      {"op": "base_fit", "part": "body", "values": {"All_M": 0.35}, "limit_mm": 4}
+    ]
+  },
+  {
+    "op": "character_review",
+    "rev": 1,
+    "baseline": 0,
+    "expressions": ["blink", "aa"],
+    "poses": ["turn", "knee"],
+    "uv": false
+  }
+]

@@ -1,5 +1,5 @@
 {
-  "name": "Nyxie Fusion02 • Body05 • Brooch04",
+  "name": "夜希 Nyxie",
   "size": [560, 640],
   "fps": 15,
   "camera": {"name": "M04 · 全身正交", "height": 0.704, "center": 1.445, "distance": 5},
@@ -33,8 +33,6 @@
   "motion": {"smile": 0.15, "breath": 0.43, "brow": 0.055, "blink": 1, "nod": 1.65, "yaw": -6.9, "look": -0.245, "tilt": 0.6, "jaw": 0.56, "roundness": 0.56, "stretch": 0.36, "seal": 0.68},
   "blend": "Nyxie-Fusion02-Body05-Brooch04.blend",
   "webgl": {
-    "studio": "Nyxie-Realtime-09", "support": "Nyxie-Realtime-06",
-    "model": "Nyxie-Fusion02.glb", "identity": "Fusion02", "action": "idle", "scale": 2,
-    "fit": "fusion02-fit.mjs"
+    "form3d": "nyxie", "action": "idle", "scale": 2
   }
 }

@@ -1,0 +1,41 @@
+{
+  "sources": [],
+  "modeling": [
+    {
+      "kind": "head",
+      "part": "portrait",
+      "anatomy": {
+        "center_mm": [0, 0, 0],
+        "eyes": {"width_mm": 40, "height_mm": 22, "iris": "#477c83"}
+      },
+      "features": {"cheek": 0.8, "brow": 0.5}
+    },
+    {
+      "kind": "groom",
+      "id": "cut",
+      "stage": "finish",
+      "seed": 0,
+      "scalp": "portrait",
+      "layout": {"count": 14, "length_mm": 136, "fines": 1, "color": "#63516a"}
+    },
+    {
+      "kind": "guard",
+      "id": "profile",
+      "part": "portrait",
+      "view": "front",
+      "max_mm": 0.2,
+      "baseline": "result"
+    },
+    {
+      "kind": "remember",
+      "id": "eye-color",
+      "part": "portrait.iris.L",
+      "channels": ["material"],
+      "status": "accepted",
+      "rev": "result"
+    }
+  ],
+  "preview": false,
+  "repair": false,
+  "delivery": {"atlas": false, "appearance": false}
+}

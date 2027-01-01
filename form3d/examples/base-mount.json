@@ -1,0 +1,13 @@
+[
+  {
+    "op": "create",
+    "sources": [
+      {"kind":"base", "version":"siroino", "locked":true},
+      {"kind":"base", "version":"victoria-head", "mount":{"bone":"Head", "height_mm":211}}
+    ],
+    "design": {
+      "poses": {"turn":{"rotate":{"Head":[0,0,22]}, "expressions":{"blink":0.5}}}
+    }
+  },
+  {"op":"character_review", "poses":["turn"], "expressions":["blink","aa"], "uv":false}
+]

@@ -1,0 +1,29 @@
+[
+  {"op":"create","sources":[
+    {"kind":"profile","id":"support","sides":144,"steps":6,
+      "sections":[[0,146,118,123,0,2],[60,126,103,108,0,2],[134,88,71,74,0,2],[155,78,62,63,0,2]]},
+    {"kind":"wrap","id":"skirt","parent":"support","closed":true,"span":[0,1,0,1],
+      "samples":[288,32],"gap_mm":0,"thick_mm":1.2,"color":"#302c3b","folds":[
+        {"center":0,"width":0.019,"height_mm":7,"fade":[1,0.12]},
+        {"center":0.08333,"width":0.019,"height_mm":7.5,"fade":[1,0.12]},
+        {"center":0.16667,"width":0.019,"height_mm":6.6,"fade":[1,0.12]},
+        {"center":0.25,"width":0.019,"height_mm":7.6,"fade":[1,0.12]},
+        {"center":0.33333,"width":0.019,"height_mm":7,"fade":[1,0.12]},
+        {"center":0.41667,"width":0.019,"height_mm":6.6,"fade":[1,0.12]},
+        {"center":0.5,"width":0.019,"height_mm":7,"fade":[1,0.12]},
+        {"center":0.58333,"width":0.019,"height_mm":7.5,"fade":[1,0.12]},
+        {"center":0.66667,"width":0.019,"height_mm":6.6,"fade":[1,0.12]},
+        {"center":0.75,"width":0.019,"height_mm":7.6,"fade":[1,0.12]},
+        {"center":0.83333,"width":0.019,"height_mm":7,"fade":[1,0.12]},
+        {"center":0.91667,"width":0.019,"height_mm":6.6,"fade":[1,0.12]}]},
+    {"kind":"wrap","id":"stripe","parent":"skirt","closed":true,"span":[0,1,0.022,0.039],
+      "samples":[288,3],"gap_mm":0.08,"thick_mm":0.22,"color":"#f4eeff"},
+    {"kind":"sewing","id":"hem","parent":"skirt","detail":"ruffle","edge":"bottom","layer":"outer",
+      "count":42,"samples":672,"rows":12,"width_mm":22,"height_mm":0.42,
+      "phase_deg":12,"turn_deg":6,"curl_deg":34,"lift_mm":6.4,"gap_mm":0.04,"color":"#c9b8e7"}]},
+  {"op":"static_review","only":["skirt","stripe","hem"],"focus":["hem"],"hide":["skirt","stripe"],
+    "views":[{"yaw_deg":15,"elevation_deg":-9},{"yaw_deg":15,"elevation_deg":47}],
+    "pairs":[["hem","hem"],["hem","skirt"]],
+    "mode":"studio","columns":["candidate","cutaway"],"camera":{"size":[660,562],"width_mm":370,"center_mm":[0,0,57]},
+    "out":"closed-ruffle.png"}
+]

@@ -61,6 +61,8 @@ def record(folder, script, cfg):
              "refs": cfg.get("ref", []), "rigify": cfg.get("rigify", False)}
     if cfg.get("hairmesh_info"):
         entry["hairmesh"] = cfg["hairmesh_info"]
+    if cfg.get("reference_set"):
+        entry["reference_set"] = cfg["reference_set"]
     if script and cfg.get("protect"):
         entry["protect"] = list(cfg["protect"])
     if not script:
@@ -306,9 +308,17 @@ def revision(source, folder, cfg):
         if cfg["command"] == "patch":
             script = folder / cfg["script"]
             sys.path.insert(0, str(folder))
-            runpy.run_path(str(script))["patch"](folder)
+            context = {}
+            if cfg.get("reference_set"):
+                context = dict(REFERENCE_FILES=[Path(p) for p in cfg["ref"]],
+                               REFERENCE_REVISION=cfg["reference_set"]["revision"])
+            runpy.run_path(str(script), init_globals=context)["patch"](folder)
         else:
-            from base_fit import apply
+            if cfg["command"] == "motion":
+                from motion_apply import apply
+                out["dry_run"] = False
+            else:
+                from base_fit import apply
             out["applied"] = apply(cfg)
         bpy.context.view_layer.update()
         if Path(bpy.data.filepath).resolve() != source:

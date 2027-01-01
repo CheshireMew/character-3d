@@ -1,0 +1,12 @@
+{
+  "op": "live_fit",
+  "source": "artifacts/midnight-cat/Nyxie-Fusion10-Lite.blend",
+  "follow": [
+    {"part": "参考 · 80 · Arch", "against": "参考 · 80 · Visage", "material": 0, "gap_mm": 0.15, "limit_mm": 3, "search_mm": 6, "smooth": 2},
+    {"part": "参考 · 80 · Arch.001", "against": "参考 · 80 · Visage", "material": 0, "gap_mm": 0.15, "limit_mm": 3, "search_mm": 6, "smooth": 2},
+    {"part": "参考 · 80 · Lashes", "against": "参考 · 80 · Visage", "material": 0, "gap_mm": 0.18, "limit_mm": 4, "search_mm": 6, "radius_mm": 0.12, "patch_mm": 4},
+    {"part": "参考 · 80 · Lashes.001", "against": "参考 · 80 · Visage", "material": 0, "gap_mm": 0.18, "limit_mm": 4, "search_mm": 6, "radius_mm": 0.12, "patch_mm": 4},
+    {"part": "衣装 · 85 · 灯笼袖.L", "against": "夜希 · 颈部蒙皮", "method": "normal", "gap_mm": 0.65, "limit_mm": 14, "search_mm": 18, "cushion_mm": 16},
+    {"part": "衣装 · 85 · 灯笼袖.R", "against": "夜希 · 颈部蒙皮", "method": "normal", "gap_mm": 0.65, "limit_mm": 14, "search_mm": 18, "cushion_mm": 16}
+  ]
+}

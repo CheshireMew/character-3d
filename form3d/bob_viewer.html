@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form3D · 分层发型</title>
+<style>
+/* include: viewer.css */
+:root{--card-columns:3}
+#groupList{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:14px}
+#groupList button{font-size:13px;border:1px solid var(--line);padding:7px;overflow:hidden;text-overflow:ellipsis}
+#groupList button:first-child{grid-column:1/-1}
+#groupList button.active{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+#panelStats{margin:14px 0;color:var(--muted);font-size:13px}
+#apply{background:var(--accent);color:white;width:100%}#options select{background:white;border:1px solid var(--line);border-radius:6px;padding:5px 10px;color:var(--ink);font:inherit}#download{width:100%;margin-top:10px}
+</style></head><body>
+<header>
+<div class="brand"><svg width="28" height="32" viewBox="0 0 28 32" fill="#096d68"><path d="M26 1C16 2 1 8 2 21c.2 5 3 8 6 10C2 17 14 8 26 1Z"/><path d="M25 5C14 11 6 19 10 31c1-8 6-11 10-14-5 6-5 9-5 12C25 23 19 15 25 5Z"/></svg>Form3D<span>分层发型</span></div>
+<button class="action" id="shuffle"><svg viewBox="0 0 24 24"><path d="m17 3 4 4-4 4M3 17h3c5 0 6-10 12-10h3M3 7h3c2 0 3 1 4 2m4 6c1 1 2 2 4 2h3m-4-4 4 4-4 4"/></svg>随机新发型</button>
+</header>
+<main>
+<article>
+<nav>
+ <div class="rack" id="modes"><button class="active">上色</button><button>白模</button><button>去描边</button><button>中轴</button></div>
+ <div class="rack" id="views"><button class="active">正面</button><button>斜侧</button><button>侧面</button><button>背面</button><button>俯视</button></div>
+</nav>
+<div id="stage"><canvas id="main" aria-label="拖动旋转头模，滚轮缩放"></canvas>
+
+<div id="legend" hidden><span style="--color:#008580">里层</span><span style="--color:#4366ad">主体</span><span style="--color:#954c9c">外层</span><span style="--color:#da640f">细节</span></div>
+<div id="loading" style="position:absolute;top:47%;width:100%;text-align:center;color:#506977">载入三维发组…</div>
+</div>
+<footer>
+ <div class="rack" id="levels"><button>里层</button><button>主体</button><button>外层</button><button class="active">完整发型</button></div>
+ <div class="tools"><button id="face">隐藏头模</button><button id="reset">复位</button><button id="play">自动旋转</button></div>
+</footer>
+</article>
+<aside>
+<h2 class="desktop">发型对照</h2>
+<div id="cards"></div>
+<section id="options">
+<div class="row"><div id="title"></div><span id="seed"></span></div>
+<div id="dims"></div>
+<div id="groupList" hidden></div><div id="panelStats" hidden></div>
+<div id="live">
+<hr>
+<div class="row"><h2>生成参数</h2><button id="restore">还原样本</button></div>
+<div class="row" style="margin:8px 0"><span>轮廓</span><select aria-label="轮廓" id="cut"><option value="crop">短碎发</option><option value="flip">外翘中发</option><option value="long">长直发</option><option value="bob">原内扣短发</option></select></div>
+<div class="row" style="margin:8px 0"><span>刘海</span><select aria-label="刘海" id="fringe"><option value="sweep">斜分</option><option value="cross">交叠</option><option value="curtain">中分</option></select></div>
+<div id="controls"></div>
+<button id="apply">按参数生成</button>
+</div>
+<div id="status" role="status" style="padding-top:9px"></div>
+<p class="desktop" style="font-size:12px;color:var(--muted)">拖动旋转 · 滚轮缩放 · 右键平移</p>
+</section>
+</aside>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const live=location.protocol!=='file:';
+const canvas=$('main');
+const rad=Math.PI/180;
+const colors=['#008580','#4366ad','#954c9c','#da640f'];
+const palettes={crop:[174,84,58],flip:[62,115,137],long:[88,72,133],bob:[111,79,71]};
+function unpack(s,C=Uint8Array){
+  const raw=atob(s), data=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)data[i]=raw.charCodeAt(i);
+  return new C(data.buffer);
+}
+function decode([layer,p,f,n,uv,edges]){
+  const vertices=unpack(p,Float32Array);
+  return {layer,p:vertices,n:unpack(n,Int8Array),f:unpack(f,Uint16Array),
+          edges:edges?unpack(edges,Uint16Array):null,
+          uv:uv?unpack(uv,Float32Array):null,q:new Float32Array(vertices.length/3*4)};
+}
+async function inflate(s){
+  const stream=new Blob([unpack(s)]).stream().pipeThrough(new DecompressionStream("deflate"));
+  return new Response(stream);
+}
+async function read(s){
+  const raw=await (await inflate(s)).json();
+  return {report:raw.report,parts:raw.parts.map(decode),cage:raw.cage?.map(decode),
+          axes:raw.axes.map(([layer,a,id,key])=>[layer,unpack(a,Float32Array),id,key])};
+}
+const initial=[],models=[],cards=[];
+let faceParts,tex,tw,th,current=0,level=3,showHead=true;
+let mode=0,yaw=0,tilt=0,zoom=1,panX=0,panY=0;
+let play=false, active=false, raf=0,lastTime=0;
+const buffers=new WeakMap();
+let selectedGroups=null;
+
+function drawCage(ctx,parts,z,W,H,dpr,k){
+  ctx.beginPath();
+  for(const {q,edges,layer} of parts){
+    if(!edges||layer>level)continue;
+    for(let i=0;i<edges.length;i+=2){
+      const a=4*edges[i],b=4*edges[i+1],dx=q[b]-q[a],dy=q[b+1]-q[a+1],dz=q[b+2]-q[a+2];
+      const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/1.4));
+      let pen=false;
+      for(let j=0;j<=steps;j++){
+        const t=j/steps,x=q[a]+t*dx,y=q[a+1]+t*dy,
+              X=Math.round(x),Y=Math.round(y);
+        if(X<0||Y<0||X>=W||Y>=H||q[a+2]+t*dz<z[Y*W+X]-.85/k){pen=false;continue}
+        if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+        pen=true;
+      }
+    }
+  }
+  ctx.strokeStyle='#304250';ctx.lineWidth=.8*dpr;ctx.stroke();
+}
+
+// Depth-buffered orthographic rendering; positions never depend on the view.
+function paint(view,m,mini=false){
+  if(!m||!view.clientHeight||!view.clientWidth)return;
+  const ctx=view.getContext('2d'), moving=!mini&&(active||play);
+  const dpr=mini?2.3:Math.min(moving?1.0:Math.max(1.55,devicePixelRatio*1.25),
+                            Math.sqrt(3000000/(view.clientWidth*view.clientHeight)));
+  const W=Math.round(view.clientWidth*dpr),H=Math.round(view.clientHeight*dpr);
+  if(!buffers.has(view)||view.width!==W||view.height!==H){
+    view.width=W;view.height=H;
+    buffers.set(view,{img:ctx.createImageData(W,H),z:new Float32Array(W*H),id:new Uint8Array(W*H)});
+  }
+  const {img,z,id}=buffers.get(view);
+  const bytes=img.data;
+  bytes.fill(0);z.fill(-Infinity);id.fill(0);
+  const a=mini?0:yaw*rad,b=mini?0:tilt*rad,c=Math.cos(a),s=Math.sin(a),u=Math.cos(b),v=Math.sin(b);
+  const X=W*.5+(mini?0:panX*dpr),Y=H*.5+(mini?0:panY*dpr);
+  const height=m.report.heightMm, cz=Math.min(5,m.report.centerZ);
+  const k=Math.min(W/330,H/Math.max(296,height+38))*(mini?1:zoom);
+  const guide=!mini&&mode===3, overlay=!mini&&mode===4;
+  const tone=m.cage?[166,179,215]:palettes[m.report.parameters.cut],colored=mini||mode===0;
+  const wireframe=m.cage&&!mini&&mode===2;
+  const hairParts=wireframe?m.cage:m.parts;
+  const visible=m.cage&&selectedGroups?hairParts.filter((p,i)=>selectedGroups.has(m.report.groups[i].id)):hairParts;
+  const parts=mini||showHead?faceParts.concat(visible):visible;
+  let code=0,guideDepth=z;
+  for(const {p,n,f,layer,uv,q} of parts){
+    if(!mini&&(layer>level||guide&&layer>=-1))continue;
+    code++;
+    const hair=layer>=-1;
+    // An axis lies inside its own sheet. Keep just the head as an occluder.
+    if(overlay&&hair&&guideDepth===z){
+      const buf=buffers.get(view);
+      guideDepth=buf.headDepth??=new Float32Array(z.length);
+      guideDepth.set(z);
+    }
+    for(let i=0,j=0;i<p.length;i+=3,j+=4){
+      const x=p[i],y=p[i+1],h=p[i+2]-cz,t=s*x-c*y;
+      q[j]=X+k*(c*x+s*y);q[j+1]=Y-k*(u*h-v*t);q[j+2]=u*t+v*h;
+      const nx=n[i]*c+n[i+1]*s,r=n[i]*s-n[i+1]*c,ny=n[i+2]*u-r*v,nz=r*u+v*n[i+2];
+      q[j+3]=(hair?205:232)+(hair ? .277:.139)*(-.48*nx+.57*ny+.7*nz);
+    }
+    for(let j=0;j<f.length;j+=3){
+      const i=f[j]*4,h=f[j+1]*4,g=f[j+2]*4,ax=q[i],ay=q[i+1],
+            bx=q[h],by=q[h+1],dx=q[g],dy=q[g+1],det=(bx-ax)*(dy-ay)-(by-ay)*(dx-ax);
+      if(hair?det>=-1e-7:Math.abs(det)<1e-7)continue;
+      const x0=Math.max(0,Math.ceil(Math.min(ax,bx,dx))),x1=Math.min(W-1,Math.floor(Math.max(ax,bx,dx))),
+            y0=Math.max(0,Math.ceil(Math.min(ay,by,dy))),y1=Math.min(H-1,Math.floor(Math.max(ay,by,dy)));
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+        const e=((x-ax)*(dy-ay)-(y-ay)*(dx-ax))/det,t=((y-ay)*(bx-ax)-(x-ax)*(by-ay))/det,w=1-e-t;
+        if(e<-.000001||t<-.000001||w<-.000001)continue;
+        const at=y*W+x,Z=w*q[i+2]+e*q[h+2]+t*q[g+2];
+        if(Z<=z[at])continue;
+        let I=w*q[i+3]+e*q[h+3]+t*q[g+3];
+        if(uv){
+          const tx=w*uv[i/2]+e*uv[h/2]+t*uv[g/2],ty=w*uv[i/2+1]+e*uv[h/2+1]+t*uv[g/2+1];
+          const pixel=2*(Math.floor((tx-Math.floor(tx))*tw)+tw*Math.floor((ty-Math.floor(ty))*th));
+          if(tex[pixel+1]<109)continue;
+          const ink=Math.min(1,Math.max(0,(tex[pixel]-12)/212));
+          I*=.11+.89*ink*ink*(3-2*ink);
+        }
+        const o=at*4;
+        if(colored && hair){
+          const light=.46+Math.max(0,I-170)*.010+(layer-2)*.037;
+          const gloss=Math.max(0,(I-226)*1.55);
+          bytes[o]=tone[0]*light+gloss;bytes[o+1]=tone[1]*light+gloss;
+          bytes[o+2]=tone[2]*light+gloss*1.15;
+        }else if(colored){
+          bytes[o]=I*1.055;bytes[o+1]=I*.965;bytes[o+2]=I*.942;
+        }else{
+          bytes[o]=I;bytes[o+1]=I+1;bytes[o+2]=I+3;
+        }
+        bytes[o+3]=255;
+        z[at]=Z;id[at]=code;
+      }
+    }
+  }
+  if(mini||mode!==2){
+    const step=Math.max(1,Math.round(dpr*(mini ? .49:.74)));
+    const dy=W*step;
+    for(let y=step;y<H-step;y++)for(let x=step;x<W-step;x++){
+      const j=y*W+x,r=id[j];if(!r)continue;
+      if(r!==id[j+step]||r!==id[j+dy]||!id[j-step]||!id[j-dy]||
+         z[j]-Math.min(z[j+step],z[j-step],z[j+dy],z[j-dy])>Math.max(4.3,step/k*3.8)){
+        const o=j*4;
+        bytes[o]=colored?40:60;bytes[o+1]=colored?34:72;bytes[o+2]=colored?53:83;
+      }
+    }
+  }
+  ctx.putImageData(img,0,0);
+  if(wireframe)drawCage(ctx,visible,z,W,H,dpr,k);
+  if(guide||overlay){
+    ctx.lineCap='round';
+    for(const [layer,p,fork,key] of m.axes){
+      if(layer>level||selectedGroups&&!selectedGroups.has(key))continue;
+      ctx.beginPath();
+      let visible=false;
+      for(let i=0;i<p.length;i+=3){
+        const x=p[i],y=p[i+1],h=p[i+2]-cz,t=s*x-c*y;
+        const xx=X+k*(c*x+s*y),yy=Y-k*(u*h-v*t);
+        if(u*t+v*h<guideDepth[Math.round(yy)*W+Math.round(xx)]-.3){visible=false;continue}
+        if(visible)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);
+        visible=true;
+      }
+      ctx.lineWidth=dpr*(fork?1.1:1.9);ctx.strokeStyle=colors[layer];ctx.stroke();
+    }
+    for(const g of m.report.groups||[]){
+      if(g.level>level||selectedGroups&&!selectedGroups.has(g.id))continue;
+      for(const [x,y,h0] of g.cutsMm){
+        const h=h0-cz,t=s*x-c*y,xx=X+k*(c*x+s*y),yy=Y-k*(u*h-v*t);
+        if(u*t+v*h<guideDepth[Math.round(yy)*W+Math.round(xx)]-.3)continue;
+        ctx.beginPath();ctx.arc(xx,yy,3*dpr,0,2*Math.PI);
+        ctx.fillStyle='white';ctx.fill();ctx.lineWidth=dpr*1.5;ctx.strokeStyle=colors[g.level];ctx.stroke();
+      }
+    }
+  }
+}
+/* include: viewer_controls.js */
+function setMode(i){mode=i;mark('modes',i);$('legend').hidden=i<3;update()}
+wire('modes',setMode);
+
+wire('levels',i=>{
+  level=i;mark('levels',i);
+  if(models[0]?.cage)chooseGroups(null);
+  update();
+});
+$('face').onclick=()=>{
+  showHead=!showHead;$('face').textContent=showHead?'隐藏头模':'显示头模';update();
+};
+const sliders=[['length','长度'],['volume','蓬松'],['curl','卷度'],['layers','层次'],['detail','细节'],['asymmetry','不对称']];
+const names={sweep:'斜分',curtain:'中分',cross:'交叠'};
+for(const [key,title] of sliders){
+  const label=document.createElement('label');
+  label.innerHTML='<span>'+title+'</span><input type="range" id="'+key+'" min="0" max="100"><output id="v-'+key+'"></output>';
+  $('controls').appendChild(label);
+  $(key).oninput=()=>{$('v-'+key).textContent=$(key).value};
+}
+function select(i){
+  current=i;mark('cards',i);
+  const m=models[i],r=m.report,p=r.parameters;
+  $('cut').value=p.cut;
+  $('title').textContent=names[p.fringe]+' · '+$('cut').selectedOptions[0].text;
+  $('seed').textContent='#'+r.seed;
+  $('dims').textContent=r.locks+' 束　'+r.branches+' 处分叉　高 '+Math.round(r.heightMm)+' mm';
+  $('fringe').value=p.fringe;
+  for(const [key] of sliders){
+    $(key).value=Math.round(p[key]*100);$(key).oninput();
+  }
+  panX=panY=0;zoom=1;update();
+}
+function mini(i){paint(cards[i],models[i],true)}
+let busy=false;
+async function generate(random){
+  if(busy||!models[current])return;
+  busy=true;
+  const i=current,r=models[i].report;
+  const q=new URLSearchParams({seed:random?Math.floor(Math.random()*2147483648):r.seed});
+  const alternatives=Object.keys(palettes).filter(c=>c!=='bob' && c!==r.parameters.cut);
+  q.set('cut',random?alternatives[Math.floor(Math.random()*alternatives.length)]:$('cut').value);
+  if(!random){
+    q.set('fringe',$('fringe').value);
+    for(const [key] of sliders){
+      const old=r.parameters[key],v=Number($(key).value);
+      q.set(key,v===Math.round(old*100)?old:v/100);
+    }
+  }
+  $('apply').disabled=$('shuffle').disabled=$('restore').disabled=true;
+  $('status').textContent='正在生成第 '+(i+1)+' 款…';
+  try{
+    const response=await fetch('/api/bob?'+q);
+    const body=await response.text();
+    if(!response.ok)throw Error(body);
+    models[i]=await read(body);mini(i);
+    if(i===current)select(i);
+    $('status').textContent='已更新第 '+(i+1)+' 款';
+  }catch(e){$('status').textContent='保留原样 · '+e.message}
+  finally{busy=false;$('apply').disabled=$('shuffle').disabled=$('restore').disabled=false}
+}
+$('apply').onclick=()=>generate(false);
+$('shuffle').onclick=()=>generate(true);
+$('restore').onclick=()=>{models[current]=initial[current];select(current);mini(current);$('status').textContent=''};
+$('live').hidden=$('shuffle').hidden=!live;
+function chooseGroups(ids){
+  selectedGroups=ids?new Set(ids):null;
+  const r=models[0].report;
+  const visible=r.groups.filter(g=>g.level<=level&&(!selectedGroups||selectedGroups.has(g.id)));
+  const count=fn=>visible.reduce((s,g)=>s+fn(g),0);
+  $('dims').textContent=visible.length+' 块发面 · '+count(g=>g.cutsMm.length)+' 处切口 · '+count(g=>g.tips)+' 个发尖';
+  mark('groupList',!ids?0:ids.length===1?r.groups.findIndex(g=>g.id===ids[0])+1:-1);
+  update();
+}
+function showPanels(m,head){
+  const r=m.report;
+  $('cards').hidden=$('live').hidden=$('shuffle').hidden=true;
+  document.querySelector('aside h2').hidden=true;
+  $('title').textContent=r.source==='sheets'?'自定义发面':'分层中发';
+  $('seed').textContent=r.source==='sheets'?'':'#'+r.seed;
+  $('modes').children[2].textContent='低模线框';
+  $('modes').children[3].textContent='中轴与切口';
+  const overlay=document.createElement('button');
+  overlay.textContent='白模叠轴';
+  overlay.title='穿透发面显示所选组的生成引导线，头模仍遮挡后侧线条';
+  overlay.onclick=()=>setMode(4);
+  $('modes').appendChild(overlay);
+  $('groupList').hidden=$('panelStats').hidden=false;
+  $('panelStats').textContent='全部低模 '+r.baseQuads+' 个四边形，含封口折合 '+r.baseTriangles+' 个三角面。一级细分后 '+r.triangles+' 个三角面。';
+  const names={inner:'里层',cascade:'侧后',temple:'鬓角',fringe:'刘海',wisp:'外束',sweep:'后发内侧',overlap:'后发外侧'};
+  function button(text,fn,key){
+    const b=document.createElement('button');b.textContent=text;b.onclick=fn;b.title=key||text;
+    $('groupList').appendChild(b);
+  }
+  button('全部发面',()=>{level=3;mark('levels',3);chooseGroups(null)});
+  for(const g of r.groups){
+    const [kind,side]=g.id.split('.');
+    const text=r.source==='sheets'?g.id:(names[kind]||kind)+(side==='left'?' · 左':side==='right'?' · 右':'');
+    button(text,()=>{level=3;mark('levels',-1);chooseGroups([g.id])},g.id);
+  }
+  mode=1;mark('modes',mode);level=r.level;mark('levels',level);
+  showHead=head;$('face').textContent=head?'隐藏头模':'显示头模';
+  $('loading').hidden=true;
+  chooseGroups(r.visibleGroups.length===r.groups.filter(g=>g.level<=level).length?null:r.visibleGroups);
+}
+async function init(raw){
+  if(raw.panels)$('live').hidden=$('shuffle').hidden=true;
+  faceParts=raw.head.parts.map(decode);
+  [tw,th]=raw.head.size;
+  tex=new Uint8Array(await (await inflate(raw.head.pixels)).arrayBuffer());
+  if(raw.panels){
+    models[0]=await read(raw.items[0]);
+    showPanels(models[0],raw.showHead);
+    return;
+  }
+  for(let i=0;i<raw.items.length;i++){
+    const slot=document.createElement('button');
+    slot.className='card';slot.title='查看第 '+(i+1)+' 款';slot.disabled=true;
+    slot.innerHTML='<small>0'+(i+1)+'</small><canvas></canvas>';
+    slot.onclick=()=>select(i);
+    $('cards').appendChild(slot);
+    const sub=slot.querySelector('canvas');cards.push(sub);
+    new ResizeObserver(()=>mini(i)).observe(sub);
+  }
+  for(let i=0;i<raw.items.length;i++){
+    models[i]=initial[i]=await read(raw.items[i]);raw.items[i]=null;
+    cards[i].parentElement.disabled=false;mini(i);
+    if(i===0){select(0);$('loading').hidden=true}
+  }
+}
+const ready=init(/*DATA*/).catch(e=>{$('loading').hidden=false;$('loading').textContent=e.message;console.error(e)});
+</script></body></html>

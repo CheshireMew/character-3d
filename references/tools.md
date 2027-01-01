@@ -1,10 +1,14 @@
 # Windows 工具、下载与命令
 
+本页介绍 Blender 工程和通用辅助脚本。使用本机 Form3D 时按[角色资料和普通入口](character-workflow.md#一次提交角色资料)继续，无需再初始化一份 Blender 工程。
+
 底模入口见[可用模型、下载地址与适配方法](bases.md)。本地 `base-import` 对 VRM 0.x 只读入 glTF 网格、材质、基础骨架和可识别的形态键。完整 VRM 配置、弹簧骨和 VRM 1.0 仍需专用导入器。
 
 ## 先检查，再补缺
 
 用 `python -X utf8 -B scripts/run.py capabilities` 查看可用命令、参数和输出。只准备本次任务需要的依赖。
+
+本地缺少 `scripts/motion_cli.py` 时，`hand-list`、`kimodo` 和 `motion` 不列入可用命令。直接调用会返回缺失依赖，静态建模和文档命令仍可用。
 
 从任意目录用宿主 Python 启动。示例使用安装后的 Skill 入口。`$art` 代表存放原画与书稿的示例目录。若直接使用源目录，把 `$run` 换成该目录下 `scripts\run.py` 的绝对路径。示例里的项目名、版本、帧、物体名和素材路径要替换。
 
@@ -20,7 +24,7 @@ $info
 
 | 任务 | 需要什么、去哪里下载 | 何时跳过 |
 | --- | --- | --- |
-| 脚本入口 | [Python 3 Windows](https://www.python.org/downloads/windows/)。建议使用 3.10 或更新版本。启动器只用标准库 | 已有可用宿主 Python 就复用 |
+| 脚本入口 | [Python 3 Windows](https://www.python.org/downloads/windows/)。建议使用 3.10 或更新版本。登记新参考图需要 Pillow 检查格式与尺寸 | 已有可用宿主 Python 就复用。读取参考集无需 Pillow |
 | [AI 建模指导手册排版与换图](model-guide.md#竖版排版与换图) | 先用书稿自己的环境。新书一起复制 [PDF 模板](../assets/guide/build_guide.py)与[索引模块](../assets/guide/guide_index.py)，模板单独使用 ReportLab、Pillow、pypdf 和中文字体。按页预览可用现有 Poppler 或其他 PDF 渲染器 | 只生图或评估时跳过排版工具。图册模板独立运行，不依赖 Blender，也不改变建模命令的依赖 |
 | 建模、重开工程、单张预览 | [Blender 官方下载](https://www.blender.org/download/)，Windows 可选便携 ZIP。优先与现有工程兼容的版本。用随 Blender 提供的 Python 和 `bpy` | 只整理文档或抽已有视频帧不需要 Blender。不用给宿主 pip 安装 bpy |
 | 抽帧、原画叠线、参考图拼接、MP4 | 从 [FFmpeg 官方下载页](https://ffmpeg.org/download.html) 的 Windows builds 获取包含 `ffmpeg.exe`、`ffprobe.exe` 的构建。视频编码需 `libx264` | 已有静态原图，建模和单张预览可不装。`ffprobe` 用于手动读元数据 |
@@ -87,12 +91,13 @@ $index = "$art\mio\guide.index.json"
 需要布线、动作、UV 图集、布料、烘焙或正式交付时，按[制作工具索引](production-tools.md)调用。可选的 `modules` 指向已有 `node_modules` 的上级目录，`vrm_addon` 指向含 `__init__.py` 的插件包。只在当前 Blender 会话启用插件。
 
 ```powershell
-& $p -X utf8 -B $run init mio
-# 已有项目不要再 init。按返回的目录写 model.py
-& $p -X utf8 -B $run build mio --version head01 --ref "$art\front.png" --ref "$art\side.png"
+& $p -X utf8 -B $run init mio --source "$art\front.png"
+# 已有项目不要再 init。按参考集流程备齐并启用六张图，按返回的目录写 model.py
+$r = & $p -X utf8 -B $run refs mio | ConvertFrom-Json
+& $p -X utf8 -B $run build mio --version head01 --ref-version $r.revision
 ```
 
-`init` 建立项目目录，创建 `TODO.md` 并返回 `todo` 和建模入口路径。接手已有项目先恢复原待办，没有才用[模板](../assets/TODO.md)补一份，不重复初始化。参考[构形示例](modeling.md)，在项目中定义 `def build(project, refs):`。`project` 是目录 Path，`refs` 是按 `--ref` 顺序排列的 Path 列表。可从同目录导入模块，`scripts/studio.py` 在空场景调用入口并保存 `head01.blend`。彩色渲染记得设置材质、世界和灯光。`--script head_build.py` 可指定项目根下另一个入口。新建和修补会在工程文本中记录执行顺序及项目内 Python 源码，仍需保留原始输入和外部依赖。见[复建与保护](#保留原工程做局部修改)。
+`init` 建立项目、`TODO.md` 和[参考集](reference-set.md)，返回待办、建模入口与备图任务。已有项目先恢复原待办，没有才用[模板](../assets/TODO.md)补。参考[构形示例](modeling.md)，定义 `def build(project, refs):`。`project` 是目录 Path，`refs` 默认接收启用版全身正侧背、高清头部正侧背的 Path 列表。未登记参考仍可独立构建。显式传入多个 `--ref` 时沿用指定顺序。可从同目录导入模块，`scripts/studio.py` 在空场景调用入口并保存 `head01.blend`。彩色渲染记得设置材质、世界和灯光。`--script head_build.py` 可指定项目根下另一个入口。工程文本记录执行顺序及项目内 Python 源码，仍需保留原始输入和外部依赖。见[复建与保护](#保留原工程做局部修改)。
 
 ### 按需启用 HairMesh
 
@@ -196,6 +201,10 @@ $r.marks
 
 测点足够密时，`curves` 中的 `difference` 比较两条线各自沿弧长等分的 101 对位置，给平均偏差、最大偏差、对应弧长百分位和最大处的像素方向（模型减参考）。`reverse_px` 是指定方向最大回退量，`max_turn_deg` 是等分相邻段的最大转角。按同样的采样密度比较，尖端局部再看原始边。测点太稀、噪声或遮挡都会影响数值。标志点的 `delta_px` 单独判断露肤早晚。未提供模型采样的条目只列参考数据，不计为通过。两条边、相邻留白和侧向深度须各自核对。
 
+先读 `coverage`。其中 `unmeasured_curves` 和 `unmeasured_marks` 列出有参考、没实测的部位。`complete` 只说清单全部有测点，未标注的部位仍是未知。只有明确要求阈值时，才给原画 JSON 顶层加 `"tolerance_px":2` 一类的数值，单位为模型单图像素。单条曲线可设同名字段覆盖。看 `over_curves`、`over_marks` 找部位，再按 `difference.p95_px`、`over_samples` 和 `over_arc_percent` 定位。例如 `[[18,21],[85,85]]` 表示从起点算 18% 到 21% 连续四个位置和 85% 单点超差。没有阈值时不判通过或失败。
+
+已有 .blend 直接按[工程检查与三视图](delivery.md)使用 `blend-review`、`turn-sheet` 或 `blend-clean`。有同机位原画和渲染单图可用 [pixel-compare](pixel-compare.md) 生成原图、模型、叠图、轮廓差图、色差热力图与离线查看页。以上命令不传项目名。
+
 ### 同机位对照参考线稿和 Blender 几何投影
 
 用投影确认模型实际可见边，和上面的原画叠线互补。先选一张已核实的静态角度，准备该视角的原画和线稿。下面复用上文 `$box`，假设两张输入和静止模型都是正面。若分组名称不同先替换，`Fringe*` 对应[示例](modeling.md)的 `Fringe.L`。同一张合并网格里的发束不能靠对象名单独隐藏。
@@ -274,7 +283,7 @@ $before = & $p -X utf8 -B $run inspect mio --blend $src | ConvertFrom-Json
 
 用 `capabilities` 查询参数、互斥组、输出字段及退出码。成功时标准输出为一份 JSON，失败从标准错误读 `kind` 和 `error`，用退出码决定是否停止。构建失败、保护检查失败或结果未生成时，不得把旧版渲染冒充本轮结果。诊断出现超时先确认原进程和输出，避免重复提交。同版未受影响的结果可以复用。
 
-角色出镜先[核对最新模型](presenter.md#先核对最新模型)。已有匹配预设时可用 [`presenter`](presenter.md#用已有预设快速出镜)，输入已确认的干声和口型时间，或已有逐帧姿势。可多次指定 `--window`，只渲染需要的区间。返回透明序列和每段对应的原始时码。`--reuse` 只读已有镜头。
+角色出镜先[核对最新模型](presenter.md#先核对最新模型)。[`presenter midnight-cat`](presenter.md#用已有预设快速出镜) 默认加载正式演播室当前启用的夜希。输入已确认的干声和口型时间，或已有逐帧姿势。可多次指定 `--window`，只渲染需要的区间。返回透明序列和每段对应的原始时码。`--reuse` 只读已有镜头。
 
 ## 视频与交付
 

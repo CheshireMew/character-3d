@@ -1,0 +1,71 @@
+{
+  "contacts": {
+    "solver": "realtime",
+    "watch": [
+      {"id":"skirtAgainstLegs","parts":["NX_ShortSkirt","NX_Ruffles"],"against":["NX_Hosiery"]},
+      {"id":"trainAgainstSkirt","parts":["NX_Train"],"against":["NX_ShortSkirt","NX_Ruffles"]},
+      {"id":"trainSelf","parts":["NX_Train"],"against":["NX_Train"]},
+      {"id":"cuffAgainstSleeve","parts":["NX_Cuffs"],"against":["NX_Chiffon"]}
+    ],
+    "layers": [
+      [
+        {"name": "NX_Hosiery", "self": true, "side": "nearest", "closed": false, "field": "NX_Hosiery"},
+        {"name": "NX_Chiffon", "self": true, "side": "nearest", "closed": false, "field": "NX_Chiffon"}
+      ],
+      [
+        {"name": "NX_ShortSkirt", "self": true, "side": "nearest", "closed": false, "field": "NX_ShortSkirt", "hem": true},
+        {"name": "NX_Lace", "self": true, "side": "nearest", "closed": false, "field": "NX_Lace"},
+        {"name": "NX_Cuffs", "self": true, "side": "nearest", "closed": false, "field": "NX_Cuffs"}
+      ],
+      [
+        {"name": "NX_Ruffles", "self": true, "side": "nearest", "closed": false, "field": "NX_Ruffles", "dynamicMM": 1, "hem": true},
+        {"name": "NX_Lining", "self": true, "side": "nearest", "closed": false, "field": "train", "dynamicMM": 1}
+      ],
+      [
+        {"name": "NX_Train", "self": true, "side": "nearest", "closed": false, "field": "train", "dynamicMM": 1, "hem": {"dropMM": 300,"fadeMM": 150}},
+        {"name": "NX_Coat", "self": true, "side": "nearest", "closed": false, "field": "NX_Coat", "dynamicMM": 1}
+      ]
+    ],
+    "passes": 16,
+    "gapMM": 0.18,
+    "limitMM": 4,
+    "spacingMM": 32,
+    "radiusMM": 18,
+    "dynamicMM": 3,
+    "speedMMs": 23,
+    "releaseMS": 72,
+    "hem": {
+      "pelvis": "Hips",
+      "legs": [
+        [
+          "UpperLeg_L",
+          "LowerLeg_L"
+        ],
+        [
+          "UpperLeg_R",
+          "LowerLeg_R"
+        ]
+      ],
+      "waistMM": 150,
+      "frontMM": 106,
+      "widthMM": 135,
+      "freeAngle": 0.73,
+      "accelerate": true
+    },
+    "stagger": {
+      "groups": [
+        [
+          "brow.R",
+          "lash.R",
+          "brow.L",
+          "lash.L"
+        ],
+        [
+          "sleeve.R",
+          "sleeve.L"
+        ]
+      ],
+      "holdMS": 34
+    }
+  }
+}

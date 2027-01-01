@@ -1,0 +1,9 @@
+[
+  {"op":"create","sources":[
+    {"kind":"hair","independent":true,"recipe":"form3d/examples/hair/fork.json"}
+  ]},
+  {"op":"hair_blender_audit","mode":"hairmesh"},
+  {"op":"hair_preview","mode":"hairmesh","compare":true,"size":512,
+    "views":["front","three","side","back"],"out":"fork-review.png"},
+  {"op":"hair_build","mode":"hairmesh","out":"fork-hairmesh.blend"}
+]

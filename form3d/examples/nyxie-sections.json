@@ -1,0 +1,16 @@
+[
+  {"op":"create","sources":[{"kind":"studio","character":"nyxie","version":"Fusion10-Lite-R1",
+   "meshes":["NX_Face","NX_Eyes","NX_Lids","NX_Mouth","NX_Ears","NX_Hair","NX_Details","NX_Body","NX_Coat"]}]},
+  {"op":"sections","role":"NX_Face","z_mm":[1430,1440,1460,1475,1490,1510,1530,1550]},
+  {"op":"sections","role":"NX_Face","axis":"x","window_mm":[-160,-38],
+   "z_mm":[1430,1440,1460,1475,1490,1510,1530,1550]},
+  {"op":"static_review","focus":["NX_Face"],"hide":["NX_Hair","NX_Details","NX_Ears"],
+   "camera":{"center_mm":[0,0,1565],"size":[510,510],"width_mm":446},"views":["front",45,"side",{"yaw_deg":75,"elevation_deg":28}],
+   "columns":["candidate","clay","cut_clay"],"rows_px":[340,357,375],"mode":"anime",
+   "out":"nyxie-sections-views.png"},
+  {"op":"static_review","focus":["NX_Face"],"hide":["NX_Hair","NX_Details","NX_Ears"],
+   "camera":{"center_mm":[0,0,1565],"size":[660,660],"width_mm":446},"views":["front"],
+   "references":[{"lineart":"artifacts/midnight-cat/v39-head-lineart.png","opacity":0.78,
+     "anchors":[[[641.5,865],[0,-100,1493]],[[641.5,1158.5],[0,-106,1404.18]]]}],
+   "mode":"anime","columns":["candidate","overlay","cut_overlay"],"out":"nyxie-sections-ink.png"}
+]

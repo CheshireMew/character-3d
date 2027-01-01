@@ -1,6 +1,6 @@
 # 制作工具与夜希经验复用
 
-入口是 [scripts/run.py](../scripts/run.py)。命令负责打开、检查、另存和重读，函数负责在项目自己的 `build(project, refs)` 或 `patch(project)` 里制作。脚本目录由启动器提供，函数不用安装为 Blender 插件。示例沿用[工具说明](tools.md)里的 PowerShell 变量 `$p`、`$run`。`mio`、版本和对象名都要换成实际工程值。
+本页的 Blender 脚本入口是 [scripts/run.py](../scripts/run.py)。命令负责打开、检查、另存和重读，函数负责在项目自己的 `build(project, refs)` 或 `patch(project)` 里制作。脚本目录由启动器提供，函数不用安装为 Blender 插件。示例沿用[工具说明](tools.md)里的 PowerShell 变量 `$p`、`$run`。`mio`、版本和对象名都要换成实际工程值。
 
 | 想处理的问题 | 直接入口 | 怎样判断 |
 | --- | --- | --- |
@@ -16,6 +16,7 @@
 | 图案糊、出血、共图冲突 | [check-uv](textures.md#图集密度和重叠) | 按目标尺寸测像素间隔，列明允许叠用的岛 |
 | 高模细节转到实时模型 | [sculpt_copy、conform、bake、pack_channels](sculpting-baking.md) | 查实际法线、遮蔽和投射笼，再在目标光下复核 |
 | 袖子碰裙摆、绣线滑动、预滚失效 | [cloth、contact、cache_shapes](cloth-simulation.md) | 从第一次接触看起，分开看代理、成衣和饰边 |
+| 每换动作就得重新修眉睫或衣物 | [live_surface、surface_gaps](dynamic-fit.md#在-blender-里绑定和检查) | 绑定后再加入新动作和混合表情，检查承托面、相邻衣层与倒拖恢复。固定镜头的校正曲线只覆盖该镜头 |
 | 插画色块、细发实时化 | [cel、outline](textures.md#色阶与描边)、[guides、hair_atlas、cards](hair.md#从引导线到实时发片) | 明暗随光、逆光漏底、斜角和远景可读性 |
 | 正式展示与后期 | [camera、lights](cinematography.md)、[passes、render-passes](rendering.md) | 试动机位、真实通道、透明边和颜色 |
 | 配件、链条、资产版本 | [hardware、trim、collection](assembly.md) | 铰链极限、实例数量、链接及本地编辑边界 |

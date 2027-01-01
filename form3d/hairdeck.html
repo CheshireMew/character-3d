@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜希 · 自定义截面对照</title>
+<style>
+/* include: deck.css */
+</style>
+<header>
+<b><span>FORM3D</span>夜希 · 发型</b>
+<nav id="modes"><button>原始发片配准</button><button>自定义截面</button><button>并排对比</button></nav>
+<div>
+<select id="show" aria-label="显示"><option>发片</option><option>主发线</option><option>分区</option></select>
+<select id="zone" aria-label="分区"><option>整头</option><option>刘海</option><option>脸侧</option><option>外层侧发</option><option>后发</option></select>
+<select id="face" aria-label="头模"><option>夜希头模</option><option>只看头发</option></select>
+</div></header>
+<main><canvas></canvas><div id="titles"></div></main>
+<footer><nav id="views"><button>正面</button><button>斜侧</button><button>侧面</button><button>背面</button><button>俯视</button></nav>
+<small>拖动旋转 · 滚轮缩放 · 双击复位</small></footer>
+<script>
+const model=/*DATA*/;
+let mode=1,yaw=0,pitch=0,zoom=1,ready=false,ref=0;
+const pigmentShader=`
+ if(kind==1)rgb*=texture(atlas,tex).rgb;
+ if(kind==2)rgb=pigment;
+ if(kind==3)rgb=pigment*(.47+rgb.g*2.3);
+`;
+/* include: deck_webgl.js */
+const raw=parse(model.raw),styled=parse(model.styled),head=styled.filter(x=>!x.g),hair=[raw,styled.filter(x=>x.g)];
+model.raw=model.styled=model.guides=null;
+function draw(){
+ if(!ready)return;
+ const W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(2,devicePixelRatio);
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){
+   canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);
+ }
+ gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ $('titles').replaceChildren();
+ let panels=mode===2?[[0,yaw,pitch,'原始发片配准'],[1,yaw,pitch,'自定义截面']]:[[mode,yaw,pitch,'']];
+ let cols=mode===2&&W>H*.92?2:1;
+ if(sheet==='compare'){panels=[[0,0,0,'原始 · 正面'],[1,0,0,'重梳 · 正面'],[0,180,0,'原始 · 背面'],[1,180,0,'重梳 · 背面']];cols=2}
+ if(sheet==='turn'){panels=[[1,0,0,''],[1,46,0,''],[1,95,0,''],[1,180,0,'']];cols=4}
+ if(sheet==='pair'){panels=[[1,0,0,''],[1,180,0,'']];cols=2}
+ if(sheet==='side'){panels=[[1,-50,0,''],[1,90,0,''],[1,144,0,'']];cols=3}
+ if(sheet==='crown'){panels=[[1,0,70,''],[1,-110,15,'']];cols=2}
+ const rows=panels.length/cols,w=canvas.width/cols,h=canvas.height/rows;
+ const showing=$('show').selectedIndex,group=$('zone').selectedIndex;
+ panels.forEach(([version,y,p,title],i)=>{
+  const x=i%cols,j=Math.floor(i/cols),extra=title?Math.min(57*d,h*.10):0;
+  let span=(sheet==='compare'||mode!==1?410:369)/zoom;
+  if(sheet==='side')span=365/zoom;
+  if(title){
+   const tag=document.createElement('span');
+   tag.style.cssText='top:'+(j*h+extra*.30)/d+'px;left:'+x*w/d+'px;width:'+w/d+'px';
+   tag.textContent=title;$('titles').append(tag);
+  }
+  gl.viewport(Math.round(x*w),Math.round((rows-1-j)*h),Math.round(w),Math.round(h-extra));
+  const a=y*Math.PI/180,b=p*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  const k=2*Math.min(w,h-extra)/span;
+  gl.uniformMatrix3fv(U.turn,false,[ca,sa*sb,-sa*cb,0,cb,sb,sa,-ca*sb,ca*cb]);
+  gl.uniform2f(U.framing,k/w,k/(h-extra));
+  gl.uniform1f(U.shift,(mode===2||sheet==='compare'||!version)?20*cb:0);
+  gl.uniform1i(U.curve,0);
+  function mesh(m,kind){
+   gl.uniform1i(U.kind,kind);gl.uniform3fv(U.pigment,palette[m.g]);
+   gl.bindVertexArray(m.v);gl.drawElements(gl.TRIANGLES,m.count,m.type,0);
+  }
+  if(!$('face').selectedIndex)head.forEach((m,j)=>{
+   if(j===0)gl.enable(gl.CULL_FACE);
+   mesh(m,1);
+   if(j===0)gl.disable(gl.CULL_FACE);
+  });
+  if(showing===1){gl.uniform1i(U.curve,1);gl.bindVertexArray(lines);gl.uniform1i(U.kind,2)}
+  hair[version].forEach((m,k)=>{
+    if((group&&group!==m.g)||(m.g===5&&showing===1))return;
+    if(showing===1){
+     gl.uniform3fv(U.pigment,palette[m.g]);
+     gl.drawArrays(gl.LINE_STRIP,((version?2:0)*raw.length+k)*model.samples,model.samples);
+    }else mesh(m,showing===2?3:0);
+  });
+ });
+}
+function view(i){[yaw,pitch]=[[0,0],[45,0],[90,0],[180,0],[0,85]][i];zoom=1;active('views',i);schedule()}
+[...$('modes').children].forEach((b,i)=>b.onclick=()=>{mode=i;active('modes',i);schedule()});
+/* include: deck_controls.js */
+textureReady.then(()=>{ready=true;draw();document.body.dataset.ready='true'});
+</script></html>

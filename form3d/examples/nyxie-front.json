@@ -1,0 +1,63 @@
+[
+  {
+    "op": "create",
+    "sources": [
+      {
+        "kind": "studio",
+        "character": "nyxie",
+        "version": "Fusion10-Lite-R1",
+        "meshes": [
+          "NX_Face",
+          "NX_Eyes",
+          "NX_Lids",
+          "NX_Mouth",
+          "NX_Ears",
+          "NX_Hair",
+          "NX_Details",
+          "NX_Body",
+          "NX_Coat"
+        ],
+        "split_iris": true
+      }
+    ]
+  },
+  {
+    "op": "static_review",
+    "rev": 0,
+    "focus": [
+      "NX_Eyes",
+      "NX_Lids",
+      "NX_Iris.L",
+      "NX_Iris.R"
+    ],
+    "views": [
+      "front"
+    ],
+    "mode": "anime",
+    "camera": {
+      "size": [572,560],
+      "center_mm": [0,0,1560],
+      "width_mm": 471
+    },
+    "references": [
+      {
+        "image": "turnaround.png",
+        "image_anchors": [
+          [
+            [276,152],
+            [-45.5,-78,1491]
+          ],
+          [
+            [328,152],
+            [45.5,-78,1491]
+          ]
+        ]
+      }
+    ],
+    "columns": [
+      "reference",
+      "candidate"
+    ],
+    "out": "nyxie-aligned.png"
+  }
+]

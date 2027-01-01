@@ -1,0 +1,202 @@
+{
+  "bases": {
+    "siroino": {
+      "objects": {
+        "body": "SiroinoSotai_PC"
+      }
+    },
+    "sick": {
+      "objects": {
+        "body": "SiroinoSotai_PC",
+        "face": "Face",
+        "scalp": "Hair_Bace",
+        "hair.front": "Hair_Front",
+        "hair.back": "Hair_Back",
+        "top": "Cloth",
+        "skirt": "Skirt",
+        "socks": "Socks"
+      },
+      "controls": {
+        "face": {
+          "surprise.L": "Eye_Surprised_L",
+          "surprise.R": "Eye_Surprised_R",
+          "lookOut.L": "Pupil_Far_L",
+          "lookIn.R": "Pupil_Near_R",
+          "lookOut.R": "Pupil_Far_R",
+          "lookIn.L": "Pupil_Near_L"
+        }
+      },
+      "expressions": {
+        "surprise": {
+          "bind": {
+            "face.surprise.L": 1,
+            "face.surprise.R": 1
+          }
+        },
+        "lookLeft": {
+          "bind": {
+            "face.lookOut.L": 0.51,
+            "face.lookIn.R": 1
+          },
+          "excludes": [
+            "lookRight"
+          ]
+        },
+        "lookRight": {
+          "bind": {
+            "face.lookOut.R": 0.51,
+            "face.lookIn.L": 1
+          },
+          "excludes": [
+            "lookLeft"
+          ]
+        }
+      },
+      "pose_limits_mm": {
+        "skirt": 60,
+        "body": 20,
+        "top": 20,
+        "socks": 20
+      }
+    },
+    "sick-head": {
+      "objects": {
+        "face": "Face",
+        "scalp": "Hair_Bace"
+      }
+    },
+    "victoria-head": {
+      "objects": {
+        "face": "Face",
+        "hair": "Hair001"
+      }
+    },
+    "iris-head": {
+      "objects": {
+        "face": "Face",
+        "eye.L": "Echo_EyeL",
+        "eye.R": "Echo_EyeR",
+        "hair": "Echo_Hair"
+      }
+    }
+  },
+  "regions": {
+    "top": "clothing",
+    "skirt": "clothing",
+    "socks": "clothing",
+    "scalp": "scalp"
+  },
+  "fingers": [
+    ["{digit}Proximal_{initial}", "{digit}Intermediate_{initial}", "{digit}Distal_{initial}"],
+    ["J_Bip_{initial}_{digit}1", "J_Bip_{initial}_{digit}2", "J_Bip_{initial}_{digit}3"],
+    ["{side}{digit}Proximal", "{side}{digit}Intermediate", "{side}{digit}Distal"]
+  ],
+  "bones": {
+    "hips": [
+      "Hips",
+      "J_Bip_C_Hips"
+    ],
+    "head": [
+      "Head",
+      "J_Bip_C_Head"
+    ],
+    "neck": [
+      "Neck",
+      "J_Bip_C_Neck"
+    ],
+    "spine": [
+      "Spine",
+      "J_Bip_C_Spine"
+    ],
+    "LeftUpperArm": [
+      "UpperArm_L",
+      "J_Bip_L_UpperArm"
+    ],
+    "LeftLowerArm": [
+      "LowerArm_L",
+      "J_Bip_L_LowerArm"
+    ],
+    "LeftUpperLeg": [
+      "UpperLeg_L",
+      "J_Bip_L_UpperLeg"
+    ],
+    "LeftLowerLeg": [
+      "LowerLeg_L",
+      "J_Bip_L_LowerLeg"
+    ],
+    "LeftHand": [
+      "Hand_L",
+      "J_Bip_L_Hand"
+    ],
+    "LeftFoot": [
+      "Foot_L",
+      "J_Bip_L_Foot"
+    ],
+    "RightUpperArm": [
+      "UpperArm_R",
+      "J_Bip_R_UpperArm"
+    ],
+    "RightLowerArm": [
+      "LowerArm_R",
+      "J_Bip_R_LowerArm"
+    ],
+    "RightUpperLeg": [
+      "UpperLeg_R",
+      "J_Bip_R_UpperLeg"
+    ],
+    "RightLowerLeg": [
+      "LowerLeg_R",
+      "J_Bip_R_LowerLeg"
+    ],
+    "RightHand": [
+      "Hand_R",
+      "J_Bip_R_Hand"
+    ],
+    "RightFoot": [
+      "Foot_R",
+      "J_Bip_R_Foot"
+    ]
+  },
+  "studio": {
+    "nyxie": {
+      "regions": {
+        "NX_Face": "face",
+        "NX_Eyes": "eye",
+        "NX_Lids": "lashes",
+        "NX_Hair": "hair",
+        "NX_Mouth": "mouth",
+        "NX_Hands": "hand",
+        "NX_Ears": "ear",
+        "NX_Cuffs": "cuff",
+        "NX_Ruby": "accessory",
+        "NX_ShortSkirt": "skirt",
+        "NX_Coat": "clothing"
+      },
+      "contacts": [
+        [
+          "NX_Ruby",
+          "NX_Cuffs"
+        ],
+        [
+          "NX_Hands",
+          "NX_ShortSkirt"
+        ],
+        [
+          "NX_Hair",
+          "NX_Eyes"
+        ],
+        [
+          "NX_Hands",
+          "NX_Ears"
+        ]
+      ],
+      "clips": [
+        "turn",
+        "explain",
+        "yes",
+        "one",
+        "thanks"
+      ]
+    }
+  }
+}

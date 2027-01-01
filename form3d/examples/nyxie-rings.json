@@ -1,0 +1,77 @@
+[
+  {
+    "op": "create",
+    "sources": [
+      {
+        "kind": "studio",
+        "character": "nyxie",
+        "version": "Fusion10-Lite-R1",
+        "meshes": [
+          "NX_Shoes",
+          "NX_Hosiery",
+          "NX_Body",
+          "NX_Lining"
+        ]
+      }
+    ]
+  },
+  {
+    "op": "detail_check",
+    "hoops": [
+      {
+        "part": "NX_Shoes",
+        "seed_mm": [-65,-150,728]
+      },
+      {
+        "part": "NX_Shoes",
+        "seed_mm": [65,-150,728]
+      }
+    ]
+  },
+  {
+    "op": "static_review",
+    "rev": 0,
+    "focus": [
+      "NX_Shoes"
+    ],
+    "mode": "material",
+    "camera": {
+      "size": [300,300],
+      "center_mm": [-65,-151,744],
+      "width_mm": 44
+    },
+    "views": [
+      "front"
+    ],
+    "columns": [
+      "candidate",
+      "raking",
+      "diffuse",
+      "normals"
+    ],
+    "out": "nyxie-ring-left.png"
+  },
+  {
+    "op": "static_review",
+    "rev": 0,
+    "focus": [
+      "NX_Shoes"
+    ],
+    "mode": "material",
+    "camera": {
+      "size": [300,300],
+      "center_mm": [65,-151,744],
+      "width_mm": 44
+    },
+    "views": [
+      "front"
+    ],
+    "columns": [
+      "candidate",
+      "raking",
+      "diffuse",
+      "normals"
+    ],
+    "out": "nyxie-ring-right.png"
+  }
+]

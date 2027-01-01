@@ -1,0 +1,55 @@
+#image #styleLibrary{margin:-6px 0 16px;background:#f0ebfa;color:#573a80}
+#lookLibrary{--violet:#493568;--rule:#e6e3ec;font:14px/1.5 "Microsoft YaHei UI",sans-serif;color:#282436;width:min(1160px,96vw);max-width:none;padding:0;border:none;border-radius:18px;box-shadow:0 18px 80px #22143736;overflow:auto}
+#lookLibrary *{box-sizing:border-box}
+#lookLibrary::backdrop{background:#1b112d66}
+#lookLibrary [hidden]{display:none!important}
+#lookLibrary :is(button,select,input[type=text]){font:inherit;color:inherit;min-width:0;background:white;border:1px solid var(--rule);padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+#lookLibrary :is(button,select,input):disabled{opacity:.48;cursor:default}
+#lookLibrary button:enabled:hover{background:#f1edf8;color:#422962}
+#lookLibrary button.lk-main,#lookLibrary button[aria-pressed=true]{background:var(--violet);color:#fff;border-color:var(--violet)}
+#lookLibrary .lk-top,#lookLibrary .lk-switch,#lookLibrary .lk-tools,#lookLibrary .lk-actions>div:last-child,#lookLibrary .lk-save,#lookLibrary .lk-selection{display:flex;align-items:center;gap:8px}
+#lookLibrary .lk-top{padding:16px 20px;border-bottom:1px solid var(--rule);gap:24px}
+#lookLibrary strong{font-size:19px}
+#lookLibrary [data-action=close]{margin-left:auto;border:none;font-size:24px;line-height:1}
+#lookLibrary .lk-switch{background:#f3f1f7;border-radius:10px;padding:3px;gap:2px}
+#lookLibrary .lk-switch button{padding:6px 14px;border:none}
+#lookLibrary button[aria-pressed=false]{background:transparent;color:#655d75}
+#lookLibrary .lk-layout{display:grid;grid-template-columns:minmax(0,1fr) 352px;height:min(690px,73dvh);min-height:390px}
+#lookLibrary .lk-stage{background:radial-gradient(ellipse,#fff,#eeecf5);display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0}
+#lookLibrary .lk-pair{display:flex;min-height:0;gap:1px}
+#lookLibrary figure{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;margin:0;flex:1;min-height:0;min-width:0}
+#lookLibrary figure:first-child{border-right:1px solid #dcd8e6}
+#lookLibrary:not([data-mode=illustration]) .lk-pair:has(figure:first-child:not([hidden])){flex-direction:column}
+#lookLibrary figure span{color:#756e84;text-align:center;padding:16px}
+#lookLibrary figcaption{padding:8px;overflow-wrap:anywhere;font-size:13px;color:#584a6e}
+#lookLibrary canvas{display:block;object-fit:contain;width:100%;height:100%;min-height:0;cursor:default}
+#lookLibrary .lk-tools{justify-content:center;flex-wrap:wrap;padding:12px}
+#lookLibrary a{color:var(--violet);padding-inline:8px}
+#lookLibrary fieldset{display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:0;border:0;border-left:1px solid var(--rule)}
+#lookLibrary .lk-scroll{flex:1;min-height:0;overflow:auto;padding:20px}
+#lookLibrary select{max-width:none}
+#lookLibrary select:first-child,#lookLibrary input[type=text]{flex:1;width:0}
+#lookLibrary input[type=text]{cursor:text}
+#lookLibrary .lk-origin,#lookLibrary .lk-default,#lookLibrary .lk-note{color:#756e84;font-size:13px;overflow-wrap:anywhere}
+#lookLibrary .lk-origin{margin:8px 0 16px}
+#lookLibrary label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:31px;font-size:14px;margin:5px 0}
+#lookLibrary input{accent-color:var(--violet)}
+#lookLibrary input[type=checkbox]{width:17px;height:17px}
+#lookLibrary input[type=range]{flex:1;min-width:40px}
+#lookLibrary input[type=color]{width:48px;height:26px;border:0;padding:1px;background:white}
+#lookLibrary output{font:13px/1.2 'Consolas',monospace;text-align:right;color:#604582;width:39px}
+#lookLibrary .lk-save{border-top:1px solid var(--rule);margin:18px 0 10px;padding-top:18px}
+#lookLibrary .lk-actions{padding:14px 20px 18px;border-top:1px solid var(--rule)}
+#lookLibrary .lk-actions>div:last-child{justify-content:space-between;margin-top:10px}
+#lookLibrary .lk-actions button{padding-inline:10px}
+#lookLibrary .lk-note{padding:8px 20px;border-top:1px solid var(--rule);min-height:36px;max-height:90px;overflow:auto}
+#lookLibrary .lk-error{color:#a63742}
+@media(max-width:800px){
+  #lookLibrary .lk-layout{display:block;height:auto}
+  #lookLibrary .lk-stage{height:45dvh}
+  #lookLibrary .lk-top{gap:8px;padding:10px}
+  #lookLibrary .lk-switch button{padding-inline:8px}
+  #lookLibrary fieldset{border:none}
+  #lookLibrary .lk-scroll{flex:auto}
+  #lookLibrary .lk-actions{padding:12px}
+}

@@ -1,14 +1,85 @@
 # 虚拟出镜与讲解视频
 
-用户要讲角色制作过程、让角色出镜、制作口型或交付出镜素材时读本章。沿用[主流程](../SKILL.md)的待办、指定版本、授权和过程展示要求。只问投入或只维护 Skill 时，不生成视频。只做人物层就交人物层，避免擅自修改原录屏、字幕、文稿和声音。
+制作讲解、口型或出镜素材时沿用[主流程](../SKILL.md)的待办、版本、授权和展示要求。只问投入或维护 Skill 时不出视频。只交人物层时不改原录屏、字幕、文稿和声音。
+
+## 演播室风格库
+
+按目标角色查库。`clear-illustration` 沿用该角色的材质与配色，只有 `--character white-knight` 加载白发骑士专用银发、白甲和机位。夜希 Fit03 单独适配。未登记模型直接传 `--source`，补材质映射时给它独立 ID。
+
+```powershell
+python -X utf8 -B -m form3d studio styles list --character nyxie
+python -X utf8 -B -m form3d studio styles show --character nyxie --channel realtime
+python -X utf8 -B -m form3d studio illustrate --character nyxie --preset clear-illustration --out "夜希试色.png"
+python -X utf8 -B -m form3d studio illustrate --source "新角色.glb" --preset clear-illustration --out "新角色试色.png"
+```
+
+从 `presets` 读取名称、ID、修订号和兼容性。只选择 `compatible` 为真的项。静帧走 Blender，支持 PNG 和可编辑的 BLEND。实时预设走 `studio render --preset ID --preset-revision 版本号`，沿用原有镜头参数。演播室「画面 → 风格库」可固定对照、试用和另存。原生播放版从顶栏进入。试用不会改角色默认。
+
+通用风格写入 `styles save`，角色专用材质匹配、色板和局部参数写入 `styles adapt`。用 `styles apply` 单独固定某角色版本的实时或静帧风格。默认值保留选定的修订和设置，后续另存不影响它。需要回退时从 `styles history` 选旧修订重新应用，或按通道 `styles reset` 恢复初始设置。参见[完整命令和示例](../form3d/studio/README.md#风格库)。
+
+本机 Session 的 `studio_styles` 使用 `D:/Tools/Python310/python.exe`，单跑 `studio styles` 也支持 Python 3.12。
 
 ## 先核对最新模型
 
-先确定要用的母版、播放文件或已渲染的人物层。用户要求“改完模型另存，渲染一段看看”时，从[另存的 Blender 工程](motion.md#看实际交付文件)直接出片。只改现成视频的剪辑、字幕或声音时，优先复用已有画面。
+先确定要用的母版、播放文件或已渲染的人物层。用户指定实时演播室或沿用之前的实时效果时，从对应播放版出片。指定离线布光时从[另存的 Blender 工程](motion.md#看实际交付文件)出片。只改现成视频的剪辑、字幕或声音时，优先复用已有画面。
 
-1. 核对用户选定的工程和项目待办。夜希（Nyxie）还要查 `artifacts/midnight-cat/TODO.md`。未指定时使用最近确认的完整定稿，排除局部试验和轻量副本。版本号或修改时间不能单独证明定稿。
+1. 核对用户选定的工程和项目待办。夜希出镜默认按[正式演播室](#夜希用-form3d-演播室)当前启用的版本制作。其他角色未指定版本时使用最近确认的完整定稿。版本号或修改时间不能单独证明定稿。
 2. 有可复用的镜头或预设时，核对模型路径、骨架、表情控制、材质和出镜机位。用户指定旧版时按指定版。无法判定定稿时说明缺少的依据，避免擅换模型。
-3. 新镜头从选定的 Blender 工程试帧。已有匹配预设时可用 [`presenter`](#用已有预设快速出镜)。需要实时播放时，在实际播放环境复核模型、绑定、动作和复位。记录母版、播放文件、干声、时间表、机位、出镜区间和输出位置。
+3. 新镜头在实际出片环境试帧。已有匹配预设时可用 [`presenter`](#用已有预设快速出镜)。记录母版、播放文件、干声、时间表、机位、出镜区间和输出位置。
+
+### 夜希用 Form3D 演播室
+
+本机夜希预览、表演视频和透明人物层共用正式演播室。新镜头读取当前启用的夜希，包括已启用的轻量播放版。演播室切换版本后用新镜头名。若用户指定其他版本，先用 `python -m form3d studio status --character nyxie --version <版本>` 核对，按指定版本出片，保留当前默认设置。
+
+问“现在最新的是哪个”时，先不带 `--version` 查 `studio status`，再用 `studio versions` 核对候选。报当前启用的完整版本、实际 GLB 和默认画风。若最近改过的文件与启用版不同，分别列出。`activeVersion` 是当前默认，`version` 是本次查询对象，`followActive` 表示本次跟随默认。`rig` 是绑定名，多版可共享。`styleSource` 表明 `defaultStyle` 来自版本、绑定或兜底值。文件修改时间只能帮助找候选。
+
+用户要求同步时，先分清要同步的是模型还是风格。核对 `synchronized` 和 `changed`，确认此次指定的播放文件、母版、依赖以及实际出片入口。演播室的 `staticReview` 记录这份模型静态装配的独立检查结果。换版不沿用旧版记录，已有效的不重复办理。只查状态、列版本和静态对照无需启动表演。用户确认切换后，检查新镜头是否仍写死旧版本或旧风格，保留明确指定的历史镜头。别把试播、试色、旧片复用当作更换默认。
+
+透明人物层直接用 `presenter midnight-cat`。指定已登记的播放版用 `--version 版本名`，选择上色用 `--style`。返回的 `studio.version`、`studio.style`、`studio.master` 和 `scene` 分别记录模型版本、上色、母版和播放文件。镜头沿用输入的尺寸、机位、口型和时码。需要完整演播室编排时用 `python -m form3d studio render --character nyxie --id <表演名>`。缺少本机演播室、所选版本或复审记录时，报告具体原因，不自动切回历史模型。
+
+问“以后会不会自动变成这样”时，分别交代当前启用版、指定的试播版、默认上色和已生成的旧镜头。`--reuse` 直接读旧镜头，不能同时换版本或改上色。要[对照转头](turn-comparison.md)时先查左右两栏实际加载的文件。
+
+### 夜希 41 的 Fit03
+
+在技能根目录查当前启用版。第二条只查 Fit03 的登记，不切换默认。
+
+```powershell
+python -B -X utf8 -m form3d studio status --character nyxie
+python -B -X utf8 -m form3d studio status --character nyxie --version Fusion10-Gold10-HairFlow41-Fit03
+```
+
+**建模与播放。** 按 `files.master.path` 打开母版，按 `files.runtime.path` 核对演播室实际使用的 GLB。Fit03 正式文件是 `artifacts/midnight-cat/夜希41-Fit03/` 下的 `Nyxie-41-Fit03.blend` 和 `Nyxie-41-Fit03.glb`。这版以「原裙侧面修形」的 Depth 母版为基础，沿用 Depth-Motion 内纱权重。保留裙撑、正面开口、翻褶、银边与紫纱，外裙和紫纱试裁样留作参考。
+
+GLB 内的 `atelier.release` 为 `Fit03`。`atelier.fit` 仍为 `Fit02`，表示绑定和表情等部件沿用原有结构。判定出镜版本看演播室的 `version`。
+
+**保留表演。** 接续 Fit02 原脸、五官、贴图、自然呼吸、发束防拉伸、猫耳、袖口与裙摆跟随。完整的「侧听与招手」在「动作 → 回应」单独播放。面捕页使用 MediaPipe，保留十二种手动表情、自然过渡和自动联动，GNM 用于离线动作导入。
+
+**上半身动捕。** 演播室顶栏的「上半身动捕」打开 `/facetrack.html`。Fit03 和 Fit02 在半身景别可同时驱动表情、躯干、双臂、手腕和手指。单摄像头的深度与画外肘部为估算。仅需脸部时关闭「上半身跟随」并选近景。录制只保存动作参数，可继续读取旧面捕文件。模型路径和输入条件见[演播室说明](../form3d/studio/README.md#夜希的上半身动捕)。
+
+**改动后复核。** 改裙或重导时保留 `wardrobe.motion.layeredSkirt` 和紫纱网格 `NX_Lining` 的 `_NXFLUTTER` 权重。用 Form3D 的转身、行走和停步检查外裙与里衬、束腰下方外裙与短裙，以及花边与袜带的避让。普通 GLB 查看器只适合看基础造型。改到表演或面捕时，用原机位核对正脸、眨眼和转头时的发束。
+
+Fit03 的[整合脚本](../artifacts/midnight-cat/夜希41-Fit03/fit03.py)记录了母版和播放文件的来源。继续改模时以已启用的母版为准。用[全身动作](../artifacts/midnight-cat/夜希41-Fit03/夜希-Fit03-全身动态.mp4)和[十二种表情](../artifacts/midnight-cat/夜希41-Fit03/面部捕捉/夜希-Fit03-十二种表情.png)对照既有表现。
+
+**保留 Fit02。** 仅做旧版对照时给相应命令加 `--version Fusion10-Gold10-HairFlow41-Fit02`。用户要求回退默认时，执行 `python -B -X utf8 -m form3d studio activate --character nyxie --version Fusion10-Gold10-HairFlow41-Fit02`，重新打开演播室并核对当前启用版。
+
+### 合并、同步和回退
+
+1. 按用户最后一次选择定基准。区分认可、仅试看和明确撤回的部分。列清要带回哪版的哪一件、要保护哪一件。保留基准版本和原镜头。某一版曾经做过、在展示图里出现过，都不能证明它已经进入播放文件。
+2. 只有模型改动才需要另存母版、更新播放文件并登记。核对同拓扑部件时用 `studio reconcile --against 基准 --version 候选 --take 来源 网格 通道`，按需重复 `--take`。它只读数据。核对 `checks`、`unexpected` 和 `passed`，区分原来已有、已采用、遗漏和无法对应。换拓扑后查接缝、权重和动作。只改颜色时用 `studio compare --appearance-only`，用 `--protect` 保护其他部件，按需用 `--expect-groups` 查分区。不能将运行时动作修正算作网格改动。
+3. 只合并画风时，核对版本的默认风格及其依赖，保留旧版的选择。看 `studio status` 的 `appearance`。其中 `hd` 取自播放文件，空值表示未记录。`compatible` 只核对风格与文件标记，不能代替试帧。文件已同步也可能有旧窗口或旧镜头继续使用先前风格。
+4. 获准启用且完成该版所需复审后才切默认。需要核对来源时，给 `studio activate` 带同一组基准和来源。重新载入演播室，以新镜头核对实际版本、画风、微距开关与本次涉及的动作。旧视频不会跟着变化。回退时启用保留的登记版，移除仅供对照的参数。只要求试验就不切换。
+
+**只核对动作时用本机演播室的 `check`。** 例如检查俯身与起跳之间的两个方向，在已配置该角色和动作的工程下运行下例。用户指定版本时同时传 `--version`。其他角色从自己的动作目录选，先核实当前播放器支持的检查方式。
+
+```powershell
+python -X utf8 -B -m form3d studio check --character nyxie --transitions lowlook:spring,spring:lowlook --continuous --mesh-contacts correct
+```
+
+只查步行就把 `--transitions` 和它的参数换成 `--action walk`，整条已保存表演用 `--id 表演名`，保留 `--continuous`。默认代表帧不能证明连续动作通过。只量原始交叉用 `--mesh-contacts detect`。问题在固定地面时，核对 `checked` 对应动作里 `travel.applied` 及实际脚底轨迹。
+
+看 `motion.mesh.checked` 确认有检测对象，按 `residualFrames`、`byPair` 追查残余帧和部件。精确模式的 `before` 和 `after` 是修正前后累计的交叉面配对。`seamDriftMM` 量接缝两侧修正量的差，`maxChangeMM` 量沿布面转移后的帧间修正变化。`writeErrorMM` 只说明写入与读回的一致程度。未提供的结果记作未测。碰撞体重叠为零仍要查[关节](rigging.md#先分清姿势和变形)和[实际衣层](cloth-simulation.md#深度穿模与连续形变)。这些检查不输出视频，不能用来判断镜头中的最终观感。
+
+用户问“能否稳定 60 帧”时，按[实测记录](optimization.md#复查演播室的实测记录)分别看实时播放、录制、编码和物理缓存。做固定成片可复用同一版有效的计算结果。换了绑定、动作或碰撞设置后，重新核对计算范围与残留相交。
 
 ### 先看出镜细节
 
@@ -67,23 +138,37 @@
 
 ## 让同一套动作适应不同讲稿
 
-- **读前后句，再定反应。** 把语义、听到的音高变化、轻重、语速和停顿放在同一条时间线上。“谁怕啦”接在惊跳和松气之后，可以先回避目光，再抬眼故作镇定。脱离上下文只有问号，不能直接配好奇。对白和语气不一致时优先保留可听到的节奏与角色气质。沿用项目选定的声音，换稿不沿用旧稿嘴形时间。
+- **读前后句，再定反应。** 把语义、听到的音高变化、轻重、语速和停顿放在同一条时间线上。“谁怕啦”接在惊跳和松气之后，可以先回避目光，再抬眼故作镇定。脱离上下文只有问号，不能直接配好奇。对白和语气不一致时优先保留可听到的节奏与角色气质。沿用项目选定的声音，换稿不沿用旧稿嘴形时间。 选同一句否认，分别放进受惊后的玩笑和严肃澄清里试。复查眉眼与手势是否合乎前文，别让“不会笑”因为含有“笑”就触发大笑。
 - **长讲解允许少动。** 标出每段真正需要强调的判断、比较、举例和停顿。记录上次用手、落点、幅度、动作方向与结束姿势。相邻句共享姿势，允许只转眼、换气或移重心。看整段的动作顺序和重复间隔，尤其是后半段。连续几句“摊手、复位、摊手”时先删掉无意义的复位和强调，再考虑补动作。待机循环、眨眼与语音错开。
 - **从最终图表反推手势。** 先核对数值、单位、比较方向和数据点，区分图上已有内容与后加标记。把原图目标经裁切、缩放、留白、镜头与动效变换到成片坐标。选能自然够到且不挡图的手。通常先看目标，头肩跟随，手指与重音或高亮会合，读完再看回观众。必要时让位、换手或只用视线和高亮。指尖投影准确仍要看肘腕、袖口和字幕。画面换边要重新算目标。
 - **用换稿验证复用。** 沿用一段已定干声试原表演，再用已有的不同长度、停顿或目标位置检查安排。没录音时可先看计划，分清预估时点和实际音素。复查[前后动作与硬切](animation.md#检查动作之间的切换)。只需排演就到这里，不为测试重复配音或整片渲染。
 
+### 自动讲图时怎样发现指错
+
+将每个互动对应到“哪张图、哪个系列、哪个标签、什么数值和单位、哪段发音”。优先读原数据，再和画面核对。只有图片时核对文字与柱、点、曲线的归属。遇到同名、并列或冲突，保留确定的部分，对不确定的目标暂用讲解手势并标出原因。
+
+例如两张图都有“周四”，一张讲分钟，一张讲页数。“从九页到十六页，多读了七页”要在页数图上找到两个数，再核对差值。若图上是十五页，不能转去另一张图找十六，也不能照旧把七页标亮。说到标签时可以先转眼，在读数重音附近停稳指尖。核对最终画面里的指腹或指尖、袖口和数字，确保高亮持续到数字读完。相邻目标可沿用同一姿势，避免反复收手。
+
+### 改一句话时保住其余表演
+
+沿用本项目指定的声音和设置。夜希曾指定银狼，实际选用以本次要求和当前项目为准。换音色、改语速或局部补录后，先听受影响句和前后接点，再按实际发音更新嘴形、视线、手势、图表高亮、切镜和字幕时点。保留已锁定的手调动作和未改录音。时长变化要同步移动后续时间点，不能按全片时长等比缩放。检查恢复播放、切回单动作再返回和重新打开后的同步。
+
+排查长讲解重复时，固定同一条干声，对照前后两版实际选用的动作、相邻组合、间隔和每次回到同一站姿的时机。即使动作名称都不同，也要检查是否一直同手、同幅度、同节奏。只算过动作表就说排演结果，不能替代长时间观看和回听。
+
 ## 用已有预设快速出镜
 
-下方的 Fusion02 是一份历史预设。使用前先[核对版本](#先核对最新模型)，按当前模型的控制器和机位准备预设。
+夜希项目省略 `--profile`，其他项目指定 `--profile nyxie`。旧参数 `--profile nyxie-fusion02` 在 WebGL 下也跟随演播室启用版。
 
-优先沿用已接受的镜头。要改话音但明确要求沿用口型时，复用旧人物层并说明同步近似，保留原始镜头。新录音需要对口型时，先拿到剪定的完整干声、字幕及时间点，再算出镜动作。角色工具不切断配音、不另启语音模型，也不改动母版、字幕或视频。
+新镜头跟随演播室所选版。Fit03 和 Fit02 用「插画动态 · 发束线稿精修」(`anime-cel-fit`)，保留原脸与薄纱，关闭高清微距。脸颊版和 Fit01 用「插画动态 · 发束线稿」。在 `presenter` 或 `form3d studio render` 加 `--style anime-cel-hair` 可切回旧效果。`--white-border` 只加白边，透明层也保留。`--style anime-white` 还会切换到 Anime Style。精修版用 `--without-fit glint,follow` 临时关掉亮带和额外跟随，见[分项试播](turn-comparison.md#分项试播)。换风格时另取镜头名，`--reuse` 沿用旧片。
+
+优先沿用认可的镜头。改话音但指定保留口型时，复用旧人物层，说明同步近似并保留原镜头。新录音需对口型时，先拿定稿干声、字幕和时间点再算动作。不切断配音、不另启语音模型，不改母版、字幕或视频。
 
 ### 从同一段录音取几个镜头
 
 在本 Skill 根目录运行。下例假设 `$voice` 和 `$subtitles` 已是本期文件的绝对路径，录音超过 10 秒。把时间换成本期要用的区间。先取几个姿势看图，满意后只补其余帧。重新调用前可直接读取上次的结果。
 
 ```powershell
-$shot = @('presenter', 'midnight-cat', '--profile', 'nyxie-fusion02', '--take', 'lesson-a',
+$shot = @('presenter', 'midnight-cat', '--take', 'lesson-a',
           '--voice', $voice, '--cues', $subtitles, '--window', '0', '2', '--window', '8', '10')
 python -X utf8 -B scripts/run.py @shot --frames 0 7 24 33
 $layer = python -X utf8 -B scripts/run.py @shot | ConvertFrom-Json
@@ -112,7 +197,7 @@ python -X utf8 -B scripts/run.py presenter midnight-cat --take lesson-a --reuse
 
 ### 预设与本地资源
 
-通用入口在 [scripts/presenter](../scripts/presenter/)。角色特有的骨名、镜头、控制映射和幅度在[夜希 Fusion02 示例预设](../assets/presenter/nyxie-fusion02.json)。其它项目使用自己的 JSON 路径，绑定不同就更换映射。Blender 入口适用于用场景浮点属性和局部姿势骨控制的工程。实时入口需要实现相同 Presenter 接口的项目场景。普通 GLB 不含该套动作、衣物和眼神控制。
+通用入口在 [scripts/presenter](../scripts/presenter/)。[夜希出镜预设](../assets/presenter/nyxie-fusion02.json)保留原文件名，提供镜头、控制映射和幅度。其他角色使用各自的 JSON 路径。Blender 入口适用于用场景浮点属性和局部姿势骨控制的工程。实时入口需要实现相同 Presenter 接口的项目场景。
 
 | 方式 | 准备和选择 |
 | --- | --- |
@@ -120,11 +205,7 @@ python -X utf8 -B scripts/run.py presenter midnight-cat --take lesson-a --reuse
 | Cycles | `--engine cycles` 只读打开完整 Blender 工程。要保留原片的光照、发丝、纱袖和金属反射时采用。默认 3 次采样加降噪，近景可按需调高 `--samples`。 |
 | Eevee | `--engine eevee` 沿用 Blender 工程、相机和姿势，默认 32 次采样。核对透明布料颗粒和阴影。短段先计入着色器编译时间。 |
 
-夜希模型不随 Skill 分发。以下仅用于复原历史预设，位置相对 `artifacts/midnight-cat/`。
-
-1. 完整版 `Nyxie-Fusion02-Body05-Brooch04.blend` 使用 B4 发色和修正过的双侧翻领。检查场景属性“领口滚边”。同名早期文件可能缺少这一修正。优先整套衣物一次渲染，避免后补衣边。
-2. 实时版取同版项目的完整 `Nyxie-Realtime-09/` 与相邻 `Nyxie-Realtime-06/`。前者包括 `Nyxie-Fusion02.glb`、`B4-Fusion02.png`、动作库、表情、着色器和场景文件，后者提供 Three.js 加载器、场景及物理控制。不要只复制 GLB。恢复本机 `local.json` 中的工具路径后先取中性、说话和转头帧。无对应实时模型就明确选择完整 Blender 工程，不能偷偷换角色或版本。
-3. [披肩内层校正](../assets/presenter/fusion02-fit.mjs) 新版按分区标记定位，旧版才核对定位点和顶点范围。只动胸饰下方的内层，保住缝线和银边。历史预设可能仍指向旧的合并网格，检查胸针时以实际加载版本为准。
+夜希模型与演播室需在本机另行配置。WebGL 使用演播室的材质、面部和[披肩内层校正](../assets/presenter/fusion02-fit.mjs)。抽帧和补帧时从每个出镜区间开头推演动作，只写请求的缺帧。明确使用 Blender 时用 `--blend` 指定工程。要复原历史 Blender 镜头才用 `--profile nyxie-fusion02 --engine cycles` 或 `--engine eevee`，对应 `artifacts/midnight-cat/Nyxie-Fusion02-Body05-Brooch04.blend`，检查场景属性“领口滚边”。
 
 ## 在已有 Blender 工程内写入独立动画轨
 

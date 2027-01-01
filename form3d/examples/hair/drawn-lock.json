@@ -1,0 +1,31 @@
+[
+  {"op":"create","sources":[{
+    "kind":"hair_wall","id":"fringe","steps":56,"columns":14,
+    "depth_mm":[1.6,5,3.2,0],
+    "edge_fit":{"views":{
+      "front":{
+        "camera":{"view":"front","size":[401,401],"center_mm":[0,0,0],"width_mm":100.25},
+        "a_px":[[0,180,36],[0.2,138,82],[0.4,130,155],[0.6,149,236],[0.8,192,308]],
+        "b_px":[[0,220,36],[0.2,228,92],[0.4,225,163],[0.6,221,239],[0.8,227,306]],
+        "tip_px":[252,352]
+      },
+      "side":{
+        "camera":{"view":"side","size":[401,401],"center_mm":[0,0,0],"width_mm":100.25},
+        "a_px":[[0,200,36],[0.2,176,82],[0.4,162,155],[0.6,159,236],[0.8,168,308]],
+        "b_px":[[0,200,36],[0.2,180,92],[0.4,167,163],[0.6,163,239],[0.8,170,306]],
+        "tip_px":[188,352]
+      },
+      "three":{
+        "usage":"holdout",
+        "camera":{"view":"three","size":[401,401],"center_mm":[0,0,0],"width_mm":100.25},
+        "a_px":[[0.4,124,155],[0.8,171,308]],
+        "b_px":[[0.4,194,163],[0.8,198,306]],
+        "tip_px":[228,352]
+      }
+    }},
+    "split":0.74,"tips":[{"share":2},{"share":1,"length":0.7}],
+    "layers":{"inset_mm":1.1,"heights_mm":[0,0.45,1.1],"fine":7,"wisps":2,"seed":18},
+    "finish":{"base":"#493669","ends":"#525ba6","shine":"#b19adb","strength":0.42,"seed":5}
+  }]},
+  {"op":"hair_connectivity","only":["fringe"],"intersections":true}
+]

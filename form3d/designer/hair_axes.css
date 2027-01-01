@@ -1,0 +1,42 @@
+.hair-axes{box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;color:#263947;background:#f7f9fb;font:14px/1.45 "Microsoft YaHei",sans-serif}
+dialog.hair-axes{width:96vw;height:94dvh;margin:auto;border:0;border-radius:14px}
+dialog.hair-axes:not([open]),.hair-axes [hidden]{display:none}
+.hair-axes *{box-sizing:border-box}
+.hair-axes button{font:inherit;line-height:1.4;white-space:nowrap;cursor:pointer;border:1px solid #dae1e8;border-radius:7px;background:white;padding:6px 11px;color:inherit;height:auto;width:auto}
+.hair-axes button:hover{background:#edf3f6}
+.hair-axes button[aria-pressed=true],.hair-axes button.ax-save{color:white;background:#213d52;border-color:#213d52}
+.hair-axes button:disabled{opacity:.45;cursor:default}
+.hair-axes .ax-bar,.hair-axes .ax-views,.hair-axes .ax-foot,.hair-axes .ax-groups,.hair-axes .ax-edit{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hair-axes .ax-bar,.hair-axes .ax-foot{background:white;padding:12px 18px;gap:10px;border-bottom:1px solid #dce5eb}
+.hair-axes .ax-foot{padding:9px 18px;color:#607386;font-size:13px;justify-content:space-between;border-top:1px solid #dce5eb}
+.hair-axes .ax-bar strong{font-size:19px;margin-right:14px}
+.hair-axes .ax-bar label,.hair-axes .ax-row{display:flex;align-items:center;gap:5px}
+.hair-axes input{accent-color:#173d50}
+.hair-axes input[type=range]{width:100px}
+.ax-bob .bob-photos{container-type:size;flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));background:white}
+.ax-bob .bob-photos div{width:min(50cqw,50cqh);aspect-ratio:1;overflow:hidden;place-self:center}
+.ax-bob .bob-photos img{display:block;height:100%;width:auto;max-width:none}
+.ax-bob fieldset{margin:0;border:0;overflow:auto}
+.ax-bob fieldset label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ax-bob fieldset output{min-width:26px;text-align:right;font-variant-numeric:tabular-nums}
+.ax-bob [data-close]{margin-left:auto}
+.hair-axes .ax-center{display:flex;flex:1;min-height:0}
+.hair-axes .ax-stage{flex:1;touch-action:none;background:white;min-width:0;overflow:hidden;cursor:grab}
+.hair-axes .ax-stage svg{width:100%;height:100%;display:block;user-select:none}
+.hair-axes [data-id]{cursor:pointer}
+.hair-axes .ax-no-dots circle[data-id]{display:none}
+.hair-axes .ax-controls{stroke:#152c47;fill:#ffdb68;cursor:move}
+.hair-axes .ax-side{display:flex;flex-direction:column;gap:12px;width:240px;min-height:0;padding:16px;border-left:1px solid #dce5eb}
+.hair-axes .ax-list{display:flex;flex-direction:column;gap:4px;overflow:auto;flex:1}
+.hair-axes .ax-list button{text-align:left;display:block;overflow:hidden;text-overflow:ellipsis;border:0;border-left:4px solid transparent;flex-shrink:0}
+.hair-axes .ax-list button[aria-pressed=true]{color:#1b3046;background:#deebf5;font-weight:600}
+.hair-axes .ax-groups button{color:#7a8896;padding:5px 10px}
+.hair-axes .ax-groups button[aria-pressed=true]{background:var(--hue);border-color:var(--hue)}
+@media(max-width:760px){
+.hair-axes .ax-center{flex-direction:column}
+.hair-axes .ax-side{width:100%;height:32%;min-height:138px;padding:6px 12px;gap:4px}
+.hair-axes .ax-list{flex-direction:row;align-items:center}
+.hair-axes .ax-bar,.hair-axes .ax-foot{padding:8px}
+.hair-axes .ax-bar strong{font-size:16px;margin:0}
+.hair-axes button{font-size:13px;padding:4px 8px}
+}

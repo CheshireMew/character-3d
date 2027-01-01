@@ -1,0 +1,33 @@
+[
+  {"op":"create","sources":[
+    {"kind":"profile","id":"arm","color":"#f6c6bc","sides":96,"steps":8,
+      "sections":[[-40,22,19,19,0,2],[0,19,17,17,0,2],[62,23,21,21,0,2],
+                  [136,31,28,28,0,2],[226,32,30,30,0,2],[303,36,33,33,0,2]]},
+    {"kind":"wrap","id":"organza","parent":"arm","closed":true,"span":[0,1,0.2,0.8],
+      "samples":[168,68],"gap_mm":3,"thick_mm":0.34,"color":"#ac96c2","opacity":0.47,"fold_shade":0.86,
+      "puff":{"bulge_mm":43,"peak":0.27,"count":8,"pinch":0.70,"twist_deg":21,"phase_deg":23}},
+    {"kind":"profile","id":"block","sides":144,"steps":6,
+      "sections":[[199,79,74,74,0,2],[210,75,70,70,0,2],[258,52,48,48,0,2],[309,42,39,39,0,2]]},
+    {"kind":"wrap","id":"cape","parent":"block","closed":true,"span":[0,1,0,1],
+      "samples":[144,28],"gap_mm":0.2,"thick_mm":1.2,"color":"#272334"},
+    {"kind":"wrap","id":"piping","parent":"cape","closed":true,"span":[0,1,0.186,0.258],
+      "samples":[144,4],"gap_mm":0.2,"thick_mm":0.4,"color":"#f6f3ff"},
+    {"kind":"sewing","id":"lace","parent":"cape","edge":"bottom","detail":"ruffle",
+      "rows":16,"count":22,"width_mm":32,"height_mm":0.32,"turn_deg":-8,"curl_deg":38,
+      "lift_mm":6.2,"gather_mm":2.1,"scallop_mm":3.4,"color":"#f4eaff","fold_shade":0.88},
+    {"kind":"sewing","id":"heading","parent":"cape","edge":"bottom","detail":"ruffle",
+      "rows":12,"count":22,"width_mm":11,"height_mm":0.29,"turn_deg":25,"curl_deg":18,
+      "lift_mm":2.0,"gather_mm":0.85,"scallop_mm":1.3,"gap_mm":0.7,"color":"#a997c6","fold_shade":0.76},
+    {"kind":"wrap","id":"cuff","parent":"arm","closed":true,"span":[0,1,0.146,0.215],
+      "samples":[96,6],"gap_mm":5,"thick_mm":1.6,"color":"#282135"},
+    {"kind":"sewing","id":"wrist","parent":"cuff","edge":"bottom","detail":"ruffle",
+      "rows":12,"count":10,"width_mm":21,"height_mm":0.32,"turn_deg":36,"curl_deg":34,
+      "lift_mm":5.3,"gather_mm":1.3,"scallop_mm":2.5,"color":"#41344c","fold_shade":0.84}
+  ]},
+  {"op":"static_review","only":["arm","organza","cape","piping","lace","heading","cuff","wrist"],
+    "focus":["organza","lace","heading"],"mode":"material",
+    "views":["front",{"yaw_deg":58,"elevation_deg":-16}],"columns":["candidate"],
+    "camera":{"size":[510,750],"width_mm":250,"center_mm":[0,0,134]},
+    "pairs":[["organza","arm"],["lace","organza"],["lace","heading"],["lace","lace"]],
+    "out":"puff-sleeve.png"}
+]

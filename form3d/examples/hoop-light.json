@@ -1,0 +1,101 @@
+[
+  {
+    "op": "create",
+    "sources": [
+      {
+        "kind": "hoop",
+        "id": "ring",
+        "center_mm": [0,0,0],
+        "radius_mm": 14,
+        "wire_mm": 2.8,
+        "color": "#DEA75A"
+      }
+    ],
+    "design": {
+      "materials": {
+        "ring": {
+          "color": [0.84,0.47,0.14,1],
+          "metallic": 0.93,
+          "roughness": 0.32
+        }
+      }
+    }
+  },
+  {
+    "op": "propose",
+    "base": 0,
+    "edits": [
+      {
+        "op": "reshape",
+        "part": "ring",
+        "set": {
+          "wire_mm": 2.15
+        },
+        "limit_mm": 1
+      }
+    ],
+    "design": {
+      "materials": {
+        "ring": {
+          "color": [0.99,0.78,0.05,1],
+          "metallic": 0.93,
+          "roughness": 0.14
+        }
+      }
+    }
+  },
+  {
+    "op": "compose",
+    "base": 1,
+    "picks": [
+      {
+        "part": "ring",
+        "rev": 0,
+        "material": [
+          "color",
+          "roughness"
+        ]
+      }
+    ]
+  },
+  {
+    "op": "detail_check",
+    "base": 0,
+    "rev": 2,
+    "hoops": [
+      {
+        "part": "ring"
+      }
+    ],
+    "surfaces": [
+      {
+        "part": "ring"
+      }
+    ]
+  },
+  {
+    "op": "static_review",
+    "base": 1,
+    "rev": 2,
+    "focus": [
+      "ring"
+    ],
+    "views": [
+      "front",
+      50
+    ],
+    "mode": "material",
+    "columns": [
+      "base",
+      "candidate",
+      "raking",
+      "diffuse"
+    ],
+    "camera": {
+      "size": [306,306],
+      "center_mm": [0,0,0],
+      "width_mm": 36
+    },
+    "out": "ring-light.png"
+  }
+]

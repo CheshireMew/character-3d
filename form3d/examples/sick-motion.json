@@ -1,0 +1,99 @@
+[
+  {
+    "op": "create",
+    "sources": [
+      {
+        "kind": "base",
+        "version": "sick",
+        "controls": {
+          "face": {
+            "surprise.L": "Eye_Surprised_L",
+            "surprise.R": "Eye_Surprised_R",
+            "lookOut.L": "Pupil_Far_L",
+            "lookIn.R": "Pupil_Near_R",
+            "lookOut.R": "Pupil_Far_R",
+            "lookIn.L": "Pupil_Near_L"
+          }
+        }
+      }
+    ],
+    "design": {
+      "expressions": {
+        "surprise": {
+          "bind": {
+            "face.surprise.L": 1,
+            "face.surprise.R": 1
+          }
+        },
+        "lookLeft": {
+          "bind": {
+            "face.lookOut.L": 0.51,
+            "face.lookIn.R": 1
+          },
+          "excludes": [
+            "lookRight"
+          ]
+        },
+        "lookRight": {
+          "bind": {
+            "face.lookOut.R": 0.51,
+            "face.lookIn.L": 1
+          },
+          "excludes": [
+            "lookLeft"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "op": "propose",
+    "base": 0,
+    "edits": [
+      {
+        "op": "stabilize",
+        "part": "face",
+        "limit_mm": 0.32
+      },
+      {
+        "op": "stabilize",
+        "part": "top",
+        "limit_mm": 0.32,
+        "weight_limit": 0.45,
+        "pose_limit_mm": 20
+      },
+      {
+        "op": "stabilize",
+        "part": "skirt",
+        "limit_mm": 0.32,
+        "weight_limit": 0.45,
+        "pose_limit_mm": 60
+      },
+      {
+        "op": "stabilize",
+        "part": "socks",
+        "limit_mm": 0.32,
+        "weight_limit": 0.45,
+        "pose_limit_mm": 20
+      },
+      {
+        "op": "stabilize",
+        "part": "body",
+        "limit_mm": 0.32,
+        "weight_limit": 0.45,
+        "pose_limit_mm": 20
+      }
+    ]
+  },
+  {
+    "op": "character_review",
+    "rev": 1,
+    "stress": true,
+    "uv": false,
+    "views": [
+      "front",
+      "three",
+      "side"
+    ]
+  }
+]

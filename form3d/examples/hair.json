@@ -1,0 +1,12 @@
+[
+  {
+    "op": "create",
+    "sources": [{"kind": "hair", "recipe": "form3d/examples/hair/fork.json"}]
+  },
+  {
+    "op": "hair_edit", "base": 0,
+    "edits": [{"part": "hair.curl.L", "at": 0.45, "twist_deg": 3, "limit_mm": 6}]
+  },
+  {"op": "apply", "rev": 1, "if_rev": 0},
+  {"op": "hair_check"}
+]

@@ -1,0 +1,13 @@
+{
+  "op": "create",
+  "sources": [
+    {
+      "kind": "hair",
+      "path": "artifacts/.temp/form3d/nyxie-rods/Nyxie-flow-v9b.json"
+    },
+    {
+      "kind": "snapshot",
+      "path": "artifacts/.temp/form3d/ef01-226.npz"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form3D · 对图雕刻</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#1c2330;font:14px/1.55 "Microsoft YaHei",sans-serif}
+main{margin:auto;width:min(1280px,97%);padding:18px 0}header,nav,section,footer,fieldset,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}h1{margin:0;font-size:21px;font-weight:600;letter-spacing:.02em}
+h1 span{font:700 16px "Segoe UI",sans-serif;letter-spacing:.09em;color:#505c9b;margin-right:14px}
+nav{gap:4px}button{font:inherit;color:inherit;background:transparent;padding:6px 13px;cursor:pointer;border:0;border-radius:7px}
+button:hover{background:#eaeaf4}button[aria-pressed=true]{background:#303a69;color:#fff}
+section{background:#fff;border:1px solid #dedfe8;padding:9px 12px;border-radius:12px;justify-content:space-between}
+label{gap:6px;cursor:pointer}input{accent-color:#474f90;margin:0}input[type=range]{width:115px}
+article{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+figure{margin:0;border:1px solid #dedfe8;background:#fff;position:relative;border-radius:12px;overflow:hidden}
+figcaption{z-index:1}
+figcaption{position:absolute;top:10px;left:10px;background:#172035dd;font-size:13px;color:white;border-radius:6px;padding:4px 12px;pointer-events:none}
+canvas{display:block;margin:auto;max-width:100%;max-height:calc(100svh - 240px);width:auto;cursor:crosshair}
+fieldset{border:0;padding:0;gap:14px}footer{font-size:13px;justify-content:space-between;color:#535b6c}output{color:#273675;font:14px/1.6 Consolas,"Microsoft YaHei",monospace}
+aside{padding:8px 0 0;color:#586074}i{display:inline-block;width:10px;height:10px;margin:0 6px 0 12px;border-radius:50%}
+@media(max-width:710px){article{gap:3px}h1{font-size:17px}button{padding:5px 9px}figcaption{top:4px;left:4px;padding:3px 6px}canvas{max-height:none;width:100%}section{gap:7px}}
+</style>
+<main>
+<header><h1><span>FORM3D</span>对图雕刻</h1><nav id="views" aria-label="视角"></nav></header>
+<section>
+<nav id="modes" aria-label="对照"></nav>
+<fieldset>
+<label><input id="guides" type="checkbox">原画线</label>
+<label><input id="cuts" type="checkbox">截面</label>
+<label><input id="picks" type="checkbox">落点</label>
+<label><input id="zoom" type="checkbox">放大两倍</label>
+<label>叠原画<input aria-label="原画透明度" id="opacity" type="range" min="0" max="100" value="0"></label>
+</fieldset></section>
+<article>
+<figure><canvas id="a"></canvas><figcaption id="left"></figcaption></figure>
+<figure><canvas id="b"></canvas><figcaption id="right"></figcaption></figure>
+</article>
+<footer><output id="info">点选画面定位雕刻后的曲面，切换视角可追踪同一点。</output><button id="reset">清除选点</button></footer>
+<aside id="legend"></aside>
+</main>
+<script type="application/json" id="scene"><!--SCENE--></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),data=JSON.parse(el("scene").textContent),images=data.assets.map(src=>{let im=new Image();im.src=src;return im});
+const modes={after:'雕刻后',before:'修改前',clay:'灰模',base:'原灰模',wire:'线框'},swatch=['#027bcd','#da3056','#008775','#923ec1','#d05b00','#0e8797'];
+let name=Object.keys(data.views)[0],mode='after',point=null,ready=false;
+const active=()=>data.views[name];
+function buttons(id,opts,selection,update){
+ const root=el(id);root.replaceChildren();
+ for(const [k,label] of Object.entries(opts)){
+  let btn=document.createElement('button');btn.textContent=label;btn.setAttribute('aria-pressed',k===selection);
+  btn.onclick=()=>{update(k);controls();draw()};root.append(btn)
+ }
+}
+function controls(){
+ const v=active(),options=Object.fromEntries(Object.entries(modes).filter(([k])=>k in v.images));
+ if(!(mode in options))mode=Object.keys(options)[0];
+ buttons('modes',options,mode,k=>mode=k);buttons('views',Object.fromEntries(Object.keys(data.views).map(k=>[k,k])),name,k=>name=k);
+ el('opacity').disabled=v.images.reference==null;
+ el('guides').disabled=!v.guides.length;el('cuts').disabled=!v.profiles.length;el('picks').disabled=!v.picks.length
+}
+function dot(x,y,z,a){return x*a[0]+y*a[1]+z*a[2]}
+function project(p,v){
+ const [w,h]=v.size,[u,g,n]=v.axes,k=w/v.width;
+ let x=p[0]-v.center[0],y=p[1]-v.center[1],z=p[2]-v.center[2];
+ return [w/2+k*dot(x,y,z,u),h/2-k*dot(x,y,z,g),dot(x,y,z,n)]
+}
+function draw(){
+ if(!ready)return;
+ const v=active(),[w,h]=v.size,ref=v.images.reference!=null;
+ el('left').textContent=ref?'原画':'原灰模';el('right').textContent=modes[mode];
+ const legend=el('legend');legend.replaceChildren();
+ if(el('guides').checked)v.guides.forEach((g,i)=>{
+  let s=document.createElement('i');s.style.background=swatch[i%swatch.length];legend.append(s,document.createTextNode(g.name))
+ });
+ for(let id of ['a','b']){
+  const canvas=el(id);canvas.width=w;canvas.height=h;
+  const focus=point?project(point.xyz,v):[w/2,h/2];
+  canvas.style.transformOrigin=focus.slice(0,2).map((value,i)=>Math.min(100,Math.max(0,200*value/v.size[i]-50))+'%').join(' ');
+  canvas.style.transform=el('zoom').checked?'scale(2)':'none';
+  const ctx=canvas.getContext('2d');ctx.lineJoin='round';ctx.lineCap='round';
+  function art(){
+   const img=images[v.images.reference];
+   ctx.drawImage(img,...(v.rect||[0,0,img.width,img.height]),0,0,w,h)
+  }
+  if(id==='a'&&ref)art();
+  else ctx.drawImage(images[v.images[id==='a'?'base':mode]],0,0,w,h);
+  if(id==='b'&&ref&&+el('opacity').value){ctx.globalAlpha=+el('opacity').value/100;art();ctx.globalAlpha=1}
+  function lines(paths,ink,width){
+   ctx.beginPath();
+   for(const p of paths){p.forEach(([x,y],i)=>i?ctx.lineTo(x+.5,y+.5):ctx.moveTo(x+.5,y+.5))}
+   ctx.lineWidth=width+1.8;ctx.strokeStyle='#ffffffb0';ctx.stroke();ctx.strokeStyle=ink;ctx.lineWidth=width;ctx.stroke()
+  }
+  if(el('guides').checked)v.guides.forEach((g,i)=>lines([g.points],swatch[i%swatch.length],1.7));
+  if(el('cuts').checked&&id==='b')lines(v.profiles,'#087671',1.7);
+  if(el('picks').checked)for(let p of v.picks){
+   const [x,y]=p.xy;ctx.beginPath();ctx.arc(x+.5,y+.5,4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#d42a5a';ctx.lineWidth=2.5;ctx.stroke()
+  }
+  if(point){
+   const [x,y]=project(point.xyz,v);
+   lines([[[x-12,y],[x+12,y]],[[x,y-12],[x,y+12]]],'#e8491a',2.1)
+  }
+ }
+ el('info').textContent=point?point.label+'   ·   XYZ  '+point.xyz.map(x=>x.toFixed(2)).join('  /  ')+' mm':'点选画面定位雕刻后的曲面，切换视角可追踪同一点。'
+}
+function unpack(s,Type){
+ const bytes=atob(s),out=new Uint8Array(bytes.length);
+ for(let i=0;i<out.length;i++)out[i]=bytes.charCodeAt(i);
+ return new Type(out.buffer)
+}
+const meshes=Object.entries(data.meshes).map(([key,[v,f]])=>[key,unpack(v,Float32Array),unpack(f,Uint32Array)]);
+function locate(x,y){
+ const v=active();
+ let front=-Infinity,hit=null;
+ for(let [key,verts,f] of meshes){
+  const xy=new Float64Array(verts.length);
+  for(let i=0;i<verts.length;i+=3)xy.set(project(verts.subarray(i,i+3),v),i);
+  for(let i=0;i<f.length;i+=3){
+   const a=3*f[i],b=3*f[i+1],c=3*f[i+2],u=xy[b]-xy[a],t=xy[c]-xy[a],r=xy[b+1]-xy[a+1],s=xy[c+1]-xy[a+1],det=u*s-t*r;
+   if(Math.abs(det)<1e-9)continue;
+   const dx=x-xy[a],dy=y-xy[a+1],B=(dx*s-dy*t)/det,C=(dy*u-dx*r)/det,A=1-B-C;
+   if(Math.min(A,B,C)<-1e-6)continue;
+   const z=A*xy[a+2]+B*xy[b+2]+C*xy[c+2];
+   if(z>front){
+    front=z;hit={label:key+'   ·   面 '+i/3,xyz:[0,1,2].map(j=>verts[a+j]*A+verts[b+j]*B+verts[c+j]*C)}
+   }
+  }
+ }
+ return hit
+}
+for(let id of ['a','b'])el(id).onclick=e=>{
+ let rect=e.currentTarget.getBoundingClientRect(),[w,h]=active().size;
+ point=locate(w*(e.clientX-rect.left)/rect.width,h*(e.clientY-rect.top)/rect.height);draw();
+ if(!point)el('info').textContent='这里没有选中的建模曲面。'
+};
+for(let id of ['opacity','guides','cuts','picks','zoom'])el(id).oninput=draw;
+el('reset').onclick=()=>{point=null;draw()};
+controls();
+Promise.all(images.map(im=>im.decode())).then(()=>{ready=true;draw()}).catch(()=>el('info').textContent='图像读取失败。');
+</script>
+</html>

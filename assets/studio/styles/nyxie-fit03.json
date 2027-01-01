@@ -1,0 +1,15 @@
+{
+  "glint": 0.285,
+  "hairLines": 0.22,
+  "rules": [
+    {"material": "^NX_(Face|Eyes|Lids|Mouth).*Gold10 PBR", "role": "flat"},
+    {"material": "^HD36", "role": "keep"},
+    {"material": "^NX_(Face|Eyes|Lids|Mouth|Slit|Nails)", "role": "keep"},
+    {"material": "^NX_(HairMoon|HairChain|HairClip|WaistChain|WaistStud|BackMoon|BackChain|ShoeGold|GarterGold)", "role": "metal"},
+    {"material": "^NX_(Hair|Ears)", "role": "hair"},
+    {"material": "^NX_(Ruby|Sapphire|BackGem)", "role": "gem"},
+    {"material": "^NX_(Body|Hands)", "role": "skin"},
+    {"material": "^NX_(Lining|Chiffon|Lace|Ruffles|BackFacing|Details)", "role": "keep"},
+    {"material": "^NX_(ShortSkirt|Train|Coat|Cuffs|Bow|Inner|Hosiery|WristReturn|Neckband)", "role": "cloth"}
+  ]
+}

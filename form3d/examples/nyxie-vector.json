@@ -1,0 +1,13 @@
+[
+  {
+    "op": "hair_vectorize",
+    "atlas": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas.json",
+    "out": "artifacts/.temp/form3d/nyxie-vector/Nyxie-2D.json"
+  },
+  {
+    "op": "hair_redraw",
+    "source": "artifacts/.temp/form3d/nyxie-vector/Nyxie-2D.json",
+    "atlas": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas.json",
+    "out": "artifacts/.temp/form3d/nyxie-vector/plates"
+  }
+]

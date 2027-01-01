@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜希 · 发束走向</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1770px;margin:auto;padding:3vw;background:#f6f5f9;color:#26223a;font:16px "Microsoft YaHei",sans-serif}
+header,nav,section{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{justify-content:space-between;margin:0 0 26px}
+h1{margin:0;font-size:25px}button,a{font:inherit;color:inherit}
+button{cursor:pointer;background:transparent;border:none;padding:9px 16px;border-radius:22px}
+button[aria-pressed=true]{background:#33264d;color:white}
+a{display:inline-block;text-decoration:none;margin-left:15px}
+main{background:white;border-radius:16px;overflow:hidden}
+section{gap:0}
+section+section{border-top:2px solid #e9e5f1}
+h2{font-size:15px;color:#756a87;margin:0;background:#f0edf5;padding:9px 16px}
+.heading{flex:1 0 100%}
+.cell svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+main:not(.marked) svg {display:none}
+#mark{color:#096459;border:1px solid #99c9c0;background:#fafefc}
+#mark[aria-pressed=true]{background:#125e58;color:white}
+nav{gap:2px}
+nav button{padding:8px 10px}
+#ink{border:1px solid #bbb5cb}
+figure{flex:1 1 28%;min-width:0;margin:0}
+figure+figure{border-left:1px solid #eeedf3}
+figcaption{font-size:17px;font-weight:600;text-align:center;padding:20px 0 12px}
+.cell{position:relative;overflow:hidden;aspect-ratio:1}
+.cell img{position:absolute;width:300%;height:200%}
+.whole{display:block;max-height:80vh;max-width:100%;margin:auto}
+@media(max-width:780px){header{gap:16px}nav{gap:0}button{padding:9px}section{display:block}figure+figure{border:0;border-top:1px solid #eeedf3}}
+</style>
+<header><h1>夜希 · 发束走向</h1><nav></nav><button id="ink" aria-pressed="false">黑白轮廓</button><button id="mark" aria-pressed="false">标出侧发</button>
+<div><a href="Hair.glb" download>纯发型 ↓</a><a href="Nyxie.glb" download>带脸模型 ↓</a></div></header>
+<main></main>
+<script>
+const cells=@@CELLS@@, sources=@@SOURCES@@
+const angles={T:'俯视',S:'侧面',Q:'斜前',F:'正面',H:'斜后',B:'背面'}
+const views={all:'六视图',...angles,Roots:'发流',Crown:'分缝',Cheek:'腮边'}
+const nav=document.querySelector('nav'),main=document.querySelector('main'),mark=document.querySelector('#mark')
+mark.onclick=()=>mark.setAttribute("aria-pressed",String(main.classList.toggle("marked")))
+const inkButton=document.getElementById("ink")
+let active="all", useInk=false
+inkButton.onclick=()=>{
+    useInk=!useInk
+    inkButton.setAttribute("aria-pressed",String(useInk))
+    show(active)
+}
+function trace(div,points,turn){
+    const ns="http://www.w3.org/2000/svg"
+    function node(parent,name,attrs){
+        const element=document.createElementNS(ns,name)
+        for(const [key,value] of Object.entries(attrs))element.setAttribute(key,value)
+        parent.append(element)
+        return element
+    }
+    const svg=node(div,"svg",{viewBox:"0 0 1254 1254"})
+    const line=points.map(p=>p.join(",")).join(" ")
+    for(const [color,width] of [["#1a132ebe",14],["#5af6cf",7]]){
+        node(svg,"polyline",{points:line,stroke:color,"stroke-width":width,"stroke-linecap":"round","stroke-linejoin":"round",fill:"none"})
+    }
+    for(const j of [0,turn,points.length-1]){
+        const [cx,cy]=points[j]
+        node(svg,"circle",{cx,cy,r:j===turn?17:9,stroke:"#211c31","stroke-width":4,fill:j===turn?"#ffca70":"#f7fffd"})
+    }
+}
+function row(key,title=false){
+    const section=document.createElement("section")
+    section.dataset.view=key
+    main.append(section)
+    if(title){
+        const heading=document.createElement("h2")
+        heading.className="heading"
+        heading.textContent=angles[key]
+        section.append(heading)
+    }
+    for(const [name,file,topFile,guide] of sources){
+        const isTop=key==="T"
+        if(isTop&&!topFile)continue
+        const figure=document.createElement("figure")
+        const caption=document.createElement("figcaption")
+        caption.textContent=name
+        const div=document.createElement("div"),img=new Image()
+        div.className="cell"
+        if(isTop){
+            img.style.width=img.style.height="100%"
+            img.style.objectFit="contain"
+        }else{
+            // The top row of the reference drawing has uneven margins.
+            const [x,y]=(name==="线稿" && {F:[.025,0],S:[1.016,0],B:[1.98,0]}[key])||cells[key]
+            if(name==="线稿" && key==="S")div.style.clipPath="inset(0 3%)"
+            img.style.left=-100*x+'%'
+            img.style.top=-100*y+'%'
+        }
+        const src=isTop?topFile:file
+        img.src=useInk && name!=="线稿"?src.replace(/\.png$/,"Ink.png"):src
+        img.alt=name+' · '+views[key]
+        div.append(img)
+        if(guide?.[key])trace(div,guide[key],guide.turn)
+        figure.append(caption,div)
+        section.append(figure)
+    }
+}
+function show(key) {
+    active=key
+    inkButton.hidden=key!=="all" && !(key in angles)
+    main.replaceChildren()
+    for(const btn of nav.children) btn.setAttribute("aria-pressed",String(key===btn.value))
+    mark.hidden=!["all","T","S"].includes(key)||!sources.some(s=>s[3])
+    if(key==="all"){
+        for(const view of Object.keys(angles))row(view,true)
+    }else if(key in angles){
+        row(key)
+    }else{
+        const img=new Image()
+        img.className="whole"
+        img.src=key+".png"
+        img.alt=views[key]
+        main.append(img)
+    }
+}
+for(const [key,name] of Object.entries(views)){
+    const btn=document.createElement("button")
+    btn.value=key
+    btn.textContent=name
+    btn.onclick=()=>show(key)
+    nav.append(btn)
+}
+show("all")
+</script>
+</html>

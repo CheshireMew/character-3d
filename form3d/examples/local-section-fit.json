@@ -1,0 +1,11 @@
+[
+  {"op":"create","sources":[{"kind":"studio","character":"nyxie","version":"Fusion10-Lite-R1","meshes":["NX_Face"]}]},
+  {"op":"propose","base":0,"label":"示范局部位移，左右各内收约 0.5 毫米","edits":[
+    {"op":"section_fit","part":"NX_Face","axis":"x","window_mm":[-160,-38],
+      "bounds_mm":[1450,1525],"core_mm":[-53,53],"fade_mm":13,
+      "targets_mm":[[1475,-77.429,75.914],[1490,-81.175,80.928]],"limit_mm":1}
+  ]},
+  {"op":"sections","role":"NX_Face","base":0,"rev":1,"axis":"x","window_mm":[-160,-38],
+    "z_mm":[1410,1430,1450,1460,1475,1490,1510,1525,1550]},
+  {"op":"diff","base":0,"rev":1}
+]

@@ -1,0 +1,11 @@
+[
+  {"op":"create","sources":[{"kind":"studio","character":"nyxie","version":"Fusion10-Lite-R1",
+    "meshes":["NX_Face","NX_Eyes","NX_Lids","NX_Mouth","NX_Ears","NX_Hair","NX_Details","NX_Body","NX_Coat"],"split_iris":true}]},
+  {"op":"static_review","rev":0,"only":["NX_Face","NX_Eyes","NX_Lids","NX_Mouth","NX_Iris.L","NX_Iris.R"],
+   "focus":["NX_Eyes"],"hide":["NX_Iris.L","NX_Iris.R"],
+   "mode":"anime","views":["front",45,"side"],"camera":{"size":[370,238],"center_mm":[0,-78,1491],"width_mm":214},
+   "out":"nyxie-eyes.png"},
+  {"op":"static_review","rev":0,"focus":["NX_Eyes","NX_Lids","NX_Iris.L","NX_Iris.R"],
+   "hide":["NX_Hair","NX_Details","NX_Ears"],"mode":"anime","views":["front",45,"side"],
+   "camera":{"size":[360,346],"center_mm":[0,0,1563],"width_mm":445},"out":"nyxie-hair.png"}
+]

@@ -1,0 +1,83 @@
+{
+  "contacts": {
+    "solver": "realtime",
+    "watch": [
+      {"id":"skirtAgainstLegs","parts":["15_•_Pleats_1","15_•_Pleats_2","15_•_Pleats_3","15_•_Pleats_4"],"against":["17_•_Stockings_1"]},
+      {"id":"trainAgainstSkirt","parts":["16_•_Train_1","16_•_Train_2"],"against":["15_•_Pleats_1","15_•_Pleats_2"]},
+      {"id":"trainLayers","parts":["16_•_Train_1"],"against":["16_•_Train_2"]},
+      {"id":"cuffAgainstSkirt","parts":["13_•_Sleeves_4","13_•_Sleeves_6"],"against":["15_•_Pleats_1","15_•_Pleats_2"]}
+    ],
+    "layers": [
+      [
+        {"name": "05_•_Underlayer", "self": true, "side": "nearest", "closed": false, "field": "05_•_Underlayer"},
+        {"name": "17_•_Stockings_1", "self": true, "side": "nearest", "closed": false, "field": "17_•_Stockings_1"}
+      ],
+      [
+        {"name": "10_•_Bodice_1", "self": true, "side": "nearest", "closed": false, "field": "10_•_Bodice_1"},
+        {"name": "15_•_Pleats_1", "self": true, "side": "nearest", "closed": false, "field": "15_•_Pleats_1", "dynamicMM": 0.4, "hem": true},
+        {"name": "13_•_Sleeves_2", "self": true, "side": "nearest", "closed": false, "dynamicMM": 0.6, "field": "frill"}
+      ],
+      [
+        {"name": "13_•_Sleeves_1", "self": true, "side": "nearest", "closed": false, "field": "13_•_Sleeves_1", "dynamicMM": 1},
+        {"name": "15_•_Pleats_2", "self": true, "side": "nearest", "closed": false, "field": "15_•_Pleats_2", "hem": true, "dynamicMM": 0.4},
+        {"name": "13_•_Sleeves_3", "self": true, "side": "nearest", "closed": false, "dynamicMM": 0.6, "field": "frill"}
+      ],
+      [
+        {"name": "13_•_Sleeves_4", "self": true, "side": "nearest", "closed": false, "field": "13_•_Sleeves_4"},
+        {"name": "13_•_Sleeves_6", "self": true, "side": "nearest", "closed": false, "field": "13_•_Sleeves_6"},
+        {"name": "16_•_Train_2", "self": true, "side": "nearest", "closed": false, "field": "train", "dynamicMM": 0.4, "hem": {"dropMM": 320,"fadeMM": 150}},
+        {"name": "15_•_Pleats_3", "self": true, "side": "nearest", "closed": false, "dynamicMM": 0.4, "field": "15_•_Pleats_1", "hem": true},
+        {"name": "15_•_Pleats_4", "self": true, "side": "nearest", "closed": false, "dynamicMM": 0.4, "field": "15_•_Pleats_2", "hem": true}
+      ],
+      [
+        {"name": "11_•_Capelet_1", "self": true, "side": "nearest", "closed": false, "field": "11_•_Capelet_1"},
+        {"name": "16_•_Train_1", "self": true, "side": "nearest", "closed": false, "field": "train", "dynamicMM": 0.4, "hem": {"dropMM": 320,"fadeMM": 150}}
+      ]
+    ],
+    "passes": 16,
+    "gapMM": 0.18,
+    "limitMM": 4,
+    "spacingMM": 32,
+    "radiusMM": 18,
+    "dynamicMM": 3,
+    "speedMMs": 23,
+    "releaseMS": 72,
+    "hem": {
+      "pelvis": "Hip",
+      "legs": [
+        [
+          "ThighL",
+          "ShinL"
+        ],
+        [
+          "ThighR",
+          "ShinR"
+        ]
+      ],
+      "waistMM": 120,
+      "frontMM": 65,
+      "widthMM": 128,
+      "freeAngle": 0.25,
+      "hinge": 0.98,
+      "wrapMM": 90,
+      "accelerate": true
+    },
+    "stagger": {
+      "groups": [
+        [
+          "brow.L",
+          "brow.R",
+          "lash.L",
+          "lash.R"
+        ],
+        [
+          "sleeve.L"
+        ],
+        [
+          "sleeve.R"
+        ]
+      ],
+      "holdMS": 40
+    }
+  }
+}

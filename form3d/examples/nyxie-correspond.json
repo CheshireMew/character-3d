@@ -1,0 +1,18 @@
+{
+  "op": "hair_correspond",
+  "source": "artifacts/.temp/form3d/nyxie-vector/Nyxie-2D.json",
+  "out": "artifacts/.temp/form3d/nyxie-vector/links",
+  "highlights": [
+    "F01",
+    "F08",
+    "F30",
+    "F50",
+    "F45",
+    "H22"
+  ],
+  "examples": [
+    "F29",
+    "H12",
+    "B07"
+  ]
+}

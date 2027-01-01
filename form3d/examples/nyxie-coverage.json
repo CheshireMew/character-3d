@@ -1,0 +1,124 @@
+[
+  {
+    "op": "create",
+    "sources": [
+      {
+        "kind": "studio",
+        "character": "nyxie",
+        "version": "Fusion10-Lite-R1",
+        "meshes": [
+          "NX_Train",
+          "NX_Ruffles",
+          "NX_Lining",
+          "NX_ShortSkirt",
+          "NX_Chiffon",
+          "NX_Hosiery",
+          "NX_Details",
+          "NX_Body"
+        ]
+      }
+    ]
+  },
+  {
+    "op": "static_review",
+    "rev": 0,
+    "focus": [
+      "NX_Ruffles"
+    ],
+    "hide": [
+      "NX_Train"
+    ],
+    "views": [
+      "front"
+    ],
+    "mode": "material",
+    "camera": {
+      "size": [540,350],
+      "center_mm": [0,0,758],
+      "width_mm": 665
+    },
+    "columns": [
+      "cutaway",
+      "candidate",
+      "coverage"
+    ],
+    "out": "nyxie-coverage.png",
+    "coverage": [
+      {
+        "target": [
+          "NX_Ruffles"
+        ],
+        "cover": [
+          "NX_Train"
+        ],
+        "line_px": [
+          [127,144],
+          [119,213]
+        ],
+        "side": "left",
+        "band_px": 24,
+        "tolerance_px": 2
+      },
+      {
+        "target": [
+          "NX_Ruffles"
+        ],
+        "cover": [
+          "NX_Train"
+        ],
+        "line_px": [
+          [412,144],
+          [420,213]
+        ],
+        "side": "right",
+        "band_px": 24,
+        "tolerance_px": 2
+      }
+    ]
+  },
+  {
+    "op": "detail_check",
+    "surfaces": [
+      {
+        "part": "NX_Train",
+        "bounds_mm": [
+          [-251,-280,663],
+          [-131,240,813]
+        ]
+      },
+      {
+        "part": "NX_Train",
+        "bounds_mm": [
+          [131,-280,663],
+          [251,240,813]
+        ]
+      }
+    ]
+  },
+  {
+    "op": "static_review",
+    "rev": 0,
+    "focus": [
+      "NX_Ruffles"
+    ],
+    "hide": [
+      "NX_Train"
+    ],
+    "views": [
+      "front"
+    ],
+    "mode": "material",
+    "camera": {
+      "size": [298,272],
+      "center_mm": [196,0,758],
+      "width_mm": 233
+    },
+    "columns": [
+      "unlit",
+      "diffuse",
+      "normals",
+      "raking"
+    ],
+    "out": "nyxie-cloth.png"
+  }
+]

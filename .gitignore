@@ -5,10 +5,11 @@
 __pycache__/
 *.py[cod]
 
-# Local development tools, projects and their supporting files
-/form3d/
+# Local Form3D project databases and sidecar files
 *.f3d
 *.f3d-*
+
+# Local Anime Pilot tools and supporting files
 /scripts/anime/
 /examples/anime/
 /tests/pilot_*.py

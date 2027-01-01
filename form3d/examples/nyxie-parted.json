@@ -1,0 +1,10 @@
+{
+  "op": "hair_reconstruct",
+  "head": "artifacts/form3d-studio/nyxie/runtime/Fusion04.glb",
+  "layout": "form3d/examples/nyxie-parting.json",
+  "overlap": "internal",
+  "reference_sheet": "artifacts/.temp/form3d/nyxie-parting-ref.png",
+  "reference_top": "artifacts/.temp/form3d/nyxie-top-ref.png",
+  "previous": "artifacts/.temp/form3d/nyxie-arch",
+  "out": "artifacts/.temp/form3d/nyxie-layers-02"
+}

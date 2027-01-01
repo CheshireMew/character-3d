@@ -8,11 +8,29 @@ import {once} from 'node:events'
 const [, , manifest, engine, work, selected] = process.argv
 const take = JSON.parse(readFileSync(manifest, 'utf8'))
 const {studio} = await import(pathToFileURL(join(take.studio, 'server.mjs')))
+const runtime = take.selection && await import(pathToFileURL(join(take.studio, 'runtime.mjs')))
+if (runtime && (runtime.target.character !== take.selection.character ||
+        runtime.target.version !== take.selection.version || runtime.target.files.runtime.path !== take.scene))
+    throw Error('演播室加载的版本与镜头记录不一致')
 const worker = readFileSync(new URL('stage.mjs', import.meta.url))
 const fit = take.profile.webgl.fit
 const pending = new Set()
 for (const [begin,end] of JSON.parse(selected))
     for (let index=begin; index<end; index++) pending.add(index)
+function samples() {
+    const result = []
+    for (const s of take.spans) {
+        let end = s.first + s.frames
+        while (end > s.first && !pending.has(end-1)) end--
+        for (let i=s.first; i<end; i++) {
+            const write = pending.has(i)
+            // Replay motion up to requested frames without painting the other frames.
+            if (runtime || write) result.push([i, take.poses[i],
+                s.start-s.trim+(i-s.first)/take.fps, write, i===s.first])
+        }
+    }
+    return result
+}
 const start = performance.now()
 let done, timer
 const result = new Promise(resolve => {done = resolve})
@@ -29,12 +47,11 @@ const server = await studio(0, async (req, res, path) => {
     if (path === '/worker/request') {
         res.end(JSON.stringify({
             profile:take.profile, size:take.size, fps:take.fps,
-            samples:take.spans.flatMap(s => Array.from({length:s.frames},(_,j) => s.first+j)
-                .filter(i => pending.has(i))
-                .map(i => [i, take.poses[i], s.start-s.trim+(i-s.first)/take.fps]))
+            rig:take.selection?.rig, samples:samples()
         }))
         return true
     }
+    if (runtime && req.method === 'GET' && path.startsWith('/api/actor-data/')) return false
     if (path.startsWith('/api/')) {res.writeHead(404); res.end(); return true}
     if (req.method !== 'POST') return false
     try {
@@ -50,8 +67,11 @@ const server = await studio(0, async (req, res, path) => {
             writeFileSync(join(dirname(manifest), String(idx).padStart(6, '0') + '.png'),body,{flag:'wx'})
             pending.delete(idx)
             reset()
+        } else if (path === '/worker/progress') {
+            reset()
         } else if (path === '/worker/done') {
             if (pending.size) throw Error('引擎返回时尚有缺帧')
+            if (runtime) runtime.ensureCurrent()
             done(JSON.parse(body.toString()))
         } else done({error:body.toString().slice(-1600)})
         res.end('ok')

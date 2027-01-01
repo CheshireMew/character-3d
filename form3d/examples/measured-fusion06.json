@@ -1,0 +1,37 @@
+{
+  "sources": [
+    {
+      "kind": "measured",
+      "path": "artifacts/midnight-cat/Nyxie-Fusion06-Parametric",
+      "adapter": "nyxie_fusion06",
+      "unwrap": {
+        "m071_0": {"resolution": 256, "padding": 4}
+      }
+    }
+  ],
+  "design": {
+    "materials": {
+      "m071_0": {
+        "metallic": 0.65,
+        "roughness": 0.32,
+        "pattern": {"kind": "brushed", "size": 256, "repeats": [4, 32]},
+        "normal_scale": 0.32,
+        "occlusion_strength": 0.16,
+        "finish": {"kind": "metal", "strength": 0.24, "width": 0.12}
+      }
+    },
+    "lighting": {
+      "key": {"intensity": 1.8, "direction": [2, 3, 5], "color": "#ffeda4"}
+    }
+  },
+  "repair": false,
+  "preview": false,
+  "delivery": {
+    "look": {
+      "requires": {
+        "*": ["lighting"],
+        "m071_0": ["normal_map", "occlusion", "tangents", "orm", "uv", "finish", "metal"]
+      }
+    }
+  }
+}

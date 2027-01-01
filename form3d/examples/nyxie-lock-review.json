@@ -1,0 +1,78 @@
+{
+  "op": "hair_workbench",
+  "rev": 0,
+  "focus": "hair.B09",
+  "neighbor": "hair.B02",
+  "family": [
+    "hair.B09",
+    "hair.B02",
+    "hair.B02a",
+    "hair.B04"
+  ],
+  "title": "夜希 · V213",
+  "camera": {
+    "center_mm": [
+      0,
+      0,
+      1577
+    ],
+    "height_mm": 445,
+    "yaw_deg": 29,
+    "elevation_deg": 4
+  },
+  "references": {
+    "front": {
+      "image": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas/F.png",
+      "outline": "M618 368 C635 322 707 325 780 380 Q879 464 910 540 Q882 543 863 573 C838 618 868 671 917 670 Q954 670 970 648 C976 689 1006 812 999 878 Q997 1005 876 1029 Q898 1009 917 950 Q865 1079 782 1057 Q828 1036 849 955 Q787 981 764 947 Q820 973 872 863 Q810 948 781 923 C867 916 880 705 844 611 Q765 394 618 368Z M923 669 L923 702 L897 707 L916 725 L910 752 L932 740 L954 752 L948 725 L965 707 L937 702 L933 669 Z M928 739 V798 L897 809 L920 829 L914 859 L933 844 L951 859 L948 831 L970 810 L938 798 V739Z M927 847 V911 L912 919 L927 923 L932 950 L938 923 L954 919 L937 911 V847Z"
+    },
+    "side": {
+      "image": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas/S.png",
+      "outline": "M403 302 C419 228 551 244 602 458 Q533 451 528 520 C522 576 595 622 645 566 C692 720 665 995 538 1031 Q601 990 612 916 Q557 1065 441 1029 Q500 1029 535 859 Q459 965 399 876 Q467 928 532 790 Q451 905 407 838 Q477 871 510 697 C532 570 463 246 403 302Z M591 589 V627 L552 645 L580 661 L576 691 L593 677 L614 691 L611 661 L636 645 L602 627 V589Z M591 675 V729 L559 740 L582 755 L576 784 L595 773 L614 784 L608 755 L629 740 L601 729 V675Z M592 774 V838 L575 844 L591 850 L596 876 L601 850 L616 844 L600 838 V774Z"
+    },
+    "back": {
+      "image": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas/B.png"
+    }
+  },
+  "out": "artifacts/.temp/form3d/lock-review-v213/夜希-V213-发束检查.html",
+  "head": [
+    "face.Visage",
+    "face.Sclera",
+    "face.Sclera.001",
+    "face.Iris",
+    "face.Iris.001",
+    "face.Arch",
+    "face.Arch.001",
+    "face.Lashes",
+    "face.Lashes.001",
+    "face.Lower-waterline",
+    "face.Lower-waterline.001",
+    "face.Lid-fold",
+    "face.Lid-fold.001"
+  ],
+  "accessories": [
+    "clip.Crescent",
+    "clip.Barrette-seat",
+    "clip.Spring",
+    "clip.Hinge-loop",
+    "clip.North-star",
+    "clip.Spark",
+    "clip.Top-loop",
+    "clip.Chain-link",
+    "clip.Chain-link.001",
+    "clip.Chain-link.002",
+    "clip.Bottom-loop",
+    "clip.North-star.001",
+    "clip.Spark.001",
+    "clip.Top-loop.001",
+    "clip.Chain-link.003",
+    "clip.Chain-link.004",
+    "clip.Chain-link.005",
+    "clip.Bottom-loop.001",
+    "clip.North-star.002",
+    "clip.Spark.002",
+    "clip.Top-loop.002",
+    "clip.Chain-link.006",
+    "clip.Chain-link.007",
+    "clip.Chain-link.008"
+  ]
+}

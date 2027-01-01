@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form3D 演播室</title>
+<link rel="stylesheet" href="/style-panel.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr) auto;background:#f3f1f8;color:#282439;font:15px 'Microsoft YaHei UI',sans-serif}
+header,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:white;padding:16px max(18px,3vw)}
+header{border-bottom:1px solid #dfddea}footer{border-top:1px solid #dfddea}
+h1{font-size:19px;letter-spacing:-.65px;margin:0}#role,a{color:#654598}
+main{display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse,#fff,#eae7f1)}
+canvas{display:block;max-width:100%;max-height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+select,button{border:1px solid #ded9e7;background:white;color:inherit;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}
+button:hover{background:#f0ebfa}button:disabled{opacity:.55;cursor:wait}#save{background:#634096;color:white;border-color:transparent}
+#info{margin-left:auto}#progress{flex:1;min-width:100px;accent-color:#634096}
+output{font-variant-numeric:tabular-nums}select{max-width:40vw}#status{position:absolute;bottom:15px;max-width:95%;background:white;border-radius:12px;padding:8px 15px}#status:empty{display:none}
+</style></head>
+<body><header><h1>Form3D 演播室</h1><strong id="role"></strong>
+<select id="clip" disabled aria-label="动作"><option value="-1">初始姿势</option></select>
+<span id="info"></span>
+<button id="styleLibrary" disabled>风格库</button>
+<select id="format" aria-label="导出格式"><option value="mp4">MP4</option><option value="capture60">演播室录制 · MP4 60 帧</option><option value="mov">透明 MOV</option></select>
+<button id="save" disabled>导出视频</button></header>
+<main><canvas aria-label="角色预览"></canvas><div role="status" id="status">正在载入</div></main>
+<footer><button id="play" disabled>播放</button><input type="range" id="progress" disabled aria-label="时间" step=".001" value="0" min="0">
+<output></output><button id="reset" disabled>重置镜头</button></footer>
+<script type="module" src="/native.mjs"></script></body></html>

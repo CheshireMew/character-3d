@@ -106,12 +106,42 @@ def edge_stats(path, axis):
     return stats
 
 
-def compare(reference, measured):
+def tolerance(value):
+    if value is not None and (type(value) not in (float, int) or not math.isfinite(value) or value < 0):
+        raise ValueError("tolerance_px 应为非负有限像素数")
+    return value
+
+
+def compare(reference, measured, limit=None):
     expected, actual = resample(reference), resample(measured)
     delta = [q-p for p,q in zip(expected, actual)]
     i = max(range(101), key=lambda j: abs(delta[j]))
-    return dict(mean_px=round(sum(map(abs,delta))/101,3), max_px=round(abs(delta[i]),3),
+    distances = list(map(abs, delta))
+    result = dict(mean_px=round(sum(distances)/101,3), max_px=round(distances[i],3),
+                p95_px=round(sorted(distances)[95],3),
                 arc_percent=i, expected=xy(expected[i]), actual=xy(actual[i]), delta_px=xy(delta[i]))
+    if limit is not None:
+        runs = []
+        for j, distance in enumerate(distances):
+            if distance > limit + 1e-8:
+                if not runs or j > runs[-1][1]+1:
+                    runs.append([j,j])
+                else:
+                    runs[-1][1] = j
+        result.update(tolerance_px=limit, over_arc_percent=runs,
+                      over_samples=sum(b-a+1 for a,b in runs))
+    return result
+
+
+def coverage(curves, marks):
+    missing = [k for k, v in curves.items() if "difference" not in v]
+    absent = [k for k, v in marks.items() if "actual" not in v]
+    total = len(curves) + len(marks)
+    measured = total - len(missing) - len(absent)
+    return dict(status="unmeasured" if not measured else "complete" if measured == total else "partial",
+                measured=measured, total=total, unmeasured_curves=missing, unmeasured_marks=absent,
+                over_curves=[k for k,v in curves.items() if v.get("difference",{}).get("over_samples")],
+                over_marks=[k for k,v in marks.items() if v.get("over")])
 
 
 def stroke(buf, w, h, path, rgb, radius):
@@ -148,6 +178,7 @@ def overlay(folder, args, image, ffmpeg, digest):
     if out.exists():
         raise FileExistsError(out)
     guide = read(args.guide)
+    limit = tolerance(guide.get("tolerance_px"))
     samples = read(args.samples) if args.samples else {}
     source = guide.get("source")
     if not isinstance(source,str) or not source.strip():
@@ -176,11 +207,12 @@ def overlay(folder, args, image, ffmpeg, digest):
         if axis is not None and (not isinstance(axis,str) or not axis):
             raise ValueError(f"{name} 的 axis 应为方向字符串")
         item = dict(color=color, reference=edge_stats(path, axis))
+        local = tolerance(spec.get("tolerance_px", limit))
         if name in measured:
             if not isinstance(measured[name],list):
                 raise ValueError(f"{name} 实测边应为点列")
             actual = list(map(point, measured[name]))
-            item.update(model=edge_stats(actual,axis), difference=compare(path,actual))
+            item.update(model=edge_stats(actual,axis), difference=compare(path,actual,local))
         curves[name] = item
         paths.append((path,bytes.fromhex(color[1:])))
     if not curves:
@@ -194,6 +226,8 @@ def overlay(folder, args, image, ffmpeg, digest):
         if name in observed:
             q = point(observed[name])
             marks[name].update(actual=xy(q), delta_px=xy(q-p), distance_px=round(abs(q-p),3))
+            if limit is not None:
+                marks[name].update(tolerance_px=limit, over=abs(q-p)>limit+1e-8)
         ring = [p+radius*5*complex(math.cos(math.tau*j/32),math.sin(math.tau*j/32)) for j in range(33)]
         paths.append((ring,b"\xff\xb0\x00"))
     unknown = (measured.keys()-curves.keys()) | (observed.keys()-marks.keys())
@@ -209,5 +243,6 @@ def overlay(folder, args, image, ffmpeg, digest):
     if proc.returncode or not out.is_file():
         raise RuntimeError(proc.stderr.decode("utf-8","replace")[-1500:] or "叠线未生成")
     return dict(overlay=str(out), image=str(image), source=source, size=[w,h], registration=reg,
+                coverage=coverage(curves, marks),
                 guide_sha256=digest(folder/args.guide), image_sha256=img_hash, curves=curves, marks=marks,
                 scope="原画线叠在模型图。只比较提供的同向、同段实测点列。二维投影不能证明深度、穿插或相似度。")

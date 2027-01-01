@@ -49,6 +49,8 @@ FBX 和 GLB 默认不主动应用网格修改器，避免丢失形态键。需�
 
 ## 从冷启动到动作
 
+交付动态眉睫、衣袖或衣摆时，核对模型、规则和执行规则的播放器。若规则随文件保存，断开制作工程与原配置再加载，用一段临时新动作叠加混合表情，检查规则确实读出、相邻衣层没有新增穿插、关闭后能恢复。若依赖外部配置，列出所需文件。具体见[动态贴合](dynamic-fit.md)。
+
 ```powershell
 & $p -X utf8 -B $run check-runtime mio --source hero.vrm --require blink happy aa --settle 30 --max-drift 8
 & $p -X utf8 -B $run check-runtime mio --source hero.vrm --poses poses.json

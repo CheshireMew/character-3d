@@ -1,0 +1,11 @@
+[...$('views').children].forEach((b,i)=>b.onclick=()=>view(i));
+document.querySelectorAll('select').forEach(b=>b.onchange=schedule);
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{
+ if(!canvas.hasPointerCapture(e.pointerId))return;
+ yaw+=e.movementX*.42;pitch=Math.max(-80,Math.min(89,pitch+e.movementY*.42));active('views',-1);schedule()
+};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.45,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));schedule()};
+canvas.ondblclick=()=>view(0);
+active('modes',mode);active('views',0);
+window.addEventListener('resize',schedule);

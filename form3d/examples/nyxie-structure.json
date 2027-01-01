@@ -1,0 +1,667 @@
+{
+  "views": [
+    {
+      "name": "裙装正面",
+      "only": [
+        "NX_Train",
+        "NX_Lining",
+        "NX_ShortSkirt",
+        "NX_Ruffles"
+      ],
+      "camera": {
+        "size": [374,470],
+        "view": "front",
+        "center_mm": [0,0,560],
+        "width_mm": 900
+      },
+      "reference": {
+        "image": "artifacts/midnight-cat/v75-ref-front.png",
+        "crop": [0,157,1020,1439],
+        "mode": "hem",
+        "tolerance_px": 6
+      },
+      "regions": [
+        {
+          "key": "holes",
+          "rect": [95,160,279,281],
+          "measure": "opening",
+          "select": [
+            "NX_Train",
+            "NX_Lining",
+            "NX_ShortSkirt",
+            "NX_Ruffles"
+          ]
+        },
+        {
+          "key": "bow",
+          "rect": [190,43,371,158],
+          "measure": "bow",
+          "select": [
+            "NX_Train"
+          ],
+          "edge": "right"
+        }
+      ],
+      "targets": {
+        "holes": [0,0.001],
+        "bow": [0,11,10],
+        "line_error_mm": [0,12,12],
+        "missing": [0,0.21,0.2]
+      },
+      "protect": {
+        "line_error_mm": 1.5
+      },
+      "advice": "对照腰部固定点、翻折边和下层遮挡，逐层检查短裙、外裙、衬层。",
+      "watch": {
+        "line_error_mm": 0.25
+      }
+    },
+    {
+      "name": "裙装侧面",
+      "only": [
+        "NX_Train",
+        "NX_Lining",
+        "NX_ShortSkirt",
+        "NX_Ruffles"
+      ],
+      "camera": {
+        "size": [278,470],
+        "view": "side",
+        "center_mm": [0,51,560],
+        "width_mm": 670
+      },
+      "reference": {
+        "image": "artifacts/midnight-cat/v75-ref-side.png",
+        "crop": [2,157,762,1439],
+        "mode": "hem",
+        "tolerance_px": 6
+      },
+      "regions": [
+        {
+          "key": "bow",
+          "rect": [0,42,87,113],
+          "measure": "bow",
+          "select": [
+            "NX_ShortSkirt"
+          ],
+          "edge": "left"
+        }
+      ],
+      "targets": {
+        "bow": [0,11,10],
+        "line_error_mm": [0,12,12],
+        "missing": [0,0.21,0.2]
+      },
+      "protect": {
+        "line_error_mm": 1.5
+      },
+      "advice": "对照腰部固定点、翻折边和下层遮挡，逐层检查短裙、外裙、衬层。"
+    },
+    {
+      "name": "裙装背面",
+      "only": [
+        "NX_Train",
+        "NX_Lining",
+        "NX_ShortSkirt",
+        "NX_Ruffles"
+      ],
+      "camera": {
+        "size": [374,470],
+        "view": "back",
+        "center_mm": [0,0,560],
+        "width_mm": 900
+      },
+      "reference": {
+        "image": "artifacts/midnight-cat/v75-ref-back.png",
+        "crop": [0,157,1020,1439],
+        "mode": "hem",
+        "tolerance_px": 6
+      },
+      "regions": [
+        {
+          "key": "holes",
+          "rect": [95,160,279,281],
+          "measure": "opening",
+          "select": [
+            "NX_Train",
+            "NX_Lining",
+            "NX_ShortSkirt",
+            "NX_Ruffles"
+          ]
+        },
+        {
+          "key": "bow",
+          "rect": [190,43,371,158],
+          "measure": "bow",
+          "select": [
+            "NX_Train"
+          ],
+          "edge": "right"
+        }
+      ],
+      "targets": {
+        "holes": [0,0.001],
+        "bow": [0,11,10],
+        "line_error_mm": [0,12,12],
+        "missing": [0,0.21,0.2]
+      },
+      "protect": {
+        "line_error_mm": 1.5
+      },
+      "advice": "对照腰部固定点、翻折边和下层遮挡，逐层检查短裙、外裙、衬层。",
+      "watch": {
+        "line_error_mm": 0.25
+      }
+    },
+    {
+      "name": "头发正面",
+      "only": [
+        "NX_Hair",
+        "NX_Face",
+        "NX_Ears",
+        "NX_Details",
+        "NX_Lids",
+        "NX_Iris.L",
+        "NX_Iris.R",
+        "NX_Eyes",
+        "NX_Mouth",
+        "NX_Body"
+      ],
+      "camera": {
+        "size": [402,402],
+        "view": "front",
+        "center_mm": [0,-100,1568],
+        "width_mm": 445
+      },
+      "reference": {
+        "image": "artifacts/midnight-cat/Nyxie-V178-高清参考/00-正面原画.png",
+        "crop": [0,0,1254,1254],
+        "mode": "edges",
+        "tolerance_px": 6
+      },
+      "regions": [
+        {
+          "key": "lean",
+          "rect": [244,236,316,298],
+          "select": [
+            "NX_Hair"
+          ],
+          "measure": "lean",
+          "edge": "left"
+        }
+      ],
+      "targets": {
+        "lean": [0,0.125,0.22],
+        "line_error_mm": [0,7,8]
+      },
+      "protect": {
+        "line_error_mm": 1
+      },
+      "advice": "检查侧发根部、眼角到耳前的走向和发梢，发根固定，比较正侧投影。",
+      "focus": [
+        "NX_Hair"
+      ]
+    },
+    {
+      "name": "头发侧面",
+      "only": [
+        "NX_Hair",
+        "NX_Face",
+        "NX_Ears",
+        "NX_Details",
+        "NX_Lids",
+        "NX_Iris.L",
+        "NX_Iris.R",
+        "NX_Eyes",
+        "NX_Mouth",
+        "NX_Body"
+      ],
+      "camera": {
+        "size": [402,402],
+        "view": "side",
+        "center_mm": [0,5,1566],
+        "width_mm": 447
+      },
+      "reference": {
+        "image": "artifacts/midnight-cat/Nyxie-V178-高清参考/01-正侧面.png",
+        "crop": [0,0,1254,1254],
+        "mode": "edges",
+        "tolerance_px": 6
+      },
+      "regions": [
+        {
+          "key": "lean",
+          "rect": [101,237,174,289],
+          "select": [
+            "NX_Hair"
+          ],
+          "measure": "lean",
+          "edge": "left"
+        }
+      ],
+      "targets": {
+        "lean": [0,0.16,0.22],
+        "line_error_mm": [0,7,8],
+        "extra": [0,0.25,0.15],
+        "missing": [0,0.16,0.16]
+      },
+      "protect": {
+        "line_error_mm": 1
+      },
+      "advice": "复核头顶分缝、呆毛、耳朵和后脑轮廓。比较无发饰的对应视图，单独检查眼角到耳前的走向。",
+      "focus": [
+        "NX_Hair"
+      ],
+      "allow_loss": 0.045
+    },
+    {
+      "name": "眼部正面",
+      "only": [
+        "NX_Eyes",
+        "NX_Iris.L",
+        "NX_Iris.R",
+        "NX_Lids",
+        "NX_Face"
+      ],
+      "camera": {
+        "size": [378,294],
+        "view": "front",
+        "center_mm": [45,-95,1493],
+        "width_mm": 96
+      },
+      "reference": {
+        "image": "artifacts/midnight-cat/Nyxie-V178-高清参考/00-正面原画.png",
+        "crop": [623,719,911,943],
+        "mode": "iris",
+        "tolerance_px": 12
+      },
+      "eye": {
+        "iris": [
+          "NX_Iris.L"
+        ],
+        "white": [
+          "NX_Eyes"
+        ],
+        "lids": [
+          "NX_Lids"
+        ]
+      },
+      "targets": {
+        "white_ratio": [0.27,0.35],
+        "eye_mm": [45,52],
+        "lid_gap_mm": [0,0.65,0.6],
+        "iris_center_mm": [0,4,8],
+        "rim_error": [0,0.036,0.03]
+      },
+      "protect": {
+        "white_ratio": 0.007,
+        "eye_mm": 0.6,
+        "iris_mm": 0.6,
+        "rim_error": 0.015
+      },
+      "advice": "核对整眼宽度、眼白可见宽度、虹膜与睫根。先校准机位，再调前缘曲率。"
+    },
+    {
+      "name": "眼部斜侧",
+      "only": [
+        "NX_Eyes",
+        "NX_Iris.L",
+        "NX_Iris.R",
+        "NX_Lids",
+        "NX_Face"
+      ],
+      "camera": {
+        "size": [378,294],
+        "view": -49,
+        "center_mm": [-45,-95,1493],
+        "width_mm": 96
+      },
+      "reference": {
+        "image": "artifacts/midnight-cat/Nyxie-V178-高清参考/03-斜前方.png",
+        "crop": [580,704,886,942],
+        "mode": "iris",
+        "tolerance_px": 12
+      },
+      "eye": {
+        "iris": [
+          "NX_Iris.R"
+        ],
+        "white": [
+          "NX_Eyes"
+        ],
+        "lids": [
+          "NX_Lids"
+        ]
+      },
+      "targets": {
+        "white_ratio": [0.34,0.46],
+        "eye_mm": [33,43],
+        "lid_gap_mm": [0,0.65,0.6],
+        "iris_center_mm": [0,5,8],
+        "rim_error": [0,0.036,0.03]
+      },
+      "protect": {
+        "eye_mm": 5,
+        "rim_error": 0.015
+      },
+      "advice": "核对整眼宽度、眼白可见宽度、虹膜与睫根。先校准机位，再调前缘曲率。"
+    },
+    {
+      "name": "眼部侧面",
+      "only": [
+        "NX_Eyes",
+        "NX_Iris.L",
+        "NX_Iris.R",
+        "NX_Lids",
+        "NX_Face"
+      ],
+      "camera": {
+        "size": [378,294],
+        "view": "side",
+        "center_mm": [45,-95,1493],
+        "width_mm": 96
+      },
+      "reference": {
+        "image": "artifacts/midnight-cat/Nyxie-V178-高清参考/01-正侧面.png",
+        "crop": [247,620,571,872],
+        "mode": "iris",
+        "tolerance_px": 12
+      },
+      "eye": {
+        "iris": [
+          "NX_Iris.L"
+        ],
+        "white": [
+          "NX_Eyes"
+        ],
+        "lids": [
+          "NX_Lids"
+        ]
+      },
+      "targets": {
+        "white_ratio": [0.51,0.68,0.1],
+        "eye_mm": [12,18,3],
+        "sclera_mm": [9,13,3],
+        "lid_gap_mm": [0,0.65,0.6],
+        "iris_center_mm": [0,4,8],
+        "depth_step_mm": [0,5,4],
+        "arc_mm": [-2,4,3],
+        "rim_error": [0,0.036,0.03]
+      },
+      "protect": {
+        "eye_mm": 5,
+        "rim_error": 0.015
+      },
+      "advice": "核对整眼宽度、眼白可见宽度、虹膜与睫根。先校准机位，再调前缘曲率。",
+      "watch": {
+        "line_error_mm": 0.25
+      }
+    }
+  ],
+  "actions": [
+    {
+      "type": "drape",
+      "parts": [
+        "NX_Train",
+        "NX_Lining",
+        "NX_ShortSkirt",
+        "NX_Ruffles"
+      ],
+      "pin_z": {
+        "NX_Train": 1100,
+        "NX_Lining": 1100,
+        "NX_Ruffles": 1080,
+        "NX_ShortSkirt": 1095
+      },
+      "attach_z": {
+        "NX_Lining": 824,
+        "NX_Ruffles": 831
+      },
+      "steps": 13,
+      "strengths": [0.84,0.9,1.0],
+      "hold": [
+        {
+          "parts": [
+            "NX_ShortSkirt",
+            "NX_Ruffles"
+          ],
+          "against": [
+            "NX_Train",
+            "NX_Lining",
+            "NX_Hosiery"
+          ],
+          "near_mm": 16,
+          "ease_mm": 36
+        },
+        {
+          "parts": [
+            "NX_Train",
+            "NX_Lining"
+          ],
+          "against": [
+            "NX_Details",
+            "NX_Coat"
+          ],
+          "near_mm": 22,
+          "ease_mm": 100
+        }
+      ],
+      "contacts": [
+        [
+          "NX_ShortSkirt",
+          "NX_Hosiery"
+        ],
+        [
+          "NX_Lining",
+          "NX_Hosiery"
+        ],
+        [
+          "NX_Train",
+          "NX_Body"
+        ],
+        [
+          "NX_Lining",
+          "NX_Body"
+        ],
+        [
+          "NX_ShortSkirt",
+          "NX_Body"
+        ],
+        [
+          "NX_Lining",
+          "NX_Shoes"
+        ],
+        [
+          "NX_Train",
+          "NX_Shoes"
+        ],
+        [
+          "NX_Train",
+          "NX_Details"
+        ],
+        [
+          "NX_Train",
+          "NX_Coat"
+        ],
+        [
+          "NX_Lining",
+          "NX_Coat"
+        ]
+      ],
+      "plies": [
+        "NX_Train",
+        "NX_Lining",
+        "NX_ShortSkirt",
+        "NX_Ruffles"
+      ],
+      "suspension": {
+        "support": {"NX_ShortSkirt": 0.75, "NX_Ruffles": 0.75},
+        "parts": [
+          "NX_Train",
+          "NX_Lining"
+        ],
+        "start_z": 716,
+        "length_mm": 535,
+        "ease_mm": 18,
+        "allowance_mm": 252.4,
+        "take_up": 0.57,
+        "yoke": [530,810,860,1070,-50,135,18]
+      }
+    },
+    {
+      "type": "locks",
+      "parts": [
+        "NX_Hair"
+      ],
+      "mirror": true,
+      "guides_mm": [
+        [
+          [69,-108,1620],
+          [78,-108,1600],
+          [84,-105,1570],
+          [89,-99,1540],
+          [93,-93,1510],
+          [92,-91,1492],
+          [85,-96,1470],
+          [79,-101,1450],
+          [76,-96,1434],
+          [75,-98,1410]
+        ]
+      ],
+      "radius_mm": 38,
+      "steps": 45,
+      "bend": 0.00014,
+      "strengths": [0.32,0.56,0.76],
+      "hold": [
+        {
+          "parts": [
+            "NX_Hair"
+          ],
+          "against": [
+            "NX_Lids",
+            "NX_Face"
+          ],
+          "near_mm": 6,
+          "ease_mm": 12
+        },
+        {
+          "parts": [
+            "NX_Hair"
+          ],
+          "attachment": [
+            "NX_Hair",
+            "NX_Details"
+          ],
+          "near_mm": 2,
+          "ease_mm": 12
+        }
+      ],
+      "contacts": [
+        [
+          "NX_Hair",
+          "NX_Lids"
+        ],
+        [
+          "NX_Hair",
+          "NX_Face"
+        ],
+        [
+          "NX_Hair",
+          "NX_Details"
+        ],
+        [
+          "NX_Hair",
+          "NX_Eyes"
+        ],
+        [
+          "NX_Hair",
+          "NX_Ears"
+        ],
+        [
+          "NX_Hair",
+          "NX_Iris.L"
+        ],
+        [
+          "NX_Hair",
+          "NX_Iris.R"
+        ]
+      ]
+    },
+    {
+      "type": "eye",
+      "parts": [
+        "NX_Eyes",
+        "NX_Iris.L",
+        "NX_Iris.R",
+        "NX_Lids",
+        "NX_Face"
+      ],
+      "center_mm": [47,-100,1493],
+      "radius_mm": [38,24,34],
+      "tilt": -0.084,
+      "sag_mm": -0.5,
+      "strengths": [0.82,0.92,1.0],
+      "corner": 0.3,
+      "hold": [
+        {
+          "parts": [
+            "NX_Eyes",
+            "NX_Iris.L",
+            "NX_Iris.R",
+            "NX_Lids",
+            "NX_Face"
+          ],
+          "against": [
+            "NX_Hair"
+          ],
+          "near_mm": 3,
+          "ease_mm": 7
+        }
+      ],
+      "contacts": [
+        [
+          "NX_Hair",
+          "NX_Lids"
+        ],
+        [
+          "NX_Lids",
+          "NX_Eyes"
+        ],
+        [
+          "NX_Lids",
+          "NX_Iris.L"
+        ],
+        [
+          "NX_Lids",
+          "NX_Face"
+        ],
+        [
+          "NX_Face",
+          "NX_Eyes"
+        ],
+        [
+          "NX_Lids",
+          "NX_Iris.R"
+        ],
+        [
+          "NX_Face",
+          "NX_Iris.R"
+        ],
+        [
+          "NX_Face",
+          "NX_Iris.L"
+        ]
+      ],
+      "join": [
+        [
+          "NX_Lids",
+          "NX_Face"
+        ],
+        [
+          "NX_Face",
+          "NX_Eyes"
+        ]
+      ]
+    }
+  ]
+}

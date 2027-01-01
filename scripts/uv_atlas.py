@@ -22,6 +22,21 @@ def islands(uv, vertices):
     return [labels.setdefault(find(i), len(labels)+1) for i in range(len(uv))]
 
 
+def fragmentation(labels, area, faces):
+    """Cumulative triangle counts. Denominator is mapped 3D area, not UV or pixel area."""
+    labels = np.asarray(labels, dtype=np.int64)
+    counts = np.bincount(labels)
+    total = float(area.sum())
+    bins = {}
+    for limit in (1, 3, 6):
+        small = (counts > 0) & (counts <= limit)
+        mask = small[labels]
+        bins[str(limit)] = dict(islands=int(small.sum()), triangles=int(mask.sum()),
+                                surface_fraction=float(area[mask].sum())/total if total else None,
+                                example_faces=np.unique(faces[mask])[:8].tolist())
+    return dict(valid_triangles=len(labels), islands=int(np.count_nonzero(counts)), at_most=bins)
+
+
 def candidates(t, padding):
     # Each pair belongs to the first shared grid cell, even for long thin triangles.
     low, high = t.min(1)-padding/2, t.max(1)+padding/2
@@ -77,12 +92,15 @@ def coverage(t, side=256):
 
 def report(group, cfg, scale):
     labels, objects, faces, chunks, density = [], [], [], [], {}
+    fragments = {}
     width,height = cfg["pixels"]
     padding = cfg["padding"]
     for name,(uv,ids,polys,area,det) in group.items():
+        ids_island = islands(uv,ids)
+        fragments[name] = fragmentation(ids_island, area, polys)
         if not len(uv):
             continue
-        labels.extend(f"{name}#{i}" for i in islands(uv,ids))
+        labels.extend(f"{name}#{i}" for i in ids_island)
         objects.extend([name]*len(uv))
         faces.extend(polys.tolist())
         chunks.append(uv)
@@ -91,7 +109,7 @@ def report(group, cfg, scale):
                              area_rms=math.sqrt(width*height*det.sum()/area.sum())/scale)
     result = dict(objects=list(group),pixels=cfg["pixels"],texels_per_m=density,
                   islands=len(set(labels)), tiles={},padding=padding,overlap=0,reuse=0,too_close=0,
-                  examples={})
+                  examples={},fragmentation=fragments)
     if not chunks:
         return result
     uv = np.concatenate(chunks)

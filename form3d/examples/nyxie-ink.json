@@ -1,0 +1,66 @@
+{
+  "base": "form3d/examples/nyxie-lines.json",
+  "source": "artifacts/.temp/form3d/nyxie-lines/Nyxie-Rear02.npz",
+  "drawing": "artifacts/.temp/form3d/nyxie-vector/boundaries/Nyxie-Widths.json",
+  "reference": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas",
+  "crown_mm": 96,
+  "rear_center_px": [627, 639],
+  "rear_scale": [3.56, 3.05],
+  "layer_mm": {
+    "B04": 8, "B05": 8, "B06": 9, "B07": 11, "B09": 9,
+    "B10": 9, "B12": 14, "B13": 14, "B16": -4, "B17": -4,
+    "B18": -3, "B20": -3, "B21": -3, "B22": -4, "B33": -10, "B34": -10
+  },
+  "center_px": [
+    616,
+    735
+  ],
+  "px_per_mm": [
+    3.05,
+    3.14
+  ],
+  "bangs": {
+    "core": "F12",
+    "fan": "F17",
+    "wisp": "F14",
+    "left": "F22",
+    "temple": "F21",
+    "wing": "F10",
+    "right": "F19",
+    "arc": "F13",
+    "sweep": "F15",
+    "outer": "F24",
+    "rightwing": "F23"
+  },
+  "top": {
+    "left": "F21",
+    "fan": "F18",
+    "wisp": "F12",
+    "arc": "F16",
+    "right": "F20",
+    "outer": "F11"
+  },
+  "curtains": [
+    "F08",
+    "F09"
+  ],
+  "depth_mm": {
+    "F08": 21,
+    "F09": 22,
+    "F10": 13,
+    "F11": 14,
+    "F12": 4,
+    "F13": 28,
+    "F14": 15,
+    "F15": 21,
+    "F16": 16,
+    "F17": 8,
+    "F18": 10,
+    "F19": 6,
+    "F20": 11,
+    "F21": 6,
+    "F22": 5,
+    "F23": 6,
+    "F24": 5
+  }
+}

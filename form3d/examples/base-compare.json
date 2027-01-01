@@ -1,0 +1,30 @@
+{
+  "op": "base_compare",
+  "sources": [
+    "sick",
+    {
+      "label": "Victoria Rubin   /   Sick",
+      "sources": [
+        {"kind":"base", "version":"sick", "only":["body","top","skirt","socks"]},
+        {"kind":"base", "version":"victoria-head", "mount":{"bone":"Head","height_mm":211}}
+      ]
+    },
+    {
+      "label": "Iris   /   Sick",
+      "sources": [
+        {"kind":"base", "version":"sick", "only":["body","top","skirt","socks"]},
+        {"kind":"base", "version":"iris-head", "mount":{"bone":"Head","height_mm":211,"anchor_mm":[-3.7,45,-570.5]}}
+      ]
+    }
+  ],
+  "shots": [
+    {"view":"front"},
+    {"view":"three"},
+    {"view":"side"},
+    {"view":"front","label":"转头 25° · 闭眼","rotate":{"Head":[0,0,25]},"expressions":{"blink":1}}
+  ],
+  "camera": {"center_mm":[0,-9,1130],"width_mm":406},
+  "size":320,
+  "mode":"anime",
+  "out":"mounted.png"
+}

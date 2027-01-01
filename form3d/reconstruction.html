@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜希 · 发型对比 / Form3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2f6;color:#2e2540;font:15px/1.55 "Microsoft YaHei UI",system-ui,sans-serif}
+main{width:min(96%,2400px);margin:auto;padding:18px 0}
+header,nav,footer,aside{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,footer{justify-content:space-between}
+h1{font:600 23px "Microsoft YaHei UI",sans-serif;letter-spacing:.02em}small{font-size:13px;color:#776e84}
+a{color:#66449b;text-decoration:none}a:hover{text-decoration:underline}
+button,select{cursor:pointer;border-radius:8px;padding:7px 14px;font:inherit;color:inherit;background:#fff;border:1px solid #dcd8e4}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{color:white;background:#44305f;border-color:#44305f}
+section{display:flex;justify-content:center;gap:12px;margin:10px auto 14px}
+figure{width:min(100%,max(340px,calc(100vh - 260px)));min-width:0;margin:0;overflow:hidden;border:1px solid #e2dfee;border-radius:14px;background:white}
+figcaption{padding:11px 18px;border-bottom:1px solid #eeebf3;font-weight:600}
+.crop{overflow:hidden;position:relative;display:block;aspect-ratio:1}
+.pin{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #bb345d,inset 0 0 0 2px #bb345d;pointer-events:none}
+#inspect{margin-top:14px}#finding{color:#573766}
+img{position:absolute;top:0;display:block;max-width:none}
+#sweep{display:flex;gap:10px;align-items:center;justify-content:center}
+input{accent-color:#5e3c8d;width:min(430px,52vw)}footer{padding-top:6px}
+[hidden]{display:none!important}
+@media(max-width:820px){section{flex-direction:column}figure{width:100%}button{padding:6px 10px}main{padding:6px 0}header,footer{gap:8px}nav{gap:6px}h1{font-size:20px}}
+</style>
+<main>
+<header><h1>夜希 · 三维发型 <small>Form3D</small></h1>
+<nav id="views" aria-label="视角"></nav><aside id="modes"></aside></header>
+<aside id="inspect">
+<select id="mark" aria-label="定位遮挡标记"></select>
+<button id="zoom" aria-pressed="false">放大标记</button>
+<span id="finding" role="status"></span>
+</aside>
+<section id="panels"></section>
+<label id="sweep" hidden><span id="label"></span><input id="mix" type="range" min="0" max="100" value="50">新版</label>
+<footer><small>同一套三维网格 · @@N@@ 束头发 · @@B@@ 处分叉</small>
+<aside><a id="big">大图</a><a href="@@PREFIX@@Nyxie.glb" download>新版模型 GLB</a><a href="@@PREFIX@@Nyxie-3D.json">原重建记录</a></aside></footer>
+</main>
+<script>
+const tabs=@@TABS@@, n=@@COLUMNS@@, el=id=>document.getElementById(id);
+const marks=@@MARKS@@, prefix="@@PREFIX@@";
+const labels=n===3?["@@SOURCE@@","调整前","新版"]:["@@SOURCE@@","新版"];
+const descriptions={hidden:"另有遮挡",reversed:"前后相反",ambiguous:"深度相同",no_overlap:"未同时命中",unresolved:"对应未定",visible:"顺序成立"};
+let active=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):"@@DEFAULT@@", under=-1;
+let listed="",zoomed=false;
+function add(parent,tag,caption){
+ const e=document.createElement(tag);if(caption)e.textContent=caption;parent.appendChild(e);return e
+}
+const views=Object.entries(tabs).map(([k,name])=>{
+ const b=add(el("views"),"button",name);b.onclick=()=>{location.hash=k;active=k;draw()};return [k,b]
+});
+const modes=["并排查看",...labels.slice(0,-1).map(name=>name+"对照")].map((name,i)=>{
+ const b=add(el("modes"),"button",name);b.onclick=()=>{under=i-1;draw()};return b
+});
+function reveal(){
+ const mask=el("mask");
+ if(mask)mask.style.clipPath="inset(0 0 0 "+el("mix").value+"%)"
+}
+function focusMark(){
+ const list=el("mark"),rows=marks[active]||[];
+ if(listed!==active){
+   listed=active;list.replaceChildren();
+   const hits=rows.filter(r=>r.at_mark==="visible").length;
+   add(list,"option","整图 · 原位顺序成立 "+hits+" / "+rows.length).value="";
+   for(const [key,label] of Object.entries(descriptions)){
+     const entries=rows.filter(r=>r.at_mark===key);
+     if(!entries.length)continue;
+     const group=add(list,"optgroup");group.label=label+" · "+entries.length;
+     for(const r of entries){
+       const text="预期 "+r.over+" 在 "+r.under+" 前"+(r.lost?" · 上版成立":"");
+       add(group,"option",text).value=rows.indexOf(r);
+     }
+   }
+   list.value=prefix&&rows.some(r=>r.at_mark==="hidden")?String(rows.findIndex(r=>r.at_mark==="hidden")):"";
+ }
+ const row=list.value===""?null:rows[Number(list.value)];
+ el("zoom").disabled=!row;
+ el("zoom").setAttribute("aria-pressed",String(!!row&&zoomed));
+ el("zoom").textContent=row&&zoomed?"还原大小":"放大标记";
+ if(!row){el("finding").textContent="";return null}
+ const detail=[descriptions[row.at_mark],"("+row.at.join(", ")+")"];
+ if(row.mapped.every(Boolean)&&(row.mapped[0]!==row.over||row.mapped[1]!==row.under))
+    detail.push("对应模型 "+row.mapped.join("、"));
+ if(row.foremost)detail.push("最前方是 "+row.foremost);
+ else if(row.at_mark!=="ambiguous")detail.push(row.tied_at_mark?"最前方等深":"未命中实体");
+ if(row.missing_at_mark)detail.push("未命中 "+row.missing_at_mark.join("、"));
+ if(row.at_mark!=="visible"&&row.nearest_visible_px)detail.push("附近有符合顺序的采样点");
+ el("finding").textContent=detail.join("  ·  ");
+ return row.at.map(p=>100*p/1254+"%")
+}
+function draw(){
+ const file=prefix+active+"-compare.png",stage=el("panels"),point=focusMark();
+ el("big").href=file;el("sweep").hidden=under<0;
+ for(const [k,b] of views)b.setAttribute("aria-pressed",String(k===active));
+ modes.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===under+1)));
+ stage.replaceChildren();
+ function image(layer,i) {
+   const img=add(layer,"img");img.src=file;img.alt=labels[i];
+   img.style.width=(100*(n*1258-4)/1254)+"%";img.style.left=(-100*i*1258/1254)+"%";
+ }
+ for(let i=0;i<n;i++){
+    if(under>=0 && i!==under)continue;
+    const pane=add(stage,"figure"),name=tabs[active]+" · "+labels[i];
+    add(pane,"figcaption",name+(under>=0?" / 新版":""));
+    const crop=add(pane,"div");crop.className="crop";
+    const plane=add(crop,"div");plane.className="crop";image(plane,i);
+    if(point){
+       const pin=add(crop,"span");pin.className="pin";[pin.style.left,pin.style.top]=point;
+       if(zoomed){plane.style.transformOrigin=point.join(" ");plane.style.transform="scale(2.8)"}
+    }
+    if(under>=0){
+       el("label").textContent=labels[i];
+       const mask=add(plane,"div");mask.id="mask";mask.className="crop";image(mask,n-1);
+    }
+ }
+ reveal()
+}
+el("mix").oninput=reveal;
+el("mark").onchange=draw;
+el("zoom").onclick=()=>{zoomed=!zoomed;draw()};
+window.onhashchange=()=>{if(Object.hasOwn(tabs,location.hash.slice(1))){active=location.hash.slice(1);draw()}};
+draw();
+</script></html>

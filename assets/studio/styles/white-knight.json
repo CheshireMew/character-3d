@@ -1,0 +1,192 @@
+{
+  "angle": -24.5,
+  "elevation": -7.7,
+  "lens": 69,
+  "fit": 0.95,
+  "samples": 24,
+  "exclude": [
+    "^(Icosphere|接影地面)$"
+  ],
+  "palettes": {
+    "银发": [
+      "9D9FB4",
+      "BFC0D3",
+      "FAF7FF"
+    ],
+    "白甲": [
+      "767C99",
+      "B5BBD2",
+      "FBF7FF"
+    ],
+    "冷银": [
+      "565E7D",
+      "8791B4",
+      "DFE6FA"
+    ],
+    "衬衣": [
+      "989EBA",
+      "C1C9E2",
+      "F8F6FF"
+    ],
+    "剑脊": [
+      "252E47",
+      "354159",
+      "4A5B7A"
+    ],
+    "裙摆": [
+      "26304C",
+      "385581",
+      "7397C6"
+    ],
+    "缎红": [
+      "571F38",
+      "8C3145",
+      "BF3E54"
+    ],
+    "琥珀": [
+      "C54C1D",
+      "EB732A",
+      "FFD176"
+    ],
+    "黑钛": [
+      "151729",
+      "2D314A",
+      "4B5472"
+    ],
+    "香槟金": [
+      "7D5B55",
+      "B9937F",
+      "FFE2AF"
+    ],
+    "铜": [
+      "5A4041",
+      "936656",
+      "E7AA79"
+    ],
+    "绯红": [
+      "541C33",
+      "9F2F47",
+      "D94A5E"
+    ],
+    "肤色": [
+      "986A74",
+      "E8CDD4",
+      "FFF8EF"
+    ],
+    "亮金": [
+      "97664E",
+      "E2B690",
+      "FFE8BA"
+    ],
+    "耳后": [
+      "8E8FA5",
+      "ACADC3",
+      "D4D4E3"
+    ]
+  },
+  "rules": [
+    {"material": "A 姿肤色与面妆", "role": "skin", "palette": "肤色"},
+    {"material": "霜银发层", "role": "hair", "palette": "银发"},
+    {"material": "烤瓷与金属分色", "role": "paint", "palette": "白甲"},
+    {
+      "material": "浅金|亮金",
+      "role": "metal",
+      "palette": "亮金"
+    },
+    {
+      "material": "发下柔影",
+      "role": "skin",
+      "palette": "肤色"
+    },
+    {
+      "material": "指根白甲|手甲瓷白|肩侧|前肩|后肩|肩上|白骑 · 肩|指节白",
+      "role": "paint",
+      "palette": "白甲"
+    },
+    {
+      "object": "耳下长发",
+      "role": "hair",
+      "palette": "耳后"
+    },
+    {
+      "material": "银发 ·",
+      "role": "hair",
+      "palette": "银发"
+    },
+    {
+      "material": "琥珀 · 分层|睫|眼|眉|虹膜|口腔",
+      "role": "keep"
+    },
+    {
+      "material": "双线领|藏蓝后领",
+      "role": "cloth"
+    },
+    {
+      "material": "深灰侧搭|内衬|关节|嵌缝|石墨|枪灰|钛灰|软垫|指根|衬垫|勾线|烟晶|接地垫|封边",
+      "role": "paint",
+      "palette": "黑钛"
+    },
+    {
+      "material": "金底|沉金|古铜|金芯|金饰阴面",
+      "role": "metal",
+      "palette": "铜"
+    },
+    {
+      "material": "金|冠光",
+      "role": "metal",
+      "palette": "香槟金"
+    },
+    {
+      "material": "琥珀",
+      "role": "gem",
+      "palette": "琥珀"
+    },
+    {
+      "material": "裙布",
+      "role": "cloth",
+      "palette": "裙摆"
+    },
+    {
+      "material": "缎带|水手结",
+      "role": "cloth",
+      "palette": "缎红"
+    },
+    {
+      "material": "鞋漆红|跟漆红|酒红|红釉|绯红(?!鞋漆)|深红|暗红|绯晶|红晶|绯折|绯亮|亮红",
+      "role": "paint",
+      "palette": "绯红"
+    },
+    {
+      "material": "短上衣|水手服|胸衬",
+      "role": "cloth",
+      "palette": "衬衣"
+    },
+    {
+      "material": "夜蓝|深蓝柄|剑脊|蓝钢|收边|滚边",
+      "role": "paint",
+      "palette": "剑脊"
+    },
+    {
+      "material": "佩剑 · 刃口|银钢",
+      "role": "metal",
+      "palette": "白甲"
+    },
+    {
+      "material": "冷银|背光面|折面|(?<!细分)折边|折线|雾银|灰|浅紫|凹槽|内缘|钛|衔接|暗面",
+      "role": "paint",
+      "palette": "冷银"
+    },
+    {
+      "material": ".*",
+      "role": "paint",
+      "palette": "白甲"
+    }
+  ],
+  "projection": [
+    0.215,
+    0.054,
+    0.038
+  ],
+  "exposure": -0.66,
+  "faceMask": "Portrait"
+}

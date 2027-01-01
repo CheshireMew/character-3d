@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form3D · 发型对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;min-height:460px;color:#24333f;background:#f1f4f7;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;display:flex;flex-direction:column}
+header,footer,nav,aside,.tools,.tabs,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#fff;padding:15px 24px;justify-content:space-between;border-bottom:1px solid #dce3e8}
+h1{font-size:19px;letter-spacing:.02em;margin:0;font-weight:650}.brand{font-size:14px;color:#007b73;letter-spacing:.07em;font-weight:750;margin-right:10px}
+button,select{color:#364757;font:inherit;cursor:pointer;background:white;border:1px solid #d4dee4;border-radius:7px;padding:6px 13px;min-height:34px}
+button:hover,select:hover{border-color:#77a49f;color:#006d67}button.on{background:#146b65;border-color:#146b65;color:white}button:disabled{cursor:default;opacity:.48}
+.tabs{gap:2px;background:#ecf1f4;border-radius:9px;padding:3px}.tabs button{font-size:13px;background:transparent;border:none;min-height:30px;padding:5px 14px}.tabs .on{background:white;color:#086f68;box-shadow:0 1px 4px #142c471c;font-weight:650}
+nav{padding:13px 24px;justify-content:space-between}.tools{gap:6px}.divider{height:20px;border-left:1px solid #d6dfe6;margin:0 6px}
+main{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-height:0;flex:1;margin:0 18px}main.free{grid-template-columns:1fr 1fr}
+article{position:relative;display:flex;flex-direction:column;background:linear-gradient(165deg,#fff,#e6ebf2);border:1px solid #dbe3e9;border-radius:14px;overflow:hidden}
+article:first-child{background:white}main.free article:first-child{display:none}h2{display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:600;margin:0;font-size:15px;padding:16px 18px 5px}
+h2 small{font-size:12px;font-variant-numeric:tabular-nums;font-weight:500;color:#647885}h2 b{color:#117970;font-weight:650}
+#art{object-fit:contain;min-height:0;flex:1;width:100%;padding:0 5px 8px}canvas{position:absolute;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+footer{padding:12px 24px;color:#607684;font-size:13px;justify-content:space-between}#info{font-variant-numeric:tabular-nums;color:#226962}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#f3f7faf2;z-index:2;font-size:16px}#load[hidden]{display:none}
+@media(max-width:940px){header,nav,footer{padding:8px 12px}h1{font-size:16px}main{margin:0 8px;gap:5px}button,select,.tabs button{padding:4px 7px;font-size:12px}h2{padding:10px 8px;font-size:13px}.brand{margin:0}.divider{display:none}}
+@media(max-width:650px){main:not(.free){grid-template-columns:1fr 1fr;grid-template-rows:37% 63%}main:not(.free) article:first-child{grid-column:span 2}h2 small{font-size:10px}#hint{display:none}.tools,nav{gap:4px}}
+</style>
+</head>
+<body>
+<header><div class="top"><span class="brand">Form3D</span><h1 id="title"></h1></div><div class="tabs" id="views"></div></header>
+<nav>
+<div class="tools"><select id="key" aria-label="发束"></select><button id="solo">单独看</button><button id="wire">网格</button><button id="tint">发束分色</button><span class="divider"></span>
+<select id="layer" aria-label="分层"><option value="">全部层次</option></select><button id="clip">发饰</button></div>
+<div id="splitTools" hidden><button id="clay">统一底色</button> <label>合拢 <input type="range" id="spread" min="0" max="100" value="0" aria-label="候选发束拉开程度"> 轻拉开</label></div>
+<div class="tools"><span id="status"></span><button id="reset">恢复全貌</button></div>
+</nav>
+<main id="stage">
+<article><h2>原画线稿<small id="refName"></small></h2><img id="art" alt="对应角度的原画线稿"></article>
+<article id="before"><h2><b id="leftTitle">重建前</b><small id="base"></small></h2></article>
+<article id="after"><h2><b id="rightTitle">当前候选</b><small id="rev"></small></h2></article>
+<canvas id="canvas" aria-label="可同步旋转、缩放和点选的两个模型"></canvas>
+<div id="load" role="status">读取两份网格…</div>
+</main>
+<footer><span id="hint">拖动旋转　右键平移　滚轮缩放　点选发束　双击单独看</span><span id="info"></span></footer>
+<script>const T={};(function(exports){/*THREE*/
+})(T);</script>
+<script id="data" type="application/json">__META__</script>
+<script id="geometry" type="application/octet-stream">__MESH__</script>
+<script>/*APP*/</script>
+</body></html>

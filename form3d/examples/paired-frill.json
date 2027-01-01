@@ -1,0 +1,211 @@
+[
+  {
+    "op": "create",
+    "sources": [
+      {
+        "kind": "profile",
+        "id": "block",
+        "sides": 192,
+        "steps": 6,
+        "sections": [
+          [0,152,128,126,0,2],
+          [58,127,105,104,0,2],
+          [126,89,72,72,0,2],
+          [159,72,60,59,0,2]
+        ]
+      },
+      {
+        "kind": "wrap",
+        "id": "skirt",
+        "parent": "block",
+        "span": [0,1,0,1],
+        "samples": [384,55],
+        "gap_mm": 0,
+        "thick_mm": 1.1,
+        "closed": true,
+        "color": "#292535",
+        "waist": {
+          "count": 48,
+          "width": 0.43,
+          "band": 0.044,
+          "peak": 0.35,
+          "fullness_mm": 6,
+          "pinch_mm": 5
+        },
+        "folds": [
+          {"center": 0, "width": 0.019, "height_mm": 7, "fade": [0.99,0.04]},
+          {"center": 0.08333333333333333, "width": 0.019, "height_mm": 7.606217782649107, "fade": [0.99,0.04]},
+          {"center": 0.16666666666666666, "width": 0.019, "height_mm": 7.606217782649107, "fade": [0.99,0.04]},
+          {"center": 0.25, "width": 0.019, "height_mm": 7, "fade": [0.99,0.04]},
+          {"center": 0.3333333333333333, "width": 0.019, "height_mm": 6.393782217350893, "fade": [0.99,0.04]},
+          {"center": 0.4166666666666667, "width": 0.019, "height_mm": 6.393782217350893, "fade": [0.99,0.04]},
+          {"center": 0.5, "width": 0.019, "height_mm": 7, "fade": [0.99,0.04]},
+          {"center": 0.5833333333333334, "width": 0.019, "height_mm": 7.606217782649107, "fade": [0.99,0.04]},
+          {"center": 0.6666666666666666, "width": 0.019, "height_mm": 7.606217782649107, "fade": [0.99,0.04]},
+          {"center": 0.75, "width": 0.019, "height_mm": 7, "fade": [0.99,0.04]},
+          {"center": 0.8333333333333334, "width": 0.019, "height_mm": 6.393782217350893, "fade": [0.99,0.04]},
+          {"center": 0.9166666666666666, "width": 0.019, "height_mm": 6.393782217350893, "fade": [0.99,0.04]}
+        ]
+      },
+      {
+        "kind": "wrap",
+        "id": "band",
+        "parent": "skirt",
+        "closed": true,
+        "span": [0,1,0.956,1],
+        "thick_mm": 0.72,
+        "gap_mm": 0.15,
+        "samples": [384,6],
+        "color": "#393349"
+      },
+      {
+        "kind": "wrap",
+        "id": "edge",
+        "parent": "skirt",
+        "closed": true,
+        "span": [0,1,0.026,0.046],
+        "thick_mm": 0.25,
+        "gap_mm": 0.13,
+        "samples": [384,3],
+        "color": "#f5f1ff"
+      },
+      {
+        "kind": "ruffle_pair",
+        "id": "frill",
+        "parent": "skirt",
+        "edge": "bottom",
+        "count": 36,
+        "samples": 864,
+        "phase_deg": 90,
+        "upper": {
+          "width_mm": 13,
+          "fold_shade": 0.34,
+          "scallop_mm": 0.62,
+          "gather_mm": 0.54,
+          "lift_mm": 3.55,
+          "curl_deg": 31
+        },
+        "lower": {
+          "width_mm": 24,
+          "fold_shade": 0.24,
+          "scallop_mm": 1.8,
+          "lift_mm": 6.2,
+          "curl_deg": 35
+        }
+      }
+    ]
+  },
+  {
+    "op": "static_review",
+    "only": [
+      "skirt",
+      "edge",
+      "band",
+      "frill.upper",
+      "frill.lower"
+    ],
+    "focus": [
+      "frill.upper"
+    ],
+    "hide": [
+      "frill.lower"
+    ],
+    "mode": "material",
+    "camera": {
+      "size": [630,403],
+      "width_mm": 362,
+      "center_mm": [0,0,66]
+    },
+    "views": [
+      "front"
+    ],
+    "columns": [
+      "cutaway",
+      "candidate"
+    ],
+    "pairs": [
+      [
+        "frill.upper",
+        "frill.lower"
+      ],
+      [
+        "skirt",
+        "frill.upper"
+      ],
+      [
+        "skirt",
+        "frill.lower"
+      ],
+      [
+        "frill.upper",
+        "frill.upper"
+      ],
+      [
+        "frill.lower",
+        "frill.lower"
+      ],
+      [
+        "skirt",
+        "skirt"
+      ]
+    ],
+    "out": "frill-layers.png"
+  },
+  {
+    "op": "propose",
+    "base": 0,
+    "edits": [
+      {
+        "op": "reshape",
+        "part": "frill.upper",
+        "set": {
+          "phase_deg": 98
+        },
+        "limit_mm": 2
+      },
+      {
+        "op": "reshape",
+        "part": "skirt",
+        "set": {
+          "waist": {
+            "count": 48,
+            "width": 0.43,
+            "band": 0.044,
+            "peak": 0.35,
+            "fullness_mm": 5,
+            "pinch_mm": 4
+          }
+        },
+        "limit_mm": 2
+      }
+    ]
+  },
+  {
+    "op": "static_review",
+    "rev": 1,
+    "base": 0,
+    "only": [
+      "skirt",
+      "edge",
+      "band",
+      "frill.upper",
+      "frill.lower"
+    ],
+    "focus": [
+      "frill.lower",
+      "frill.upper"
+    ],
+    "pairs": [
+      ["frill.upper","frill.lower"], ["skirt","frill.upper"], ["skirt","frill.lower"],
+      ["frill.upper","frill.upper"], ["frill.lower","frill.lower"], ["skirt","skirt"]
+    ],
+    "camera": {
+      "size": [630,403],
+      "width_mm": 362,
+      "center_mm": [0,0,66]
+    },
+    "views": [
+      "front"
+    ]
+  }
+]

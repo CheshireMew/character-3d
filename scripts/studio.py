@@ -387,7 +387,10 @@ def main(cfg):
             shots.extend(rendered["previews"])
         result.update(evaluate(cfg["params"], draw if cfg["sheet"] else None, reference=reference))
         result["previews"] = shots
-    elif op in ("compare", "patch", "base-fit", "face-fit", "shape-transfer", "garment-fit"):
+    elif op == "motion" and cfg["dry_run"]:
+        from motion_apply import apply
+        result.update(applied=apply(cfg), dry_run=True)
+    elif op in ("compare", "patch", "motion", "base-fit", "face-fit", "shape-transfer", "garment-fit"):
         from character_versions import revision
         result.update(revision(project, folder, cfg))
     elif op == "animate":

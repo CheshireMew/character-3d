@@ -1,0 +1,48 @@
+{
+  "op": "reference_read",
+  "image": "artifacts/midnight-cat/Nyxie-V178-高清参考/00-正面原画.png",
+  "drawing": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas/F.png",
+  "zones": [
+    {
+      "name": "头顶和呆毛",
+      "box": [365,20,875,342],
+      "mode": "outline",
+      "test_mode": "outline",
+      "tolerance_px": 11
+    },
+    {
+      "name": "刘海与眼角",
+      "box": [340,414,888,920],
+      "mode": "edges",
+      "tolerance_px": 12
+    },
+    {
+      "name": "月牙与吊坠",
+      "box": [840,463,1001,974],
+      "mode": "edges",
+      "tolerance_px": 8
+    },
+    {
+      "name": "下缘与侧发",
+      "box": [86,874,1174,1143],
+      "mode": "edges",
+      "tolerance_px": 10
+    },
+    {
+      "name": "月牙下方的三个坠饰",
+      "box": [897,675,967,972],
+      "mode": "gold",
+      "tolerance_px": 8,
+      "sequence": "vertical",
+      "shapes": "filled",
+      "min_span_px": 40,
+      "axis_px": 9,
+      "epsilon_px": 2,
+      "offset_px": 14,
+      "test": {
+        "shapes": "enclosed"
+      }
+    }
+  ],
+  "out": "hair-read.png"
+}

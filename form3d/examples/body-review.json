@@ -1,0 +1,31 @@
+[
+  {
+    "op":"create",
+    "sources":[
+      {"kind":"body","id":"actor","shoulders_mm":314,"hips_mm":296,"waist_mm":202},
+      {"kind":"head","id":"face","center_mm":[0,0,1470],"bind":"actor_head"},
+      {"kind":"profile","id":"coat","color":"#324864","sides":48,"steps":6,
+       "sections":[[861,162,111,112,0,2],[980,132,94,94,0,2],[1086,147,104,107,0,2],[1170,153,106,110,0,2]],
+       "bind":{"bones":["actor_hips","actor_spine","actor_chest"],"ends":["actor_hips","actor_chest"]}}
+    ],
+    "design":{
+      "seams":{"neckline":{"a":"face","b":"actor","rings":["neck","neck"]}},
+      "materials":{"coat":{"roughness":0.62,"outline":{"width_mm":0.45,"color":"#253347"}}},
+      "wardrobe":{"torso":{"body":"actor","cover":"coat","relation":"layer","cut":true}},
+      "poses":{"sitting":{"rotate":{"actor_LeftUpperLeg":[-80,0,0],"actor_RightUpperLeg":[-80,0,0],
+                  "actor_LeftLowerLeg":[85,0,0],"actor_RightLowerLeg":[85,0,0]}},
+               "speak":{"rotate":{"actor_head":[-3,0,18]},"expressions":{"face.oh":0.7,"face.lookLeft":0.35}},
+               "twist":{"rotate":{"actor_spine":[0,0,32]}}}
+    }
+  },
+  {"op":"propose","base":0,"edits":[{"op":"anatomy","part":"actor","set":{"waist_mm":206},"limit_mm":3}]},
+  {"op":"character_review","rev":1,"stress":true,"expressions":false,"uv":false},
+  {"op":"rig_export","rev":1,
+   "wardrobe":{"resolution":240,"padding":2,"poses":["sitting","twist"],"stress":true},
+   "atlas":{"parts":["coat"],"resolution":256,"padding":6},
+   "bake":{"parts":["coat"],"resolution":256,"padding":6},
+   "budget":{"triangles":26400,"error_mm":0.9,"parts":["coat","face"],"changed_px":60},
+   "cameras":[{"view":"front","size":[240,240],"width_mm":350,"center_mm":[0,0,1460]},
+              {"view":"three","size":[272,288],"width_mm":980,"center_mm":[0,0,1140]}],
+   "appearance":{"cameras":[{"view":"three","size":[256,320],"width_mm":875,"center_mm":[0,0,1140]}]}}
+]

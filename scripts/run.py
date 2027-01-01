@@ -10,8 +10,16 @@ import subprocess
 import sys
 import base_cli
 import production_cli
-
 from project_paths import LIBRARY, ROOT, WORK, leaf, project_dir
+
+try:
+    import motion_cli
+except ModuleNotFoundError as exc:
+    if exc.name != "motion_cli":
+        raise
+    motion_cli = None
+
+MOTION_OPS = motion_cli.OPS if motion_cli else {"hand-list", "kimodo", "motion"}
 
 
 def absolute(src):
@@ -28,6 +36,19 @@ def settings():
         if not cfg.get(name):
             cfg[name] = shutil.which(name)
     return cfg
+
+
+def tool_available(name, value):
+    if isinstance(value, dict):
+        # Compound tools need all their configured paths. The vision runtime is a directory.
+        if name == "faceCapture" and not {"vision", "model"} <= value.keys():
+            return False
+        return bool(value) and all(tool_available(k, v) for k, v in value.items())
+    if not isinstance(value, str) or not value or not Path(value).is_absolute():
+        return False
+    if name in {"install_root", "modules", "vrm_addon", "vision"}:
+        return Path(value).is_dir()
+    return Path(value).is_file()
 
 
 def need(cfg, *names):
@@ -59,12 +80,13 @@ def budget():
     return counts
 
 
-def execute(cmd, folder):
+def execute(cmd, folder, *, env=None):
     tmp = WORK / ".temp"
     if not tmp.is_dir():
         tmp = folder
-    env = dict(os.environ, TEMP=str(tmp), TMP=str(tmp), TMPDIR=str(tmp),
-               PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
+    if env is None:
+        env = dict(os.environ, TEMP=str(tmp), TMP=str(tmp), TMPDIR=str(tmp))
+    env = dict(env, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
     proc = subprocess.run(cmd, cwd=folder, env=env, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
     if proc.returncode:
@@ -117,7 +139,7 @@ def digest(path):
 
 
 def blender(cfg, folder, options):
-    if options["command"] in {"build", "preview", "patch", "animate", *base_cli.OPS}:
+    if options["command"] in {"build", "preview", "patch", "motion", "animate", *base_cli.OPS}:
         (WORK / ".temp").mkdir(parents=True, exist_ok=True)
     cmd = [absolute(cfg["blender"]), "-b", "--factory-startup", "--disable-autoexec",
            "--python-exit-code", "1"]
@@ -159,7 +181,22 @@ def configuration():
     p = Parser(description=__doc__)
     actions = p.add_subparsers(dest="command", required=True)
     for key, (summary, _, _) in COMMANDS.items():
+        if motion_cli is None and key in MOTION_OPS:
+            continue
         s = actions.add_parser(key, help=summary, description=summary)
+        if key == "pixel-compare":
+            s.add_argument("--reference", required=True, help="原画文件绝对路径")
+            s.add_argument("--model", required=True, help="同机位渲染单图绝对路径")
+            s.add_argument("--out", required=True, help="新的输出目录绝对路径，不覆盖旧结果")
+            s.add_argument("--profile", help="配准、前景和分区 JSON 绝对路径，见 references/pixel-compare.md")
+            continue
+        if key in {"blend-review", "blend-clean", "turn-sheet"}:
+            s.add_argument("--source", required=True, help="已有 .blend 绝对路径")
+            if key != "blend-review":
+                s.add_argument("--out", required=True, help="新文件绝对路径，禁止覆盖")
+            if key != "blend-clean":
+                s.add_argument("--profile", help="测量或三视图 JSON 的绝对路径，见 references/delivery.md")
+            continue
         if key == "guide-index":
             s.add_argument("--source", required=True, help="PDF 或 book.json 的绝对路径")
             s.add_argument("--out", required=True, help="项目内 *.index.json 的绝对路径")
@@ -173,24 +210,30 @@ def configuration():
             s.add_argument("--page", type=int, help="从封面算起的物理页码")
             s.add_argument("--limit", type=int, default=6, help="最多返回几页")
             continue
-        if key not in ("tools", "budget", "capabilities"):
+        if key not in ("tools", "budget", "capabilities", "hand-list"):
             s.add_argument("project", type=leaf, help="项目名，bases 指向本机底模库 assets/bases")
+        if key in MOTION_OPS:
+            motion_cli.arguments(key, s)
+            continue
         if key == "presenter":
             from presenter import arguments
-            arguments(s)
-            continue
-        if key == "hair":
-            from hairlab.cli import arguments
             arguments(s)
             continue
         if key in base_cli.OPS:
             base_cli.arguments(key, s, leaf)
             continue
+        if key == "init":
+            s.add_argument("--source", help="指定角色原画的绝对路径，可在 refs-update 中后补")
+        if key == "refs":
+            s.add_argument("--revision", type=int, help="只查历史记录，省略则返回当前参考")
+        if key == "refs-update":
+            s.add_argument("--file", required=True, help="含当前 revision 的参考变更 JSON 绝对路径，见 references/reference-set.md")
         if key in ("build", "animate"):
             s.add_argument("--version", type=leaf, default="model")
         if key in ("build", "patch"):
             s.add_argument("--hairmesh", action="store_true",
                            help="仅为本次项目脚本启用已安装的 HairMesh 发束建模插件")
+            s.add_argument("--ref-version", type=int, help="锁定 refs 的启用版本，已换版则停止本次操作")
         if key == "build":
             s.add_argument("--ref", action="append", default=[])
             s.add_argument("--script", type=leaf, default="model.py", help="项目目录内的构建脚本")
@@ -269,6 +312,9 @@ def configuration():
 
 
 def main():
+    if motion_cli is None and sys.argv[1:2] and sys.argv[1] in MOTION_OPS:
+        from commands import DependencyError
+        raise DependencyError(f"{sys.argv[1]} 需要 scripts/motion_cli.py，当前安装缺少此模块")
     p, actions = configuration()
     args = p.parse_args()
     kind = args.command
@@ -277,6 +323,17 @@ def main():
         return describe(actions.choices)
     if kind == "budget":
         return budget()
+    if kind == "pixel-compare":
+        try:
+            from pixel_compare import compare
+        except ModuleNotFoundError as exc:
+            from commands import DependencyError
+            raise DependencyError(f"像素对照需要 NumPy、SciPy 和 Pillow，缺少 {exc.name}") from exc
+        return compare(absolute(args.reference), absolute(args.model), absolute(args.out),
+                       absolute(args.profile) if args.profile else None)
+    if kind in {"blend-review", "blend-clean", "turn-sheet"}:
+        from blend_delivery import run
+        return run(kind, args.source, getattr(args, "out", None), getattr(args, "profile", None))
     if kind in {"guide-index", "guide-find"}:
         sys.path.insert(0, str(ROOT / "assets" / "guide"))
         import guide_index
@@ -292,23 +349,37 @@ def main():
             raise DependencyError("旧 PDF 建索引需使用已安装 pypdf 的 Python。查索引无需安装。") from exc
     if kind == "tools":
         cfg = settings()
-        available = {k: bool(v) and Path(v).is_absolute() and
-                     (Path(v).is_dir() if k in {"install_root","modules","vrm_addon"} else Path(v).is_file())
-                     for k, v in cfg.items()}
+        available = {k: tool_available(k, v) for k, v in cfg.items()}
         return {"root": str(ROOT), "config": str(ROOT / "local.json"),
                 "python": sys.executable, "tools": cfg, "available": available,
                 "setup": str(ROOT / "references" / "tools.md")}
+    if kind == "hand-list":
+        return motion_cli.catalog(args)
     folder = project_dir(args.project)
-    if kind == "hair":
-        from hairlab.cli import dispatch
-        return dispatch(folder, args, sys.modules[__name__])
+    if kind in {"init", "refs", "refs-update"}:
+        import reference_set
+        if folder == LIBRARY:
+            raise ValueError("请使用角色项目，bases 是共用底模库")
     if kind == "init":
-        folder.mkdir(exist_ok=False, parents=True)
+        if folder.exists():
+            raise FileExistsError(folder)
+        change = {"source": str(absolute(args.source))} if args.source else {}
+        refs = reference_set.update(folder, change, initial=True)
         todo = folder / "TODO.md"
         shutil.copyfile(ROOT / "assets" / "TODO.md", todo)
-        return {"project": str(folder), "script": str(folder / "model.py"), "todo": str(todo)}
+        return {"project": str(folder), "script": str(folder / "model.py"), "todo": str(todo), "references": refs}
     if not folder.is_dir():
         raise FileNotFoundError(folder)
+    if kind == "refs":
+        record = reference_set.load(folder, args.revision)
+        result = reference_set.status(folder, record)
+        if args.revision is not None:
+            result.update(manifest=str(folder / reference_set.BASE / "history" / f"{args.revision:05}.json"),
+                          board="", jobs=[], historical=True)
+        return result
+    if kind == "refs-update":
+        change = json.loads(absolute(args.file).read_text(encoding="utf-8-sig"))
+        return reference_set.update(folder, change)
     if kind == "presenter":
         from presenter import render
         return render(folder, args, sys.modules[__name__])
@@ -327,6 +398,11 @@ def main():
             shutil.copyfileobj(reader, writer)
         return {"source": str(src), "copy": str(dst)}
     cfg = settings()
+    if kind == "kimodo":
+        return motion_cli.generate(args, folder, cfg, execute)
+    if kind == "motion":
+        need(cfg, "blender")
+        return blender(cfg, folder, motion_cli.prepare(args, folder))
     if kind in ("check-runtime", "reduce"):
         need(cfg, "node")
         return production_cli.runtime(args, folder, cfg, execute)
@@ -375,9 +451,11 @@ def main():
         script = folder / args.script
         if script.suffix.lower() != ".py" or not script.is_file():
             raise FileNotFoundError(f"请在项目内准备构建脚本 {script}")
-        if kind == "build":
-            args.ref = [str(absolute(f).resolve(strict=True)) for f in args.ref]
-        elif not args.blend:
+        if kind == "build" or args.ref_version is not None:
+            from reference_set import build_refs
+            explicit = [str(absolute(f).resolve(strict=True)) for f in getattr(args, "ref", ())]
+            args.ref, args.reference_set = build_refs(folder, explicit, args.ref_version)
+        if kind == "patch" and not args.blend:
             args.blend = str(folder / (args.from_version + ".blend"))
         if (folder / (args.version + ".blend")).exists():
             raise FileExistsError("目标版本已存在，请换一个版本名")
@@ -441,6 +519,8 @@ def main():
             if (folder / args.sheet).exists():
                 raise FileExistsError(folder / args.sheet)
     result = blender(cfg, folder, vars(args))
+    if kind in {"build", "patch"} and getattr(args, "reference_set", None):
+        result["reference_set"] = args.reference_set
     if kind == "preview":
         result.update(only=args.only, hide=args.hide)
     if kind == "preview" and args.sheet:

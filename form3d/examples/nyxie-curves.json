@@ -1,0 +1,41 @@
+{
+  "op": "hair_reconstruct",
+  "overlap": "strict",
+  "source": "artifacts/.temp/form3d/nyxie-vector",
+  "head": "artifacts/form3d-studio/nyxie/runtime/Fusion04.glb",
+  "references": "artifacts/hair-studio/hair/midnight/Nyxie-Atlas",
+  "previous": "artifacts/.temp/form3d/nyxie-reconstruction",
+  "out": "artifacts/.temp/form3d/nyxie-curves",
+  "cameras": {
+    "F": [
+      0,
+      627,
+      691,
+      3.18
+    ],
+    "Q": [
+      -41,
+      631,
+      688,
+      3.15
+    ],
+    "S": [
+      90,
+      620,
+      661,
+      3.05
+    ],
+    "H": [
+      141,
+      620,
+      660,
+      3.07
+    ],
+    "B": [
+      180,
+      625,
+      673,
+      3.12
+    ]
+  }
+}

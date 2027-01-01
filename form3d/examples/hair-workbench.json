@@ -1,0 +1,22 @@
+[
+  {
+    "op": "create",
+    "sources": [
+      {
+        "kind": "hair",
+        "recipe": "form3d/examples/hair/fork.json"
+      }
+    ]
+  },
+  {
+    "op": "hair_workbench",
+    "focus": "hair.curl.L",
+    "neighbor": "hair.tip.L",
+    "family": [
+      "hair.curl.L",
+      "hair.tip.L"
+    ],
+    "title": "侧发与分叉",
+    "out": "lock-demo.html"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "paper": "ECEDEE",
+  "ink": "0E0D1B",
+  "line": 1,
+  "seams": 0.76,
+  "glint": 1,
+  "finish": 0.55,
+  "shade": 1,
+  "shadow": "828EAA",
+  "projection": [
+    0.16,
+    0.045,
+    0
+  ],
+  "samples": 16,
+  "fit": 0.93
+}

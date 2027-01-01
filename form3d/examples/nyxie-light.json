@@ -1,0 +1,103 @@
+{
+  "op": "material_reel",
+  "title": "夜希  Fusion10-Lite-R1    /    固定机位与姿势，光源由左至右往返",
+  "frames": 72,
+  "shots": [
+    {
+      "label": "金属月牙",
+      "only": [
+        "NX_Hair",
+        "NX_Details",
+        "NX_Face",
+        "NX_Lids",
+        "NX_Ears",
+        "NX_Eyes",
+        "NX_Iris.L",
+        "NX_Iris.R",
+        "NX_Body"
+      ],
+      "camera": {
+        "center_mm": [
+          103,
+          -100,
+          1531
+        ],
+        "width_mm": 139,
+        "view": 34,
+        "size": [
+          306,
+          350
+        ]
+      }
+    },
+    {
+      "label": "胸针与布结",
+      "only": [
+        "NX_Details",
+        "NX_Ruby",
+        "NX_Slit",
+        "NX_Coat",
+        "NX_Body",
+        "NX_Face",
+        "NX_Hair"
+      ],
+      "camera": {
+        "center_mm": [
+          0,
+          -130,
+          1314
+        ],
+        "width_mm": 202,
+        "view": 12,
+        "size": [
+          306,
+          350
+        ]
+      }
+    },
+    {
+      "label": "鞋链与宝石",
+      "only": [
+        "NX_Shoes",
+        "NX_Hosiery"
+      ],
+      "camera": {
+        "center_mm": [
+          46,
+          -133,
+          111
+        ],
+        "width_mm": 102,
+        "view": 5,
+        "size": [
+          306,
+          350
+        ]
+      }
+    },
+    {
+      "label": "褶面与里层",
+      "only": [
+        "NX_Train",
+        "NX_Lining",
+        "NX_ShortSkirt",
+        "NX_Ruffles",
+        "NX_Hosiery"
+      ],
+      "camera": {
+        "center_mm": [
+          213,
+          0,
+          572
+        ],
+        "width_mm": 475,
+        "view": 14,
+        "size": [
+          306,
+          350
+        ]
+      }
+    }
+  ],
+  "out": "nyxie-light.mp4"
+}

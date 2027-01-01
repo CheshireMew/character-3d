@@ -1,0 +1,33 @@
+[
+  {
+    "op": "create",
+    "sources": [
+      {
+        "kind": "profile", "id": "arm", "sides": 96, "steps": 8,
+        "sections": [[-28,18,18,18,0,2],[0,19,19,19,0,2],[4,19,19,19,0,2],[36,22,22,22,0,2]]
+      },
+      {
+        "kind": "wrap", "id": "band", "parent": "arm", "samples": [192,12],
+        "span": [0,1,0.35,0.65], "gap_mm": 0.3, "thick_mm": 0.6, "closed": true
+      },
+      {
+        "kind": "ruffle_pair", "id": "lace", "parent": "band", "edge": "bottom",
+        "count": 10, "samples": 300,
+        "upper": {"width_mm": 10, "lift_mm": 2.5},
+        "lower": {"width_mm": 17, "lift_mm": 3.2}
+      }
+    ]
+  },
+  {
+    "op": "mirror_trim", "base": 0, "source": "lace.upper", "id": "outward",
+    "center_mm": [0,0,2], "axis": [0,0,1], "flare_deg": 18
+  },
+  {"op": "diff", "base": 0, "rev": 1},
+  {
+    "op": "clay_compare",
+    "base": {"rev": 0, "label": "原褶"}, "candidate": {"rev": 1, "label": "仅加外翻小褶"},
+    "camera": {"size": [460,300], "width_mm": 76, "center_mm": [0,0,0]},
+    "views": ["front", {"yaw_deg": 60, "elevation_deg": 24}],
+    "out": "cuff-review.png"
+  }
+]
